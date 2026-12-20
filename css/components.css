@@ -163,29 +163,28 @@ body.locked .shell { display: none; }
 .coltg { flex: none; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   background: var(--card); color: var(--ink); border: 1px solid var(--line); transition: background .15s, color .15s; }
 .coltg:hover { background: var(--wine); color: var(--on-primary); border-color: var(--wine); }
-/* chapter column layout: head sits left of the blue header in both states */
-.colgrid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px 24px; align-items: start; }
-.colgrid > .colhead { grid-column: 1; grid-row: 1; align-self: stretch; }
-.colgrid > .band { grid-column: 2; grid-row: 1; margin: 0; }
-.colgrid > .colside { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
-.colgrid > .colrest { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.colgrid.mini > .colrest { grid-column: 1 / -1; }
+/* chapter column layout: row 1 = small head box + blue header; row 2 = chapter list + content */
+.colpage { display: flex; flex-direction: column; gap: 16px; }
+.colhdr { display: flex; gap: 18px; align-items: stretch; }
+.colhdr > .colhead { flex: none; }
+.colhdr > .band { flex: 1; min-width: 0; margin: 0; }
+.colbody { display: flex; gap: 24px; align-items: flex-start; }
+.colside { flex: 0 0 330px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+.colrest { flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 /* head card: chapter info stacked on the left, navigation buttons on the right */
 .colhead { display: flex; align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-.colhead .ch-info { flex: 1; min-width: 0; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; }
+.colhead .ch-info { flex: none; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; }
 /* names written vertically, reading bottom to top */
 .colhead .ch-v { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 170px; line-height: 1.15; }
 .colhead .ch-book { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
 .colhead .ch-kind { font-size: 13px; font-weight: 600; color: var(--muted); }
 .colhead .ch-name { font-weight: 700; font-size: 16px; color: var(--ink); }
 .colhead .ch-num { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; background: var(--wine); color: var(--on-primary); font-weight: 800; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
-.colgrid.mini { grid-template-columns: auto minmax(0, 1fr); }
 .colhead .ch-nav { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; border-left: 1px solid var(--line); background: var(--soft); }
 .colhead .ch-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, border-color .15s; }
 .colhead .ch-btn:hover, .colhead .ch-btn.on { background: var(--wine); color: var(--on-primary); border-color: var(--wine); }
 .colhead .ch-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .colgrid { grid-template-columns: minmax(0, 1fr); }
-  .colgrid > * { grid-column: 1 !important; grid-row: auto !important; }
-  .colgrid > .colside { position: static; max-height: none; }
+  .colbody { flex-direction: column; align-items: stretch; }
+  .colside { flex: none; position: static; max-height: none; }
 }

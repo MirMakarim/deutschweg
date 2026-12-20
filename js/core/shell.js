@@ -68,8 +68,8 @@ DW.colHead = ({ book, kind, num, name }) => {
   const mini = DW.colMini(), prev = DW.trail.length > 1 ? DW.trail[DW.trail.length - 2] : null;
   return `<div class="colhead${mini ? ' mini' : ''}">
     <div class="ch-info">
-      <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(name || '')}</span>
       <span class="ch-num">${DW.esc(String(num))}</span>
+      <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(name || '')}</span>
     </div>
     <div class="ch-nav">
       ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}" aria-label="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}</button>` : ''}
@@ -81,7 +81,8 @@ DW.colHead = ({ book, kind, num, name }) => {
    Row 2: open = [chapter list | content]; collapsed = content across the full width. */
 DW.withCol = (head, list, main) => {
   const cut = main.indexOf('</section>') + '</section>'.length, band = main.slice(0, cut), rest = main.slice(cut);
+  const top = `<div class="colhdr">${head}${band}</div>`;
   return DW.colMini()
-    ? `<div class="page"><div class="colgrid mini">${head}${band}<div class="colrest">${rest}</div></div></div>`
-    : `<div class="page"><div class="colgrid">${head}${band}<aside class="colside">${list}</aside><div class="colrest">${rest}</div></div></div>`;
+    ? `<div class="page"><div class="colpage mini">${top}<div class="colrest">${rest}</div></div></div>`
+    : `<div class="page"><div class="colpage">${top}<div class="colbody"><aside class="colside">${list}</aside><div class="colrest">${rest}</div></div></div></div>`;
 };
