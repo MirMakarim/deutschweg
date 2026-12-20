@@ -20,7 +20,7 @@ DW.shell = {
     side.innerHTML = DW.html`
       <div class="brand"><span class="bn">Deutsch<b>Weg</b></span><button class="tg" data-act="toggle" title="Collapse or expand menu" aria-label="Collapse or expand menu">«</button></div>
       ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}"><span class="ic" aria-hidden="true">${m[2]}</span><span class="lb">${m[1]}</span></a>`)}
-      <div class="foot">Now: <b>${cur.lv} · Kapitel ${cur.ch}</b><br>Streak: ${DW.streak()} days</div>`;
+      <div class="foot">${this.foot()}</div>`;
     if (DW.store.get('mini', false)) document.body.classList.add('mini');
     if (!document.getElementById('mtop')) {
       const top = document.createElement('header'); top.id = 'mtop'; top.className = 'mtop';
@@ -37,7 +37,13 @@ DW.shell = {
     const map = { flash: 'skills', write: 'vocab' };
     const mt = document.querySelector('#mtop .mtitle'); if (mt) mt.textContent = (DW.pages[name] || {}).title || '';
     document.querySelectorAll('#side a[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === (map[name] || name)));
-    const f = document.querySelector('#side .foot'); if (f) { const c = DW.current(); f.innerHTML = `Now: <b>${c.lv} · Kapitel ${c.ch}</b><br>Streak: ${DW.streak()} days`; }
+    const f = document.querySelector('#side .foot'); if (f) f.innerHTML = this.foot();
+  },
+  /* bottom of the menu: signed-in account, current chapter, streak */
+  foot() {
+    const c = DW.current(), u = DW.user;
+    return (u ? `<a class="acct" href="#/account" title="Signed in as ${DW.esc(u.email)} · open Account">☁ <span>${DW.esc(u.email)}</span>${u.owner ? ' <span class="tag">owner</span>' : ''}</a>` : '')
+      + `Now: <b>${c.lv} · Kapitel ${c.ch}</b><br>Streak: ${DW.streak()} days`;
   },
   back(route = 'home', label = 'Back to dashboard') {
     const prev = DW.trail[DW.trail.length - 2];

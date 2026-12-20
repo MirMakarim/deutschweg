@@ -153,6 +153,7 @@
     } else { prompt = w.en; target = full(w); }
     const norm = x => (x || '').trim().replace(/\s+/g, ' ').replace(/[.!?]$/, '').toLowerCase();
     const ok = norm(st.ans) === norm(target);
+    st._ok = ok;   // read by check() to count the score
     return DW.html`<div class="card" style="max-width:900px;display:flex;flex-direction:column;gap:14px">
       <div class="row between"><div class="seg"><button class="${!gap ? 'on' : ''}" data-act="wmode" data-v="word">English → German</button><button class="${gap ? 'on' : ''}" data-act="wmode" data-v="gap">Fill the sentence</button></div>
         <span class="small muted">Word ${st.wi % pool.length + 1} of ${pool.length} · score ${st.score}</span></div>
@@ -278,8 +279,9 @@
         next: () => set({ wi: st.wi + 1, ans: '', checked: false, focus: true })
       });
       function check() {
-        const before = st.checked; st.checked = true; st.focus = true; draw();
-        const okEl = el.querySelector('.row b'); if (!before && okEl && okEl.textContent.includes('Richtig')) { st.score++; draw(); }
+        const before = st.checked; st.checked = true; st.focus = true;
+        draw();   // writeView works out st._ok for the current answer
+        if (!before && st._ok) { st.score++; draw(); }
         DW.markStudy();
       }
       document.addEventListener('dw-voices', () => { if (location.hash.startsWith('#/vocab')) draw(); }, { once: true });

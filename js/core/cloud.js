@@ -149,6 +149,7 @@ DW.cloud = (() => {
     const { data: me } = await sb.from('allowed_users').select('email,is_owner').eq('email', user.email.toLowerCase()).maybeSingle();
     if (!me) { document.body.classList.add('locked'); gate().innerHTML = `<div class="gbox"><div class="brand"><span class="bn">Deutsch<b>Weg</b></span></div><p>You are signed in as <b>${esc(user.email)}</b>, but this account is not on the list yet.</p><p class="muted">Ask the owner to add this email on their Account page, then reload.</p><button class="btn" id="so">Sign out</button></div>`; gate().querySelector('#so').onclick = () => sb.auth.signOut().then(() => location.reload()); return; }
     owner = me.is_owner;
+    DW.user = { email: user.email, owner };   // shown at the bottom of the menu
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('pdf?')) return openPdf(h.slice(4));
     try { await unlock(); } catch (e) { return showWait('Could not unlock the course data. Reload the page; if it keeps happening, sign out and in again.'); }

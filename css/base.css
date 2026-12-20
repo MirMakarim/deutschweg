@@ -23,6 +23,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .side .ic { width: 24px; flex: none; text-align: center; color: var(--wine); }
 .side .foot { margin-top: auto; padding: 12px; border-radius: 12px; background: var(--canvas); font-size: 13px; color: var(--muted); white-space: nowrap; }
 .mini .side { width: var(--side-w-mini); }
+.side .foot .acct { display: flex; align-items: center; gap: 6px; margin: -2px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
+.side .foot .acct span:first-of-type { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.side .foot .acct .tag { font-size: 11px; padding: 1px 6px; }
 .mini .side .lb, .mini .side .foot, .mini .side .bn { display: none; }
 .mini .side .brand { justify-content: center; }
 .mini .side .tg { transform: scaleX(-1); }
