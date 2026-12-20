@@ -22,10 +22,20 @@ DW.shell = {
       ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}"><span class="ic" aria-hidden="true">${m[2]}</span><span class="lb">${m[1]}</span></a>`)}
       <div class="foot">Now: <b>${cur.lv} · Kapitel ${cur.ch}</b><br>Streak: ${DW.streak()} days</div>`;
     if (DW.store.get('mini', false)) document.body.classList.add('mini');
-    DW.bind(side, { toggle: () => { document.body.classList.toggle('mini'); DW.store.set('mini', document.body.classList.contains('mini')); } });
+    if (!document.getElementById('mtop')) {
+      const top = document.createElement('header'); top.id = 'mtop'; top.className = 'mtop';
+      top.innerHTML = '<button class="btn icon ghost" id="mnav" aria-label="Open menu">☰</button><span class="bn">Deutsch<b>Weg</b></span><span class="mtitle"></span>';
+      document.body.prepend(top);
+      const scrim = document.createElement('div'); scrim.className = 'mscrim'; document.body.appendChild(scrim);
+      const close = () => document.body.classList.remove('navopen');
+      top.querySelector('#mnav').onclick = () => document.body.classList.toggle('navopen');
+      scrim.onclick = close; window.addEventListener('hashchange', close);
+    }
+    DW.bind(side, { toggle: () => { if (DW.isMobile()) return document.body.classList.remove('navopen'); document.body.classList.toggle('mini'); DW.store.set('mini', document.body.classList.contains('mini')); } });
   },
   highlight(name) {
     const map = { flash: 'skills', write: 'vocab' };
+    const mt = document.querySelector('#mtop .mtitle'); if (mt) mt.textContent = (DW.pages[name] || {}).title || '';
     document.querySelectorAll('#side a[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === (map[name] || name)));
     const f = document.querySelector('#side .foot'); if (f) { const c = DW.current(); f.innerHTML = `Now: <b>${c.lv} · Kapitel ${c.ch}</b><br>Streak: ${DW.streak()} days`; }
   },
@@ -35,6 +45,14 @@ DW.shell = {
     return `<a class="back" href="#/${route}"><span aria-hidden="true">←</span>${label}</a>`;
   }
 };
+
+/* phone or narrow screen? (the chapter column starts collapsed there) */
+DW.isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+DW.colMini = () => DW.isMobile() ? DW.store.get('colMiniM', true) : DW.store.get('colMini', false);
+DW.toggleColMini = () => { const k = DW.isMobile() ? 'colMiniM' : 'colMini'; DW.store.set(k, !DW.colMini()); };
+
+/* on a phone, picking a chapter folds the chapter list away again */
+document.addEventListener('click', e => { if (DW.isMobile() && e.target.closest('aside .clist a')) DW.store.set('colMiniM', true); }, true);
 
 /* collapsed chapter column: a slim strip showing the level and chapter, with a button to open it again */
 DW.miniCol = (lv, ch, label) => `<aside class="minicol">

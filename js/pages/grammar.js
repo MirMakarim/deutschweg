@@ -114,7 +114,7 @@
 
   /* ---------- left column ---------- */
   function sidebar(st) {
-    if (DW.store.get('colMini', false)) return DW.miniCol(st.lv === 'GA' ? 'GA' : st.lv, st.lv === 'GA' ? st.n : st.ch, st.lv === 'GA' ? 'Grammatik Aktiv' : 'Kapitel');
+    if (DW.colMini()) return DW.miniCol(st.lv === 'GA' ? 'GA' : st.lv, st.lv === 'GA' ? st.n : st.ch, st.lv === 'GA' ? 'Grammatik Aktiv' : 'Kapitel');
     const chap = DW.store.get('chap', {}), gad = DW.store.get('gadone', {});
     const lvSeg = `<div class="seg" style="display:grid;grid-template-columns:repeat(4,1fr)">${DW.LEVELS.concat('GA').map(l => `<button class="${l === st.lv ? 'on' : ''}" data-act="lv" data-v="${l}" title="${l === 'GA' ? 'Grammatik Aktiv' : l}">${l}</button>`).join('')}</div>`;
     let list;
@@ -229,7 +229,7 @@
         blk: b => { st.blk = b.dataset.i === 'R' ? 'R' : +b.dataset.i; draw(); },
         rnew: () => { st.rk++; draw(); },
         gset: b => { st.gset = b.dataset.v; draw(); },
-        colmini: () => { DW.store.set('colMini', !DW.store.get('colMini', false)); draw(); },
+        colmini: () => { DW.toggleColMini(); draw(); },
         mt: b => DW.master.open(b.dataset.v.split(',').filter(Boolean)),
         gdone: () => { DW.store.update('chap', c => { const k = `${st.lv}-${st.ch}-g`; c[k] = c[k] ? 0 : 1; return c; }, {}); draw(); },
         gadone: () => { DW.store.update('gadone', g => { g[st.n] ? delete g[st.n] : g[st.n] = 1; return g; }, {}); draw(); }

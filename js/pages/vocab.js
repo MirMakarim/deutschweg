@@ -207,7 +207,7 @@
           body = ws.length ? ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('') + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>';
         }
-        const side = DW.store.get('colMini', false) ? DW.miniCol(st.lv, st.ch === 'all' ? '∑' : st.ch, 'Chapter') : `<aside style="flex:0 0 320px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
+        const side = DW.colMini() ? DW.miniCol(st.lv, st.ch === 'all' ? '∑' : st.ch, 'Chapter') : `<aside style="flex:0 0 320px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
           ${DW.shell.back()}
           <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
             <div class="row between"><b style="font-weight:500;font-size:17px">Chapters</b><span class="row" style="gap:8px"><span class="small muted">${nLearned} known</span><button class="btn icon ghost sm" data-act="colmini" title="Hide this column" aria-label="Hide chapter column">«</button></span></div>
@@ -243,7 +243,7 @@
       DW.bind(el, {
         lv: b => set({ lv: b.dataset.v, ch: 'all', sec: 'all', shown: PAGE }),
         ch: s => set({ ch: s.value, sec: 'all', shown: PAGE }),
-        colmini: () => { DW.store.set('colMini', !DW.store.get('colMini', false)); draw(); },
+        colmini: () => { DW.toggleColMini(); draw(); },
         chsel: b => { set({ ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
         sec: b => set({ sec: b.dataset.v, shown: PAGE }),
         src: s => set({ src: s.value, shown: PAGE }),

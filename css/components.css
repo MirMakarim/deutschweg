@@ -144,7 +144,7 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .notes .tbl p { margin: 0; }
 .notes .ts { font-size: 13px; }
 .notes .flash { outline: 3px solid var(--acc-2); }
-@media (max-width: 900px) { .notes-wrap { grid-template-columns: 1fr; } .notes-toc { position: static; max-height: 240px; } }
+@media (max-width: 900px) { .notes-wrap { grid-template-columns: minmax(0, 1fr); } .notes-toc { position: static; max-height: 240px; } }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
@@ -163,3 +163,4 @@ body.locked .shell { display: none; }
 .pvpage { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); max-width: none; }
 .pvpage canvas { display: block; }
 .pvload { color: #ddd; text-align: center; margin-top: 30vh; font-size: 16px; }
+@media (max-width: 760px) { .pvbar { gap: 6px; padding: 6px 8px; } .pvname { display: none; } .pvbody { padding: 6px; } .pvbar a { display: none; } .gbox { padding: 20px; } }
