@@ -26,7 +26,7 @@
     const t = T()[id], ga = t.ga ? gaOf(t.ga) : REL[id] ? gaOf(REL[id]) : null, related = !t.ga && !!ga, sh = DW.data.links.shakil[id];
     const ahead = chLv && LVI[t.lv] > LVI[chLv];
     const acc = `var(--acc-${((idx || 1) - 1) % 6 + 1})`;
-    return DW.html`<section class="card topic" style="--acc:${acc};padding:0;overflow:hidden;border-left:8px solid ${acc}" id="t-${id}">
+    return DW.html`<section class="card topic" style="--acc:${acc};padding:0;overflow:clip;border-left:8px solid ${acc}" id="t-${id}">
       <div class="topic-head row between" style="align-items:flex-start">
         <div style="flex:1 1 400px;display:flex;gap:14px;align-items:flex-start">${idx ? `<span class="topic-num">${idx}</span>` : ''}<div><div class="kicker" style="color:${acc}">${idx ? 'Topic ' + idx : 'Grammar'} · ${DW.esc(t.de)}</div><h2 style="margin-top:2px;font-size:27px">${DW.esc(t.t)}</h2>
           ${names && names.length ? `<div class="small" style="margin-top:4px">In the book: <b>${names.map(DW.esc).join('</b> · <b>')}</b></div>` : ''}</div></div>

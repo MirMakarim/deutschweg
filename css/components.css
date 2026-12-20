@@ -190,3 +190,6 @@ body.locked .shell { display: none; }
 }
 .bandtopic { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .tabs2.stick { position: sticky; top: 0; z-index: 20; background: var(--canvas); padding-top: 6px; }
+/* the topic you are reading keeps its header visible until its section has scrolled past */
+.topic-head { position: sticky; top: 0; z-index: 10; }
+.tabs2.stick ~ div .topic-head { top: 52px; }

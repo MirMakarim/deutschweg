@@ -63,7 +63,8 @@
   .main > div > .page > * , .page > * { min-width: 0; }
 
   /* topic blocks + word cards */
-  .topic-head { padding: 14px; }
+  .topic-head { padding: 14px; top: 56px; }
+  .tabs2.stick ~ div .topic-head { top: 108px; }
   .topic-num { width: 38px; height: 38px; font-size: 16px; border-radius: 11px; }
   .wbody { padding: 12px 12px 14px; }
   .wtitle { font-size: 19px; }
