@@ -69,7 +69,7 @@ DW.colHead = ({ book, kind, num, name }) => {
   return `<div class="colhead${mini ? ' mini' : ''}">
     <div class="ch-info">
       <span class="ch-num">${DW.esc(String(num))}</span>
-      <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(name || '')}</span>
+      <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(book)}</span>
     </div>
     <div class="ch-nav">
       ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}" aria-label="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}</button>` : ''}
@@ -94,7 +94,7 @@ DW.chapterBand = (lv, ch, page, extra = '') => {
   const seen = new Set(), tops = ((DW.data.nwgram[lv] || {})[ch] || []).map(x => x[0]).filter(n => n && !seen.has(n) && seen.add(n));   // topic names as printed in the book
   const k = `${lv}-${ch}-${page === 'grammar' ? 'g' : 'v'}`, done = !!chap[k], other = page === 'grammar' ? ['vocab', 'Vocabulary'] : ['grammar', 'Grammar'];
   const btn = 'background:var(--card);color:var(--ink)';
-  return `<section class="band"><div class="kicker">Netzwerk neu ${lv}${ch ? ' · Kapitel ' + ch : ' · Goethe word list'}</div>
+  return `<section class="band"><div class="kicker">${lv} · ${ch ? 'Kapitel ' + ch + ' · ' : ''}${DW.esc(title)}</div>
     <h1 style="margin-top:4px">${DW.esc(title)}</h1>
     <div class="sub small">${DW.esc(info.line || (ch ? '' : 'Words from the Goethe list that are not in Netzwerk'))}</div>
     ${tops.length || extra ? `<div class="row" style="gap:6px;margin-top:10px">${tops.map(n => `<span class="bandtopic">${DW.esc(n)}</span>`).join('')}${extra}</div>` : ''}
