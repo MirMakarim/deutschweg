@@ -60,8 +60,11 @@ DW.toggleColMini = () => { const k = DW.isMobile() ? 'colMiniM' : 'colMini'; DW.
 /* on a phone, picking a chapter folds the chapter list away again */
 document.addEventListener('click', e => { if (DW.isMobile() && e.target.closest('aside .clist a')) DW.store.set('colMiniM', true); }, true);
 
+/* round chevron button that hides (open=false) or shows (open=true) the chapter column */
+DW.colBtn = open => `<button class="coltg" data-act="colmini" title="${open ? 'Show chapters' : 'Hide chapters'}" aria-label="${open ? 'Show chapter column' : 'Hide chapter column'}" aria-expanded="${!open}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${open ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+
 /* collapsed chapter column: a slim strip showing the level and chapter, with a button to open it again */
 DW.miniCol = (lv, ch, label) => `<aside class="minicol">
-  <button class="btn icon" data-act="colmini" title="Show chapters" aria-label="Show chapter column">»</button>
+  ${DW.colBtn(true)}
   ${DW.trail.length > 1 ? `<a class="btn icon ghost" href="javascript:void 0" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(DW.trail[DW.trail.length - 2].h))}" aria-label="Back">←</a>` : ''}
   <span class="mc-lv">${DW.esc(lv)}</span><span class="mc-ch" title="${DW.esc(label)}">${DW.esc(String(ch))}</span><span class="mc-lab">${DW.esc(label)}</span></aside>`;

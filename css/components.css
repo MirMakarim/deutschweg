@@ -164,3 +164,9 @@ body.locked .shell { display: none; }
 .pvpage canvas { display: block; }
 .pvload { color: #ddd; text-align: center; margin-top: 30vh; font-size: 16px; }
 @media (max-width: 760px) { .pvbar { gap: 6px; padding: 6px 8px; } .pvname { display: none; } .pvbody { padding: 6px; } .pvbar a { display: none; } .gbox { padding: 20px; } }
+.coltg { flex: none; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: background .15s, color .15s, transform .15s, box-shadow .15s; }
+.coltg:hover { background: var(--wine); color: var(--on-primary); border-color: var(--wine); box-shadow: 0 3px 10px rgba(0,0,0,.18); transform: scale(1.06); }
+.coltg:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.minicol .coltg { width: 40px; height: 40px; background: var(--wine); color: var(--on-primary); border-color: var(--wine); }
+.minicol .coltg:hover { filter: brightness(1.15); }

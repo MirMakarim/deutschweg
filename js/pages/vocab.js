@@ -41,18 +41,6 @@
     return parts.join('. ');
   }
 
-  function speakerBar(sp) {
-    const vs = DW.speech.voices();
-    return DW.html`<section class="card row" aria-label="Speaker settings" style="padding:10px 16px">
-      <span aria-hidden="true">🔊</span>
-      <label class="row small" style="gap:8px;font-weight:600">Voice <select class="in" data-onchange="voice" style="max-width:280px"><option value="">Default German voice</option>${vs.map(v => `<option value="${DW.esc(v.name)}" ${v.name === sp.voice ? 'selected' : ''}>${DW.esc(v.name.replace(/Microsoft |Google /, ''))} (${v.lang})</option>`)}</select></label>
-      <span class="row small" style="gap:6px;font-weight:600">Speed ${[['Slow', .6], ['Learner', .85], ['Normal', 1], ['Fast', 1.2]].map(r => `<button class="chip ${sp.rate === r[1] ? 'on' : ''}" data-act="rate" data-v="${r[1]}">${r[0]}</button>`)}</span>
-      <span class="row small" style="gap:6px;font-weight:600">Pitch ${[['Low', .7], ['Normal', 1], ['High', 1.3]].map(r => `<button class="chip ${sp.pitch === r[1] ? 'on' : ''}" data-act="pitch" data-v="${r[1]}">${r[0]}</button>`)}</span>
-      <button class="btn primary sm" data-say="Guten Appetit! Ich esse einen Apfel." style="margin-left:auto">Test voice</button>
-      ${vs.length ? '' : '<div class="small muted" style="flex-basis:100%">No German voice found. Open the app in Microsoft Edge, or add German in Windows Settings → Time &amp; language → Speech.</div>'}
-    </section>`;
-  }
-
   function wordCard(w, n, showDetails, st) {
     const learned = !!st.learned[w.id], still = !!st.still[w.id];
     const fl = formsLine(w), tp = tip(w);
@@ -171,6 +159,7 @@
       const cur = DW.current();
       const st = Object.assign({ lv: cur.lv, ch: String(cur.ch), sec: 'all', src: 'all', type: 'All', sort: 'n', q: '', view: 'mem', list: 'Adjectives', still: false, rview: 'list', wi: 0, wmode: 'word', score: 0 },
         DW.store.get('vocabUI', {}), params.view ? { view: params.view } : {}, { open: {}, shown: PAGE, ans: '', checked: false, onlyStill: false });
+      if (st.ch === 'all') st.ch = '1';   // the 'All chapters' entry was removed
       const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview });
 
       function filtered(mode) {
@@ -189,7 +178,6 @@
 
       function draw() {
         st.learned = DW.store.get('learned', {}); st.still = DW.store.get('still', {});
-        const sp = DW.store.get('speech', { voice: '', rate: .85, pitch: 1 });
         const lvWords = DW.data.vocab[st.lv] || [];
         const chCounts = {}; lvWords.forEach(w => { chCounts[w.ch] = chCounts[w.ch] || [0, 0]; chCounts[w.ch][0]++; if (st.learned[w.id]) chCounts[w.ch][1]++; });
         const secs = st.ch === 'all' ? [] : [...new Set(lvWords.filter(w => String(w.ch) === st.ch && w.sec).map(w => w.sec))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
@@ -208,13 +196,12 @@
           body = ws.length ? ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('') + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>';
         }
-        const side = DW.colMini() ? DW.miniCol(st.lv, st.ch === 'all' ? '∑' : st.ch, 'Chapter') : `<aside style="flex:0 0 320px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
+        const side = DW.colMini() ? DW.miniCol(st.lv, st.ch === '0' ? 'G' : st.ch, 'Chapter') : `<aside style="flex:0 0 320px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
           ${DW.shell.back()}
           <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
-            <div class="row between"><b style="font-weight:500;font-size:17px">Chapters</b><span class="row" style="gap:8px"><span class="small muted">${nLearned} known</span><button class="btn icon ghost sm" data-act="colmini" title="Hide this column" aria-label="Hide chapter column">«</button></span></div>
+            <div class="row between"><b style="font-weight:500;font-size:17px">Chapters</b><span class="row" style="gap:8px"><span class="small muted">${nLearned} known</span>${DW.colBtn(false)}</span></div>
             <div class="seg" style="display:grid;grid-template-columns:repeat(3,1fr)">${DW.LEVELS.map(l => `<button class="${l === st.lv ? 'on' : ''}" data-act="lv" data-v="${l}">${l}</button>`).join('')}</div>
             <div class="clist" style="display:flex;flex-direction:column;gap:6px">
-              <a href="javascript:void 0" data-act="chsel" data-v="all" class="${st.ch === 'all' ? 'on' : ''}"><span class="cbadge" style="background:${st.ch === 'all' ? 'var(--wine)' : 'var(--canvas)'};color:${st.ch === 'all' ? 'var(--on-primary)' : 'var(--ink)'};border:1px solid var(--line)">∑</span><span><span style="display:block;font-weight:600;font-size:14px">All chapters</span><span class="small muted">${lvWords.length} words</span></span></a>
               ${(DW.data.chapters[st.lv] || []).map((t, i) => { const n = String(i + 1), on = st.ch === n, c = chCounts[i + 1] || [0, 0], full = c[0] && c[1] === c[0];
                 return `<a href="javascript:void 0" data-act="chsel" data-v="${n}" class="${on ? 'on' : ''}"><span class="cbadge" style="background:${full ? 'var(--ok)' : on ? 'var(--wine)' : 'var(--canvas)'};color:${full ? '#fff' : on ? 'var(--on-primary)' : 'var(--ink)'};border:1px solid var(--line)">${full ? '✓' : n}</span><span style="min-width:0;flex:1"><span style="display:block;font-weight:600;font-size:14px;line-height:1.3">${DW.esc(t)}</span><span class="small muted" style="display:block;line-height:1.35">${DW.esc(((DW.data.chapinfo[st.lv] || {})[i + 1] || {}).line || '')}</span><span class="bar" style="display:block;margin-top:5px;height:5px"><i style="width:${c[0] ? Math.round(c[1] / c[0] * 100) : 0}%"></i></span></span><span class="small muted" style="white-space:nowrap">${c[1]}/${c[0]}</span></a>`; }).join('')}
               ${chCounts[0] ? `<a href="javascript:void 0" data-act="chsel" data-v="0" class="${st.ch === '0' ? 'on' : ''}"><span class="cbadge" style="background:var(--lilac);color:var(--ink);border:1px solid var(--line)">G</span><span><span style="display:block;font-weight:600;font-size:14px">Goethe extra words</span><span class="small muted">${chCounts[0][0]} words not in Netzwerk</span></span></a>` : ''}
@@ -229,11 +216,11 @@
               <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
               <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="margin-left:auto;flex:1 1 420px;min-width:320px;font-size:16px">
             </div>
-            ${secs.length ? `<div class="row" style="gap:6px"><span class="small muted" style="font-weight:700">Section</span><button class="chip ${st.sec === 'all' ? 'on' : ''}" data-act="sec" data-v="all">All</button>${secs.map(s => `<button class="chip ${st.sec === s ? 'on' : ''}" data-act="sec" data-v="${s}">${s}</button>`).join('')}</div>` : ''}
-            <div class="row" style="gap:6px">${['All'].concat(TYPES).map(t => `<button class="typechip" data-act="type" data-v="${t}" style="border-color:${t === 'All' ? 'var(--ink)' : tcol(t)};${st.type === t ? `background:${t === 'All' ? 'var(--ink)' : tcol(t)};color:var(--card)` : `background:${t === 'All' ? 'var(--card)' : tbg(t)};color:${t === 'All' ? 'var(--ink)' : tcol(t)}`}">${t}</button>`)}
+            <div class="row" style="gap:10px">
+              ${secs.length ? `<label class="row small" style="gap:6px;font-weight:700">Section <select class="in" data-onchange="secsel" aria-label="Section"><option value="all">All sections</option>${secs.map(x => `<option value="${x}" ${st.sec === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
+              <label class="row small" style="gap:6px;font-weight:700">Word type <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `border-color:${tcol(st.type)};color:${tcol(st.type)};font-weight:700`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''}>${t === 'All' ? 'All types' : t}</option>`).join('')}</select></label>
               <span class="small" style="margin-left:auto;display:flex;gap:12px"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span></div>
           </div>
-          ${speakerBar(sp)}
           <div role="tablist" class="grid g4">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
         </main></div></div>`;
@@ -242,14 +229,14 @@
       const set = patch => { Object.assign(st, patch); save(); draw(); };
       let qTimer;
       DW.bind(el, {
-        lv: b => set({ lv: b.dataset.v, ch: 'all', sec: 'all', shown: PAGE }),
+        lv: b => set({ lv: b.dataset.v, ch: '1', sec: 'all', shown: PAGE }),
         ch: s => set({ ch: s.value, sec: 'all', shown: PAGE }),
         colmini: () => { DW.toggleColMini(); draw(); },
         chsel: b => { set({ ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
-        sec: b => set({ sec: b.dataset.v, shown: PAGE }),
+        secsel: s => set({ sec: s.value, shown: PAGE }),
+        typesel: s => set({ type: s.value, shown: PAGE }),
         src: s => set({ src: s.value, shown: PAGE }),
         sort: s => set({ sort: s.value }),
-        type: b => set({ type: b.dataset.v, shown: PAGE }),
         onlystill: () => set({ onlyStill: !st.onlyStill, shown: PAGE }),
         q: i => { st.q = i.value; clearTimeout(qTimer); qTimer = setTimeout(() => { draw(); const n = el.querySelector('input[type=search]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); },
         view: b => set({ view: b.dataset.v, shown: PAGE, wi: 0, ans: '', checked: false }),
@@ -268,9 +255,6 @@
         still: b => { DW.store.update('still', s => { if (s[b.dataset.id]) delete s[b.dataset.id]; else s[b.dataset.id] = 1; return s; }, {}); draw(); },
         copy: b => { (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.v) : Promise.reject()).then(() => DW.toast('Copied: ' + b.dataset.v), () => { const t = document.createElement('textarea'); t.value = b.dataset.v; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); DW.toast('Copied: ' + b.dataset.v); }); },
         rules: b => { const w = DW.wordById(b.dataset.id); const r = DW.rules.forWord(w); DW.master.open(r.hi, r.why.map(DW.esc), full(w)); },
-        voice: s => DW.store.update('speech', p => Object.assign(p, { voice: s.value }), { rate: .85, pitch: 1 }),
-        rate: b => { DW.store.update('speech', p => Object.assign(p, { rate: +b.dataset.v }), { voice: '', pitch: 1 }); draw(); },
-        pitch: b => { DW.store.update('speech', p => Object.assign(p, { pitch: +b.dataset.v }), { voice: '', rate: .85 }); draw(); },
         wmode: b => set({ wmode: b.dataset.v, ans: '', checked: false }),
         ans: i => { st.ans = i.value; if (st.checked) { st.checked = false; st.focus = true; draw(); } },
         key: (i, e) => { if (e.key === 'Enter') { e.preventDefault(); st.checked ? set({ wi: st.wi + 1, ans: '', checked: false, focus: true }) : check(); } },

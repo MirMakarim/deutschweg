@@ -130,7 +130,7 @@
     return `<aside style="flex:0 0 330px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
       ${DW.shell.back()}
       <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
-        <div class="row between"><b style="font-weight:500;font-size:17px">${st.lv === 'GA' ? 'Grammatik Aktiv' : 'Netzwerk chapters'}</b><span class="row" style="gap:8px"><span class="small muted">${done}</span><button class="btn icon ghost sm" data-act="colmini" title="Hide this column" aria-label="Hide chapter column">«</button></span></div>
+        <div class="row between"><b style="font-weight:500;font-size:17px">${st.lv === 'GA' ? 'Grammatik Aktiv' : 'Netzwerk chapters'}</b><span class="row" style="gap:8px"><span class="small muted">${done}</span>${DW.colBtn(false)}</span></div>
         ${lvSeg}
         <div class="clist" style="display:flex;flex-direction:column;gap:6px">${list}</div>
       </div>${extras}</aside>`;
