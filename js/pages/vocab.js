@@ -50,7 +50,7 @@
         ${w.img ? `<span class="wpic" aria-hidden="true">${w.img}</span>` : ''}
         <button class="wmain" data-act="open" data-id="${w.id}" aria-expanded="${showDetails}">
           <span class="wtitle"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</span>
-          <span class="tag" style="background:${tcol(w.t)};color:#fff">${w.t}</span>
+          <span class="tag" style="background:${tbg(w.t)};color:${tcol(w.t)};font-weight:500;border:1px solid color-mix(in srgb, ${tcol(w.t)} 30%, transparent)">${w.t}</span>
           <span class="mean">${DW.esc(w.en)}</span>
           <span class="small muted" style="margin-left:auto">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}${w.sec ? ' · ' + w.sec : ''}</span>
           ${fl ? `<span class="formline">${fl} &nbsp;·&nbsp; <b>Source:</b> ${DW.esc(w.src)}</span>` : `<span class="formline"><b>Source:</b> ${DW.esc(w.src)}</span>`}
