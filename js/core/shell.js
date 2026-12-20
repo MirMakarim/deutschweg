@@ -69,9 +69,9 @@ DW.colHead = ({ book, kind, num, name }) => {
   return `<div class="colhead${mini ? ' mini' : ''}">
     <div class="ch-info">
       <span class="ch-num">${DW.esc(String(num))}</span>
-      <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(name || '')}</span>
-      ${kind ? `<span class="ch-v ch-kind">${DW.esc(kind)}</span>` : ''}
       <span class="ch-v ch-book">${DW.esc(book)}</span>
+      ${kind ? `<span class="ch-v ch-kind">${DW.esc(kind)}</span>` : ''}
+      <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(name || '')}</span>
     </div>
     <div class="ch-nav">
       ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}" aria-label="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}</button>` : ''}

@@ -172,7 +172,7 @@ body.locked .shell { display: none; }
 .colgrid.mini > .colrest { grid-column: 1 / -1; }
 /* head card: chapter info stacked on the left, navigation buttons on the right */
 .colhead { display: flex; align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-.colhead .ch-info { flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: row-reverse; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+.colhead .ch-info { flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 10px; }
 /* names written vertically, reading bottom to top */
 .colhead .ch-v { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 170px; line-height: 1.15; }
 .colhead .ch-book { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
