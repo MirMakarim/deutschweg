@@ -16,7 +16,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; transition: width .2s; }
 .side .brand { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 16px; font-size: 21px; font-weight: 500; white-space: nowrap; }
 .side .brand b { color: var(--wine); font-weight: 500; }
-.side .tg { width: 40px; height: 40px; flex: none; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+.side .tg { user-select: none; -webkit-user-select: none; }
 .side a { display: flex; align-items: center; gap: 12px; padding: 0 10px; min-height: 44px; border-radius: 10px; color: var(--ink); white-space: nowrap; }
 .side a:hover { background: var(--canvas); text-decoration: none; }
 .side a.on { background: var(--lilac); font-weight: 600; }
