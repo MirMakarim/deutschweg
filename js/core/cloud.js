@@ -51,7 +51,7 @@ DW.cloud = (() => {
   async function unlock() {
     const { data, error } = await sb.from('content').select('data').eq('key', 'k').maybeSingle();
     if (error || !data) throw new Error('key');
-    const enc = await (await fetch('data/private.enc', { cache: 'no-cache' })).json();
+    const enc = await (await fetch('data/private.enc?v=' + Date.now(), { cache: 'no-cache' })).json();
     const key = await crypto.subtle.importKey('raw', b64(data.data), 'AES-GCM', false, ['decrypt']);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.ct));
     const files = JSON.parse(new TextDecoder().decode(plain));
