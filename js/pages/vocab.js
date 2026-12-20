@@ -218,8 +218,8 @@
               <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
               <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
               <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="margin-left:auto;flex:1 1 260px;min-width:220px;font-size:16px">
+              <span class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span>
             </div>
-            <div class="small" style="display:flex;gap:12px;justify-content:flex-end"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</div>
           </div>
           <div role="tablist" class="grid g4">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
