@@ -28,7 +28,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .side .foot .acct .tag { font-size: 11px; padding: 1px 6px; }
 .mini .side .lb, .mini .side .foot, .mini .side .bn { display: none; }
 .mini .side .brand { justify-content: center; }
-.mini .side .tg { transform: scaleX(-1); }
+.mini .side .tg, .mini .side .tg:hover { transform: scaleX(-1); }
 .main { flex: 1; min-width: 0; padding: 20px 24px 80px; }
 .page { max-width: none; margin: 0; display: flex; flex-direction: column; gap: 18px; }   /* uses the whole width */
 
