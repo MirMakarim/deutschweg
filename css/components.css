@@ -153,3 +153,13 @@ body.locked .shell { display: none; }
 .gbox { width: min(420px, 100%); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.12); }
 .gbox label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .gmsg { background: var(--warn-soft); color: var(--ink); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; }
+/* web: PDF viewer */
+.gate:has(.pv) { display: block; padding: 0; }
+.pv { position: fixed; inset: 0; display: flex; flex-direction: column; background: #3b3b3f; }
+.pvbar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--card); color: var(--ink); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pvname { margin-right: 8px; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pvbody { flex: 1; overflow: auto; padding: 16px; position: relative; }
+.pvpages { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pvpage { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); max-width: none; }
+.pvpage canvas { display: block; }
+.pvload { color: #ddd; text-align: center; margin-top: 30vh; font-size: 16px; }

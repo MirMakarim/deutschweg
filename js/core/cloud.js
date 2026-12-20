@@ -83,11 +83,59 @@ DW.cloud = (() => {
   DW.books.url = (path, page) => `${location.pathname}#/pdf?f=${encodeURIComponent(path)}${page ? '&p=' + page : ''}`;
   const signed = async path => { const { data, error } = await sb.storage.from('books').createSignedUrl(path, 3 * 3600); if (error) throw error; return data.signedUrl; };
   DW.audio.setResolver(signed);
+  /* PDF viewer (pdf.js) — opens exactly at the page, in every browser */
+  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
   async function openPdf(q) {
-    const p = new URLSearchParams(q), f = p.get('f'), pg = p.get('p');
+    const p = new URLSearchParams(q), f = p.get('f'); let start = +p.get('p') || 1;
     showWait('Opening ' + esc(f.split('/').pop()) + '…');
-    try { const u = await signed(f); location.replace(u + (pg ? '#page=' + pg : '')); }
-    catch (e) { showWait('This file is not uploaded yet: <b>' + esc(f) + '</b><br><br>The owner can upload it on the <a href="' + location.pathname + '#/account">Account &amp; upload</a> page.'); }
+    let url; try { url = await signed(f); }
+    catch (e) { return showWait('This file is not uploaded yet: <b>' + esc(f) + '</b><br><br>The owner can upload it on the <a href="' + location.pathname + '#/account">Account &amp; upload</a> page.'); }
+    let lib; try { lib = await import(PDFJS + 'pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
+    catch (e) { return location.replace(url + '#page=' + start); }
+    const name = f.split('/').pop().replace(/\.pdf$/i, '');
+    document.title = name + ' · DeutschWeg';
+    document.body.classList.add('locked');
+    gate().innerHTML = `<div class="pv"><div class="pvbar"><b class="pvname">${esc(name)}</b>
+      <button class="btn sm ghost" data-v="prev" aria-label="Previous page">◀</button>
+      <label class="row small" style="gap:6px">Page <input class="in sm pvpg" type="number" min="1" value="${start}" style="width:76px"> <span class="pvn"></span></label>
+      <button class="btn sm ghost" data-v="next" aria-label="Next page">▶</button>
+      <span style="flex:1"></span>
+      <button class="btn sm ghost" data-v="out" aria-label="Zoom out">−</button><span class="small pvz">100%</span><button class="btn sm ghost" data-v="in" aria-label="Zoom in">+</button>
+      <button class="btn sm ghost" data-v="fit">Fit width</button>
+      <a class="btn sm ghost" href="${url}#page=${start}" target="_blank" rel="noopener">Open in browser viewer</a></div>
+      <div class="pvbody"><div class="pvpages"></div><div class="pvload small muted">Loading the book… large books take a few seconds.</div></div></div>`;
+    const body = gate().querySelector('.pvbody'), pagesEl = gate().querySelector('.pvpages'), pg = gate().querySelector('.pvpg');
+    let doc; try { doc = await lib.getDocument({ url, disableAutoFetch: true, rangeChunkSize: 524288 }).promise; }
+    catch (e) { return location.replace(url + '#page=' + start); }
+    gate().querySelector('.pvload').remove();
+    gate().querySelector('.pvn').textContent = 'of ' + doc.numPages; start = Math.min(Math.max(1, start), doc.numPages);
+    const first = await doc.getPage(start), vp1 = first.getViewport({ scale: 1 });
+    const fitScale = () => Math.min(2.5, (Math.min(body.clientWidth - 32, 1100)) / vp1.width);
+    let scale = +DW.store.get('pdfZoom', 0) || fitScale();
+    const ratio = vp1.height / vp1.width, slots = [], drawn = new Map();
+    for (let i = 1; i <= doc.numPages; i++) { const d = document.createElement('div'); d.className = 'pvpage'; d.dataset.n = i; pagesEl.appendChild(d); slots.push(d); }
+    const size = () => { slots.forEach(d => { d.style.width = vp1.width * scale + 'px'; d.style.height = vp1.width * scale * ratio + 'px'; });
+      gate().querySelector('.pvz').textContent = Math.round(scale * 100) + '%'; };
+    async function draw(d) {
+      const n = +d.dataset.n, key = n + '@' + scale; if (drawn.get(n) === key) return; drawn.set(n, key);
+      const page = await doc.getPage(n), vp = page.getViewport({ scale }), dpr = window.devicePixelRatio || 1;
+      const c = document.createElement('canvas'); c.width = vp.width * dpr; c.height = vp.height * dpr; c.style.width = vp.width + 'px'; c.style.height = vp.height + 'px';
+      d.style.height = vp.height + 'px';
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+      if (drawn.get(n) === key) { d.innerHTML = ''; d.appendChild(c); }
+    }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) draw(e.target); }), { root: body, rootMargin: '800px 0px' });
+    slots.forEach(d => io.observe(d));
+    const go = n => { n = Math.min(Math.max(1, n), doc.numPages); slots[n - 1].scrollIntoView({ block: 'start' }); pg.value = n; };
+    const rezoom = s => { const n = +pg.value || 1; scale = Math.min(4, Math.max(0.4, s)); DW.store.set('pdfZoom', scale); drawn.clear(); size(); go(n); };
+    body.addEventListener('scroll', () => { const top = body.scrollTop + 40; let n = 1; for (const d of slots) { if (d.offsetTop <= top) n = +d.dataset.n; else break; } if (document.activeElement !== pg) pg.value = n; }, { passive: true });
+    gate().querySelector('.pvbar').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const n = +pg.value || 1;
+      if (b.dataset.v === 'prev') go(n - 1); if (b.dataset.v === 'next') go(n + 1);
+      if (b.dataset.v === 'in') rezoom(scale * 1.2); if (b.dataset.v === 'out') rezoom(scale / 1.2);
+      if (b.dataset.v === 'fit') { DW.store.set('pdfZoom', 0); rezoom(fitScale()); DW.store.set('pdfZoom', 0); } });
+    pg.addEventListener('change', () => go(+pg.value));
+    document.addEventListener('keydown', e => { if (e.target === pg) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go((+pg.value || 1) + 1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go((+pg.value || 1) - 1); } });
+    size(); go(start);
   }
 
   /* ---------- start ---------- */
