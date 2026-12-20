@@ -198,7 +198,7 @@
           body = ws.length ? ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('') + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>';
         }
-        const side = DW.colMini() ? DW.miniCol(st.lv, st.ch === '0' ? 'G' : st.ch, 'Chapter') : `<aside style="flex:0 0 320px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
+        const side = DW.colMini() ? DW.miniCol(st.lv, st.ch === '0' ? 'Goethe extra words' : st.ch, st.ch === '0' ? '' : 'Kapitel') : `<aside style="flex:0 0 320px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
           ${DW.shell.back()}
           <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
             <div class="row between"><b style="font-weight:500;font-size:17px">Chapters</b><span class="row" style="gap:8px"><span class="small muted">${nLearned} known</span>${DW.colBtn(false)}</span></div>
