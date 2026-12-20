@@ -61,6 +61,7 @@
   aside[style*="flex:0 0 330px"], aside[style*="flex:0 0 320px"] { flex: 1 1 100% !important; position: static !important; max-height: none !important; width: 100%; }
   .minicol { flex: 1 1 100%; flex-direction: row; position: static; padding: 8px 10px; justify-content: flex-start; flex-wrap: wrap; }
   .minicol .mc-lab { writing-mode: horizontal-tb; transform: none; }
+  .minicol .mc-sep { width: 1px; height: 28px; }
   .minicol .mc-ch { width: 38px; height: 38px; font-size: 18px; }
   .main > div > .page > * , .page > * { min-width: 0; }
 

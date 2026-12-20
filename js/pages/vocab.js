@@ -165,7 +165,8 @@
       function filtered(mode) {
         const learned = DW.store.get('learned', {}), still = DW.store.get('still', {});
         let ws = (DW.data.vocab[st.lv] || []).filter(w =>
-          (st.ch === 'all' || String(w.ch) === st.ch) && (st.sec === 'all' || w.sec === st.sec) &&
+          (mode === 'rev' || st.ch === 'all' || String(w.ch) === st.ch) && (mode === 'rev' || st.sec === 'all' || w.sec === st.sec) &&   // Review shows known words from every chapter of the level
+
           (st.src === 'all' || w.src.includes(st.src)) && (st.type === 'All' || w.t === st.type) &&
           (!st.onlyStill || still[w.id]) &&
           (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase())));
@@ -190,6 +191,7 @@
           const ws = filtered('rev');
           body = `<div class="row between"><div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div><span class="small muted">${ws.length} known words · tap a word to hear it</span></div>` +
             (ws.length ? (st.rview === 'map' ? reviewMap(ws, st.lv) : st.rview === 'list' ? reviewList(ws, st.lv) : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, !!st.open[w.id], st)).join('') + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show more (${ws.length - st.shown} left)</button>` : ''))
+              : nLearned ? `<div class="card empty">Your ${nLearned} known ${st.lv} words are hidden by the filters (word type, source, search or still learning). <button class="btn sm primary" data-act="clearf">Show all known words</button></div>`
               : '<div class="card empty">No known words here yet. Tap “Know it” in Memorize.</div>');
         } else {
           const ws = filtered('mem');
@@ -232,6 +234,7 @@
         ch: s => set({ ch: s.value, sec: 'all', shown: PAGE }),
         colmini: () => { DW.toggleColMini(); draw(); },
         chsel: b => { set({ ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
+        clearf: () => set({ type: 'All', src: 'all', q: '', onlyStill: false, shown: PAGE }),
         secsel: s => set({ sec: s.value, shown: PAGE }),
         typesel: s => set({ type: s.value, shown: PAGE }),
         src: s => set({ src: s.value, shown: PAGE }),

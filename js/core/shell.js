@@ -65,6 +65,6 @@ DW.colBtn = open => `<button class="coltg" data-act="colmini" title="${open ? 'S
 
 /* collapsed chapter column: a slim strip showing the level and chapter, with a button to open it again */
 DW.miniCol = (lv, ch, label) => `<aside class="minicol">
+  ${DW.trail.length > 1 ? `<a class="coltg ghost" href="javascript:void 0" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(DW.trail[DW.trail.length - 2].h))}" aria-label="Back"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="mc-sep"></span>` : ''}
   ${DW.colBtn(true)}
-  ${DW.trail.length > 1 ? `<a class="btn icon ghost" href="javascript:void 0" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(DW.trail[DW.trail.length - 2].h))}" aria-label="Back">←</a>` : ''}
-  <span class="mc-lv">${DW.esc(lv)}</span><span class="mc-ch" title="${DW.esc(label)}">${DW.esc(String(ch))}</span><span class="mc-lab">${DW.esc(label)}</span></aside>`;
+  <span class="mc-lv">${DW.esc(lv)}</span><span class="mc-ch" title="${DW.esc(label)} ${DW.esc(String(ch))}">${DW.esc(String(ch))}</span><span class="mc-lab">${DW.esc(label)}</span></aside>`;
