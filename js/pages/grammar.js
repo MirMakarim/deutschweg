@@ -208,7 +208,7 @@
       function draw() {
         save();
         const g = st.lv === 'GA' ? DW.data.ga[st.n - 1] : null;
-        const head = DW.colHead(g ? { book: 'Grammatik Aktiv · ' + g.lv, num: st.n, name: (T()['ga' + st.n] || {}).t } : { book: 'Netzwerk neu ' + st.lv + ' · Grammar', num: st.ch, name: DW.chapterTitle(st.lv, st.ch) });
+        const head = DW.colHead(g ? { book: 'Grammatik Aktiv', kind: 'Level ' + g.lv, num: st.n, name: (T()['ga' + st.n] || {}).t } : { book: 'Netzwerk neu ' + st.lv, kind: 'Grammar', num: st.ch, name: DW.chapterTitle(st.lv, st.ch) });
         el.innerHTML = DW.withCol(head, DW.colMini() ? '' : sidebar(st), st.lv === 'GA' ? gaMain(st) : chapterMain(st));
       }
       const qsFor = id => {
