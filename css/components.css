@@ -178,7 +178,7 @@ body.locked .shell { display: none; }
 .colhead .ch-v { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 170px; line-height: 1.15; }
 .colhead .ch-book { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
 .colhead .ch-kind { font-size: 13px; font-weight: 600; color: var(--muted); }
-.colhead .ch-name { font-weight: 700; font-size: 16px; color: var(--ink); }
+.colhead .ch-name { font-weight: 700; font-size: 16px; color: var(--ink); margin-top: auto; }
 .colhead .ch-num { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; background: var(--wine); color: var(--on-primary); font-weight: 800; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
 .colhead .ch-nav { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; border-left: 1px solid var(--line); background: var(--soft); }
 .colhead .ch-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, border-color .15s; }
