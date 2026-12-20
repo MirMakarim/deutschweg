@@ -28,8 +28,12 @@
     const acc = `var(--acc-${((idx || 1) - 1) % 6 + 1})`;
     return DW.html`<section class="card topic" style="--acc:${acc};padding:0;overflow:clip;border-left:8px solid ${acc}" id="t-${id}">
       <div class="topic-head row between" style="align-items:flex-start">
-        <div style="flex:1 1 400px;display:flex;gap:14px;align-items:flex-start">${idx ? `<span class="topic-num">${idx}</span>` : ''}<div><div class="kicker" style="color:${acc}">${idx ? 'Topic ' + idx : 'Grammar'} · ${DW.esc(t.de)}</div><h2 style="margin-top:2px;font-size:27px">${DW.esc(t.t)}</h2>
-          ${names && names.length ? `<div class="small" style="margin-top:4px">In the book: <b>${names.map(DW.esc).join('</b> · <b>')}</b></div>` : ''}</div></div>
+        <div style="flex:1 1 400px;display:flex;gap:14px;align-items:flex-start">${idx ? `<span class="topic-num">${idx}</span>` : ''}<div><div class="kicker" style="color:${acc}">${idx ? 'Topic ' + idx : 'Grammar'} · ${DW.esc(t.de)}</div><h2 style="margin-top:1px;font-size:21px">${DW.esc(t.t)}</h2>
+          ${names && names.length ? `<div class="small" style="margin-top:2px">In the book: <b>${names.map(DW.esc).join('</b> · <b>')}</b></div>` : ''}
+          <div class="tlinks">        ${ga && names ? `<a class="btn sm primary" href="#/grammar?lv=GA&n=${ga.n}">→ ${related ? 'Related: ' : ''}Grammatik Aktiv ${ga.n} · ${DW.esc(T()['ga' + ga.n].t)}</a>` : ''}
+        ${ga ? `<a class="btn sm" href="${DW.books.ga(ga.pdf)}" target="_blank">📕 Grammatik Aktiv ${ga.n} in your book (p. ${ga.pdf + 2})</a><a class="btn sm ghost" href="${DW.books.ga(ga.loes)}" target="_blank">✔ GA answers</a>` : ''}
+        ${sh ? `<a class="btn sm ghost" href="#/notes?lv=${sh[0]}&s=${encodeURIComponent(sh[1])}" title="Open your notes, section “${DW.esc(sh[1])}”">📝 My Shakil notes · ${DW.esc(sh[1])}</a><a class="btn sm ghost" href="${DW.data.links.shakilVideo[sh[0]]}&t=${sh[2]}s" target="_blank">▶ Shakil video at ${mmss(sh[2])}</a>` : ''}
+</div></div></div>
         <div class="row" style="gap:6px">${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
       </div>
       <div style="padding:18px 22px 20px;display:flex;flex-direction:column;gap:16px">
@@ -41,11 +45,6 @@
       ${t.table ? `<div style="overflow-x:auto"><table class="t"><thead><tr>${t.table[0].map(h => `<th>${DW.esc(h)}</th>`).join('')}</tr></thead><tbody>${t.table.slice(1).map(r => `<tr>${r.map((c, i) => `<td style="${i === 0 ? 'color:var(--muted);font-weight:600' : ''}">${DW.esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
       <div class="topic-sec"><h3 style="margin-bottom:6px">Examples</h3>${t.ex.map(e => `<div class="row" style="gap:8px;padding:4px 0"><button class="btn icon ghost sm" data-say="${DW.esc(e[0])}" aria-label="Listen">🔊</button><b style="font-weight:600">${DW.esc(e[0])}</b><span class="muted">${DW.esc(e[1])}</span></div>`).join('')}</div>
       ${t.miss ? `<div class="topic-sec"><h3 style="margin-bottom:6px">⚠ Watch out</h3><div class="grid g2">${t.miss.map(m => `<div class="mistake"><s>${DW.esc(m[0])}</s> <b style="color:var(--ok)">✓ ${DW.esc(m[1])}</b><div class="small muted">${DW.esc(m[2])}</div></div>`).join('')}</div></div>` : ''}
-      <div class="row" style="gap:8px">
-        ${ga && names ? `<a class="btn sm primary" href="#/grammar?lv=GA&n=${ga.n}">→ ${related ? 'Related: ' : ''}Grammatik Aktiv ${ga.n} · ${DW.esc(T()['ga' + ga.n].t)}</a>` : ''}
-        ${ga ? `<a class="btn sm" href="${DW.books.ga(ga.pdf)}" target="_blank">📕 Grammatik Aktiv ${ga.n} in your book (p. ${ga.pdf + 2})</a><a class="btn sm ghost" href="${DW.books.ga(ga.loes)}" target="_blank">✔ GA answers</a>` : ''}
-        ${sh ? `<a class="btn sm ghost" href="#/notes?lv=${sh[0]}&s=${encodeURIComponent(sh[1])}" title="Open your notes, section “${DW.esc(sh[1])}”">📝 My Shakil notes · ${DW.esc(sh[1])}</a><a class="btn sm ghost" href="${DW.data.links.shakilVideo[sh[0]]}&t=${sh[2]}s" target="_blank">▶ Shakil video at ${mmss(sh[2])}</a>` : ''}
-      </div>
       </div>
     </section>`;
   }

@@ -193,3 +193,8 @@ body.locked .shell { display: none; }
 /* the topic you are reading keeps its header visible until its section has scrolled past */
 .topic-head { position: sticky; top: 0; z-index: 10; }
 .tabs2.stick ~ div .topic-head { top: 52px; }
+.topic-head { padding: 10px 16px; }
+.topic-head .topic-num { width: 36px; height: 36px; font-size: 17px; border-radius: 11px; }
+.topic-head .kicker { font-size: 11px; }
+.tlinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tlinks .btn { min-height: 28px; padding: 0 10px; font-size: 12px; border-radius: 999px; }
