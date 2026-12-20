@@ -100,3 +100,16 @@ DW.THEMES = [
 ];
 DW.setTheme = id => { DW.store.set('theme', id); document.documentElement.dataset.look = id === 'warm' ? '' : id; };
 document.documentElement.dataset.look = (t => t === 'warm' ? '' : t)(DW.store.get('theme', 'warm'));
+
+/* ---------- auto-update: if the browser shows an old cached page, load the new one ---------- */
+(() => {
+  const mine = ((document.querySelector('script[src*="core.js?v="]') || {}).src || '').split('?v=')[1];
+  if (!mine || !window.fetch) return;
+  fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const live = (t.match(/core\.js\?v=(\d+)/) || [])[1];
+    if (live && live !== mine && sessionStorage.getItem('dw.upd') !== live) {
+      sessionStorage.setItem('dw.upd', live);
+      location.replace(location.pathname + '?v=' + live + location.hash);
+    }
+  }).catch(() => {});
+})();
