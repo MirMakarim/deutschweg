@@ -67,12 +67,15 @@ DW.ICON_BACK = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="tru
 DW.colHead = ({ book, kind, num, name }) => {
   const mini = DW.colMini(), prev = DW.trail.length > 1 ? DW.trail[DW.trail.length - 2] : null;
   return `<div class="colhead${mini ? ' mini' : ''}">
-    <div class="ch-nav">
-      ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}<span>Back</span></button>` : '<span></span>'}
-      <button class="ch-btn${mini ? ' on' : ''}" data-act="colmini" title="${mini ? 'Show the chapter list' : 'Hide the chapter list'}" aria-expanded="${!mini}">${DW.ICON_COL}<span>${mini ? 'Show chapters' : 'Hide chapters'}</span></button>
+    <div class="ch-info">
+      <div class="ch-book">${DW.esc(book)}</div>
+      ${kind ? `<div class="ch-kind">${DW.esc(kind)}</div>` : ''}
+      <div class="ch-row"><span class="ch-num">${DW.esc(String(num))}</span><span class="ch-name">${DW.esc(name || '')}</span></div>
     </div>
-    <div class="ch-info"><span class="ch-num">${DW.esc(String(num))}</span>
-      <div class="ch-text"><div class="ch-book">${DW.esc(book)}</div>${kind ? `<div class="ch-kind">${DW.esc(kind)}</div>` : ''}<div class="ch-name">${DW.esc(name || '')}</div></div></div>
+    <div class="ch-nav">
+      ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}" aria-label="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}</button>` : ''}
+      <button class="ch-btn${mini ? ' on' : ''}" data-act="colmini" title="${mini ? 'Show the chapter list' : 'Hide the chapter list'}" aria-label="${mini ? 'Show chapter column' : 'Hide chapter column'}" aria-expanded="${!mini}">${DW.ICON_COL}</button>
+    </div>
   </div>`;
 };
 /* page layout with the chapter column. Row 1: [head | blue header band] in both states.

@@ -170,18 +170,18 @@ body.locked .shell { display: none; }
 .colgrid > .colside { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
 .colgrid > .colrest { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .colgrid.mini > .colrest { grid-column: 1 / -1; }
-/* head card: navigation on top, chapter info below */
-.colhead { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-.colhead .ch-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: var(--soft); border-bottom: 1px solid var(--line); }
-.colhead .ch-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px 0 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+/* head card: chapter info stacked on the left, navigation buttons on the right */
+.colhead { display: flex; align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.colhead .ch-info { flex: 1; min-width: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.colhead .ch-book { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
+.colhead .ch-kind { font-size: 13px; font-weight: 600; color: var(--muted); }
+.colhead .ch-row { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 6px; }
+.colhead .ch-num { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; background: var(--wine); color: var(--on-primary); font-weight: 800; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.colhead .ch-name { font-weight: 700; font-size: 15.5px; line-height: 1.3; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.colhead .ch-nav { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; border-left: 1px solid var(--line); background: var(--soft); }
+.colhead .ch-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, border-color .15s; }
 .colhead .ch-btn:hover, .colhead .ch-btn.on { background: var(--wine); color: var(--on-primary); border-color: var(--wine); }
 .colhead .ch-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
-.colhead .ch-info { flex: 1; display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-width: 0; }
-.colhead .ch-num { flex: none; min-width: 48px; height: 48px; padding: 0 8px; border-radius: 14px; background: var(--wine); color: var(--on-primary); font-weight: 800; font-size: 21px; display: inline-flex; align-items: center; justify-content: center; }
-.colhead .ch-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.colhead .ch-book { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
-.colhead .ch-kind { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-.colhead .ch-name { font-weight: 700; font-size: 15.5px; line-height: 1.3; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 @media (max-width: 760px) {
   .colgrid { grid-template-columns: minmax(0, 1fr); }
   .colgrid > * { grid-column: 1 !important; grid-row: auto !important; }
