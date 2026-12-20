@@ -171,7 +171,7 @@
       body = `<div class="tabs2" role="tablist">${subs.map(s => `<button class="${st.sub === s[0] ? 'on' : ''}" data-act="sub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>${sub}`;
     }
     return DW.html`${DW.chapterBand(lv, ch, 'grammar')}
-      <div class="tabs2" role="tablist" style="font-size:16px">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <div class="tabs2 stick" role="tablist" style="font-size:16px">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
   }
 

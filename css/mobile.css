@@ -17,6 +17,7 @@
   h1 { font-size: 26px; } h2 { font-size: 20px; } h3 { font-size: 17px; }
 
   /* top bar + slide-in menu */
+  .tabs2.stick { top: 56px; }
   .mtop { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 70; height: 56px; padding: 0 10px;
     background: var(--side); border-bottom: 1px solid var(--line); }
   .mtop .bn { font-size: 19px; font-weight: 500; } .mtop .bn b { color: var(--wine); font-weight: 500; }
