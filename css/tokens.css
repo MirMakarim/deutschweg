@@ -1,0 +1,84 @@
+/* ============================================================
+   DESIGN TOKENS — the three looks you can pick in Settings.
+   :root            = "Warm"  (Superhuman-style: wine, lilac, parchment)
+   [data-look=clear] = "Clear" (bright white, navy, best for long reading)
+   [data-look=slash] = "Night" (Slash style: black, silver, champagne gold, serif headings)
+   Every page reads these variables, so a new theme is one more block here.
+   ============================================================ */
+:root {
+  /* surfaces */
+  --canvas: #ECE8E1;        /* page background */
+  --card: #FFFFFF;          /* cards */
+  --soft: #F7F5F1;          /* quiet panels inside cards */
+  --line: #D9D5CC;          /* borders */
+
+  /* text */
+  --ink: #1F1D1C;
+  --muted: #55524E;
+
+  /* brand */
+  --wine: #421D24;          /* primary buttons, active states */
+  --wine-dark: #2E1419;
+  --on-primary: #FFFFFF;    /* text on primary */
+  --violet: #5B3AA0;        /* links */
+  --lilac: #D4C7FF;         /* selected fills */
+  --lagoon: #0C4243;
+  --band: #421D24;          /* page header band */
+  --band-ink: #FFFFFF;
+  --band-sub: #D4C7FF;
+  --side: #FFFFFF;          /* left menu */
+
+  /* topic accents (blocks are tinted from these) */
+  --acc-1: #2563EB; --acc-2: #BE185D; --acc-3: #047857; --acc-4: #B45309; --acc-5: #6D28D9; --acc-6: #0E7490;
+
+  /* meaning colours */
+  --der: #1D4ED8;  --die: #C2410C;  --das: #15803D;
+  --ok: #047857;   --ok-soft: #D1FAE5;
+  --warn: #B45309; --warn-soft: #FEF3C7;
+  --bad: #B91C1C;  --bad-soft: #FEE2E2;
+  --hi: #FEF08A;
+
+  /* word types */
+  --t-noun: #4338CA;    --t-noun-bg: #E0E7FF;
+  --t-verb: #0F766E;    --t-verb-bg: #CCFBF1;
+  --t-adj: #BE185D;     --t-adj-bg: #FCE7F3;
+  --t-adv: #B45309;     --t-adv-bg: #FEF3C7;
+  --t-prep: #0E7490;    --t-prep-bg: #CFFAFE;
+  --t-other: #475569;   --t-other-bg: #E2E8F0;
+
+  --A1: #047857; --A2: #1D4ED8; --B1: #6D28D9;
+
+  /* type */
+  --font: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --head-font: var(--font);
+  --head-weight: 500;
+  --base-size: 16px;
+
+  /* shape */
+  --r-card: 16px; --r-btn: 12px; --r-small: 8px; --r-pill: 999px;
+  --side-w: 236px; --side-w-mini: 72px;
+  color-scheme: light;
+}
+
+[data-look="clear"] {
+  --canvas: #E9EEF4; --card: #FFFFFF; --soft: #F4F7FB; --line: #CBD5E1;
+  --ink: #0F172A; --muted: #475569;
+  --wine: #1E3A8A; --wine-dark: #172554; --on-primary: #FFFFFF; --violet: #1D4ED8; --lilac: #DBEAFE; --lagoon: #0F766E;
+  --band: linear-gradient(120deg, #1E3A8A, #1D4ED8); --band-ink: #FFFFFF; --band-sub: #BFDBFE; --side: #FFFFFF;
+  --acc-1: #2563EB; --acc-2: #DB2777; --acc-3: #059669; --acc-4: #D97706; --acc-5: #7C3AED; --acc-6: #0891B2;
+}
+
+[data-look="slash"] {
+  --canvas: #040406; --card: #121317; --soft: #0B0C0E; --line: #2E3038;
+  --ink: #F4F4F6; --muted: #ACAFB9;
+  --wine: #E2E3E9; --wine-dark: #FFFFFF; --on-primary: #0B0C0E; --violet: #CC9166; --lilac: #2E2A26; --lagoon: #1C1D22;
+  --band: linear-gradient(135deg, #121317 0%, #0B0C0E 55%, #2E2A26 100%); --band-ink: #FFFFFF; --band-sub: #AE9357; --side: #0B0C0E;
+  --acc-1: #7AA2F7; --acc-2: #F472B6; --acc-3: #4ADE80; --acc-4: #AE9357; --acc-5: #C4B5FD; --acc-6: #67E8F9;
+  --der: #60A5FA; --die: #FB923C; --das: #4ADE80;
+  --ok: #34D399; --ok-soft: #06281E; --warn: #FBBF24; --warn-soft: #2A2110; --bad: #F87171; --bad-soft: #2A1010; --hi: #5C4A1A;
+  --t-noun: #A5B4FC; --t-noun-bg: #1E1B4B; --t-verb: #5EEAD4; --t-verb-bg: #042F2E; --t-adj: #F9A8D4; --t-adj-bg: #3B0A24;
+  --t-adv: #FCD34D; --t-adv-bg: #2A2110; --t-prep: #67E8F9; --t-prep-bg: #083344; --t-other: #CBD5E1; --t-other-bg: #1E293B;
+  --A1: #4ADE80; --A2: #60A5FA; --B1: #C4B5FD;
+  --head-font: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif; --head-weight: 400;
+  color-scheme: dark;
+}

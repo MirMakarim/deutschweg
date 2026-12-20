@@ -1,0 +1,241 @@
+/* ============================================================
+   GRAMMAR — Netzwerk chapters (Learn · Grammatik Aktiv · Exercises)
+   and the Grammatik Aktiv section (80 chapters).
+   Content: data/topics-*.js (explanations), data/nwgram.js (chapter → topics, GA list),
+            data/exercises.js (book exercises), data/answers-*.js, data/links.js.
+   Progress: 'chap' (chapter ticks), 'xblocks' (Extra blocks), 'exdone' (book exercises), 'gadone'.
+   ============================================================ */
+(() => {
+  const T = () => DW.data.topics, LVI = { A1: 1, A2: 2, B1: 3 };
+  const SKC = { listen: ['🎧 Listening', '#047857'], read: ['📖 Reading', '#1D4ED8'], write: ['✍️ Writing', '#BE185D'], speak: ['🎙️ Speaking', '#C2410C'], video: ['🎬 Video', '#6D28D9'], practice: ['🧩 Practice', '#475569'] };
+  const skillTag = s => `<span class="skill" style="background:${SKC[s][1]}1A;color:${SKC[s][1]}">${SKC[s][0]}</span>`;
+  const lvTag = (lv, extra = '') => `<span class="tag" style="background:${lv === 'A1' ? '#DCFCE7' : lv === 'A2' ? '#DBEAFE' : '#F3E8FF'};color:#1F2937">${lv}${extra}</span>`;
+  const mmss = s => (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0');
+
+  // unique topics of a chapter, keeping every book topic name that points to them
+  function chapterTopics(lv, ch) {
+    const list = (DW.data.nwgram[lv] || {})[ch] || [], map = new Map();
+    list.forEach(([name, id]) => { if (!T()[id]) return; if (!map.has(id)) map.set(id, []); map.get(id).push(name); });
+    return [...map].map(([id, names]) => ({ id, names, t: T()[id] }));
+  }
+  const gaOf = n => DW.data.ga[n - 1];
+
+  /* ---------- one topic: explanation card ---------- */
+  function topicCard(id, names, chLv, idx) {
+    const REL = { adjsein: 36, moegen: 5, vakk: 16, datum: 37, man: 1, werwenwem: 9, genname: 63, wasfuer: 19, indef: 15, obwohl: 42, konsekutiv: 41, brauchenzu: 6, nichtpos: 15, artpron: 18, kompnomen: 39 };
+    const t = T()[id], ga = t.ga ? gaOf(t.ga) : REL[id] ? gaOf(REL[id]) : null, related = !t.ga && !!ga, sh = DW.data.links.shakil[id];
+    const ahead = chLv && LVI[t.lv] > LVI[chLv];
+    const acc = `var(--acc-${((idx || 1) - 1) % 6 + 1})`;
+    return DW.html`<section class="card topic" style="--acc:${acc};padding:0;overflow:hidden;border-left:8px solid ${acc}" id="t-${id}">
+      <div class="topic-head row between" style="align-items:flex-start">
+        <div style="flex:1 1 400px;display:flex;gap:14px;align-items:flex-start">${idx ? `<span class="topic-num">${idx}</span>` : ''}<div><div class="kicker" style="color:${acc}">${idx ? 'Topic ' + idx : 'Grammar'} · ${DW.esc(t.de)}</div><h2 style="margin-top:2px;font-size:27px">${DW.esc(t.t)}</h2>
+          ${names && names.length ? `<div class="small" style="margin-top:4px">In the book: <b>${names.map(DW.esc).join('</b> · <b>')}</b></div>` : ''}</div></div>
+        <div class="row" style="gap:6px">${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
+      </div>
+      <div style="padding:18px 22px 20px;display:flex;flex-direction:column;gap:16px">
+      <div class="rule" style="line-height:1.65;font-size:17px">${DW.esc(t.en)}</div>
+      <div class="row" style="gap:6px"><span class="small muted" style="font-weight:700">Listen:</span>
+        <button class="btn sm ghost" data-say="${DW.esc(t.en)}" data-lang="en">🔊 English</button>
+        <button class="btn sm ghost" data-say="${DW.esc(t.ex.map(e => e[0]).join(' '))}">🔊 Deutsch (examples)</button>
+        <button class="btn sm ghost" data-act="mt" data-v="${(t.mt || []).join(',')}" style="margin-left:auto">▦ In my master table</button></div>
+      ${t.table ? `<div style="overflow-x:auto"><table class="t"><thead><tr>${t.table[0].map(h => `<th>${DW.esc(h)}</th>`).join('')}</tr></thead><tbody>${t.table.slice(1).map(r => `<tr>${r.map((c, i) => `<td style="${i === 0 ? 'color:var(--muted);font-weight:600' : ''}">${DW.esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+      <div class="topic-sec"><h3 style="margin-bottom:6px">Examples</h3>${t.ex.map(e => `<div class="row" style="gap:8px;padding:4px 0"><button class="btn icon ghost sm" data-say="${DW.esc(e[0])}" aria-label="Listen">🔊</button><b style="font-weight:600">${DW.esc(e[0])}</b><span class="muted">${DW.esc(e[1])}</span></div>`).join('')}</div>
+      ${t.miss ? `<div class="topic-sec"><h3 style="margin-bottom:6px">⚠ Watch out</h3><div class="grid g2">${t.miss.map(m => `<div class="mistake"><s>${DW.esc(m[0])}</s> <b style="color:var(--ok)">✓ ${DW.esc(m[1])}</b><div class="small muted">${DW.esc(m[2])}</div></div>`).join('')}</div></div>` : ''}
+      <div class="row" style="gap:8px">
+        ${ga && names ? `<a class="btn sm primary" href="#/grammar?lv=GA&n=${ga.n}">→ ${related ? 'Related: ' : ''}Grammatik Aktiv ${ga.n} · ${DW.esc(T()['ga' + ga.n].t)}</a>` : ''}
+        ${ga ? `<a class="btn sm" href="${DW.books.ga(ga.pdf)}" target="_blank">📕 Grammatik Aktiv ${ga.n} in your book (p. ${ga.pdf + 2})</a><a class="btn sm ghost" href="${DW.books.ga(ga.loes)}" target="_blank">✔ GA answers</a>` : ''}
+        ${sh ? `<a class="btn sm ghost" href="#/notes?lv=${sh[0]}&s=${encodeURIComponent(sh[1])}" title="Open your notes, section “${DW.esc(sh[1])}”">📝 My Shakil notes · ${DW.esc(sh[1])}</a><a class="btn sm ghost" href="${DW.data.links.shakilVideo[sh[0]]}&t=${sh[2]}s" target="_blank">▶ Shakil video at ${mmss(sh[2])}</a>` : ''}
+      </div>
+      </div>
+    </section>`;
+  }
+
+  /* ---------- practice sets ---------- */
+  function extraBlocks(lv, ch) {
+    const tops = chapterTopics(lv, ch), ws = DW.gen.words(lv, ch), seed = LVI[lv] * 100 + ch;
+    const tq = DW.quiz.shuffle([].concat(...tops.map(x => x.t.q)), seed);
+    const pool = {
+      art: DW.quiz.shuffle(DW.gen.articles(ws), seed + 1), pl: DW.quiz.shuffle(DW.gen.plurals(ws), seed + 2),
+      pres: DW.quiz.shuffle(DW.gen.presens(ws), seed + 3), perf: DW.quiz.shuffle(DW.gen.perfekt(ws), seed + 4),
+      prt: DW.quiz.shuffle(DW.gen.prateritum(ws), seed + 5), mean: DW.quiz.shuffle(DW.gen.meaning(ws), seed + 6)
+    };
+    const earlier = [];
+    for (const l of DW.LEVELS) for (let c = 1; c <= 12; c++) { if (LVI[l] > LVI[lv] || (l === lv && c >= ch)) continue; chapterTopics(l, c).forEach(x => earlier.push(...x.t.q)); }
+    const take = (arr, n, from = 0) => arr.slice(from, from + n);
+    const B = [];
+    const g = Math.ceil(tq.length / 4);
+    for (let i = 0; i < 4 && i * g < tq.length; i++) B.push({ t: 'Grammar mix ' + (i + 1), kind: 'this chapter’s grammar', q: take(tq, Math.min(10, g), i * g) });
+    B.push({ t: 'der, die or das?', kind: 'articles from this chapter', q: take(pool.art, 10) });
+    B.push({ t: 'Plurals', kind: 'die … (plural)', q: take(pool.pl, 10) });
+    B.push({ t: 'Verbs: er-form', kind: 'Präsens', q: take(pool.pres, 10) });
+    B.push({ t: LVI[lv] >= 2 ? 'Past tense' : 'Perfekt', kind: LVI[lv] >= 2 ? 'Perfekt + Präteritum' : 'hat / ist + Partizip', q: LVI[lv] >= 2 ? take(pool.perf, 5).concat(take(pool.prt, 5)) : take(pool.perf, 10) });
+    B.push({ t: 'Words in German', kind: 'English → German', q: take(pool.mean, 10) });
+    B.push({ t: 'Mixed test', kind: 'everything from this chapter', q: DW.quiz.shuffle(take(tq, 4, 2).concat(take(pool.art, 2, 10), take(pool.pres, 2, 10), take(pool.mean, 2, 10)), seed + 9) });
+    return { blocks: B.filter(b => b.q.length >= 4), earlier };
+  }
+  function reviewQuiz(lv, ch, earlier, k) {
+    const own = [].concat(...chapterTopics(lv, ch).map(x => x.t.q));
+    const mix = DW.quiz.shuffle(earlier, k * 7 + 3).slice(0, 6).concat(DW.quiz.shuffle(own, k * 5 + 1).slice(0, 4));
+    return DW.quiz.shuffle(mix, k + 11);
+  }
+
+  /* ---------- book exercises (Kursbuch / Übungsbuch) ---------- */
+  function bookList(lv, ch, book, st, skill) {
+    const ex = (((DW.data.ex[lv] || {})[ch] || {})[book] || []).filter(x => !skill || x[2] === skill || (skill === 'listen' && x[2] === 'video'));
+    const ansKey = book === 'UB' ? 'ÜB' : 'KB';
+    const A = {}; (((DW.data.answers[lv] || {})[ch] || {})[ansKey] || []).forEach(a => { A[a[0]] = a[1]; });
+    const done = DW.store.get('exdone', {}), over = DW.store.get('expage', {});
+    const trP = ((DW.data.transcripts[lv] || {})[book] || {})[ch];
+    const tr = DW.books.nw(lv, book + 'tr', trP);
+    const noPdf = ex.length && ex.every(x => x[1] == null);
+    const nDone = ex.filter(x => done[`${lv}-${ch}-${book}-${x[0]}`]).length;
+    return DW.html`${book === 'KB' && DW.audio ? DW.audio.strip(lv, ch) : ''}${!ex.length ? `<div class="card empty">No ${skill ? SKC[skill][0].slice(3) + ' ' : ''}exercises found for this chapter in the ${book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} — most book tasks are tagged “Practice”.</div>` : ''}<div class="row between"><div class="small muted">${ex.length} exercises with answers · ${nDone} done · “Book p.” is the page number printed in your book · positions come from the scan and can be a page off — tap ✎ to fix one</div>
+      <div class="row" style="gap:6px">${tr ? `<a class="btn sm ghost" href="${tr}" target="_blank">🎧 Transcripts Kapitel ${ch}</a>` : ''}${lv !== 'A1' && DW.books.files[lv].VID ? `<a class="btn sm ghost" href="${DW.books.nw(lv, 'VID', ((DW.data.transcripts[lv] || {}).VID || {})[ch])}" target="_blank">🎬 Film transcript</a>` : ''}
+      <a class="btn sm ghost" href="${DW.books.nw(lv, book + 'ans')}" target="_blank">✔ Answer PDF</a></div></div>
+      ${noPdf ? `<div class="card" style="background:var(--warn-soft)">Your ${lv} Übungsbuch PDF only has chapters 1–6 (A2.1). The answers are still here; add the A2.2 PDF later and the page links will work.</div>` : ''}
+      <div style="display:flex;flex-direction:column;gap:8px">${ex.map(x => { const k = `${lv}-${ch}-${book}-${x[0]}`, pg = over[k] || x[1], open = st.open[k];
+        return `<div class="exlink" style="flex-direction:column;align-items:stretch;${done[k] ? 'background:var(--ok-soft);border-color:var(--ok)' : ''}">
+          <div class="row" style="gap:10px"><button class="btn icon sm ${done[k] ? 'primary' : 'ghost'}" data-act="exdone" data-k="${k}" aria-label="Done">${done[k] ? '✓' : ''}</button>
+            <b style="min-width:42px">${DW.esc(x[0])}</b>${skillTag(x[2])}<span class="small muted" style="flex:1">${DW.esc(x[3] || '')}</span>
+            ${pg ? `<a class="btn sm" href="${DW.books.nw(lv, book, pg)}" target="_blank" title="PDF page ${pg}">📘 Book p. ${pg - DW.data.pageOffset[lv][book]}</a><button class="btn icon ghost sm" data-act="expage" data-k="${k}" data-v="${pg}" title="Wrong page? Correct it">✎</button>${st.editPg === k ? `<label class="row small" style="gap:6px">Printed page <input class="in" type="number" min="1" style="width:90px" value="${pg - DW.data.pageOffset[lv][book]}" data-onchange="expageset" data-k="${k}"></label>` : ''}` : ''}
+            ${lv === 'A1' && book === 'KB' && pg ? `<a class="btn sm ghost" href="${DW.books.allango(pg - 1)}" target="_blank" title="Digital book on allango">allango</a>` : ''}
+            ${A[x[0]] ? `<button class="btn sm ${open ? 'soft' : 'ghost'}" data-act="exans" data-k="${k}">${open ? 'Hide answer' : 'Answer'}</button>` : ''}
+            ${x[2] === 'listen' && tr ? `<a class="btn sm ghost" href="${tr}" target="_blank">Transcript</a>` : ''}</div>
+          ${open && A[x[0]] ? `<pre class="ans" style="white-space:pre-wrap;margin:8px 0 0;font-family:inherit;background:var(--soft);border-radius:10px;padding:10px 12px">${DW.esc(A[x[0]])}</pre>` : ''}</div>`; }).join('')}</div>`;
+  }
+
+  DW.bookList = bookList;
+  DW.bookHandlers = (st, draw) => ({
+    exdone: b => { DW.store.update('exdone', d => { d[b.dataset.k] ? delete d[b.dataset.k] : d[b.dataset.k] = 1; return d; }, {}); DW.markStudy(); draw(); },
+    exans: b => { st.open[b.dataset.k] = !st.open[b.dataset.k]; draw(); },
+    expage: b => { st.editPg = st.editPg === b.dataset.k ? null : b.dataset.k; draw(); },
+    expageset: i => { const [lv, , bk] = i.dataset.k.split('-'), off = DW.data.pageOffset[lv][bk], v = +i.value; if (v > 0) DW.store.update('expage', d => { d[i.dataset.k] = v + off; return d; }, {}); st.editPg = null; draw(); }
+  });
+
+  /* ---------- left column ---------- */
+  function sidebar(st) {
+    if (DW.store.get('colMini', false)) return DW.miniCol(st.lv === 'GA' ? 'GA' : st.lv, st.lv === 'GA' ? st.n : st.ch, st.lv === 'GA' ? 'Grammatik Aktiv' : 'Kapitel');
+    const chap = DW.store.get('chap', {}), gad = DW.store.get('gadone', {});
+    const lvSeg = `<div class="seg" style="display:grid;grid-template-columns:repeat(4,1fr)">${DW.LEVELS.concat('GA').map(l => `<button class="${l === st.lv ? 'on' : ''}" data-act="lv" data-v="${l}" title="${l === 'GA' ? 'Grammatik Aktiv' : l}">${l}</button>`).join('')}</div>`;
+    let list;
+    if (st.lv === 'GA') {
+      list = DW.LEVELS.map(l => `<div class="kicker" style="margin:10px 0 2px">${l}</div>` + DW.data.ga.filter(g => g.lv === l).map(g => { const on = g.n === st.n, d = gad[g.n];
+        return `<a href="#/grammar?lv=GA&n=${g.n}" class="${on ? 'on' : ''}"><span class="cbadge" style="background:${d ? 'var(--ok)' : on ? 'var(--wine)' : 'var(--canvas)'};color:${d ? '#fff' : on ? 'var(--on-primary)' : 'var(--ink)'};border:1px solid var(--line)">${d ? '✓' : g.n}</span><span style="min-width:0"><span style="display:block;font-weight:600;font-size:14px;line-height:1.3">${DW.esc(T()['ga' + g.n].t)}</span><span class="small muted">${DW.esc(g.h)}${g.extra ? ' · extra' : ''}</span></span></a>`; }).join('')).join('');
+    } else {
+      list = (DW.data.chapters[st.lv] || []).map((t, i) => { const n = i + 1, d = chap[`${st.lv}-${n}-g`], on = n === st.ch && !st.n, info = (DW.data.chapinfo[st.lv] || {})[n] || {};
+        return `<a href="#/grammar?lv=${st.lv}&ch=${n}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}><span class="cbadge" style="background:${d ? 'var(--ok)' : on ? 'var(--wine)' : 'var(--canvas)'};color:${d ? '#fff' : on ? 'var(--on-primary)' : 'var(--ink)'};border:1px solid var(--line)">${d ? '✓' : n}</span><span style="min-width:0"><span style="display:block;font-weight:600;font-size:14px;line-height:1.3">${DW.esc(t)}</span><span class="small muted" style="display:block;line-height:1.35">${DW.esc(info.line || '')}</span></span></a>`; }).join('');
+    }
+    const extras = st.lv === 'GA' ? '' : `<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--acc-5);flex:none"><b style="font-size:16px">Extra · Grammatik Aktiv</b><div class="small muted">Not in Netzwerk — word building, particles, adverbs</div><div class="clist" style="display:flex;flex-direction:column;gap:6px">${DW.data.ga.filter(g => g.extra).map(g => `<a href="#/grammar?lv=GA&n=${g.n}"><span class="cbadge" style="background:var(--lilac);color:var(--ink);border:1px solid var(--line)">${g.n}</span><span><span style="display:block;font-weight:600;font-size:14px">${DW.esc(T()['ga' + g.n].t)}</span><span class="small muted">${g.lv}</span></span></a>`).join('')}</div></div>`;
+    const done = st.lv === 'GA' ? Object.keys(gad).length + ' of 80 done' : [...Array(12)].filter((_, i) => chap[`${st.lv}-${i + 1}-g`]).length + ' of 12 done';
+    return `<aside style="flex:0 0 330px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
+      ${DW.shell.back()}
+      <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
+        <div class="row between"><b style="font-weight:500;font-size:17px">${st.lv === 'GA' ? 'Grammatik Aktiv' : 'Netzwerk chapters'}</b><span class="row" style="gap:8px"><span class="small muted">${done}</span><button class="btn icon ghost sm" data-act="colmini" title="Hide this column" aria-label="Hide chapter column">«</button></span></div>
+        ${lvSeg}
+        <div class="clist" style="display:flex;flex-direction:column;gap:6px">${list}</div>
+      </div>${extras}</aside>`;
+  }
+
+  /* ---------- Netzwerk chapter page ---------- */
+  function chapterMain(st) {
+    const { lv, ch } = st, chap = DW.store.get('chap', {}), xb = DW.store.get('xblocks', {});
+    const tops = chapterTopics(lv, ch), info = (DW.data.chapinfo[lv] || {})[ch] || {};
+    const gaList = [...new Set(tops.map(x => x.t.ga).filter(Boolean).concat(info.ga || []))].sort((a, b) => a - b);
+    const tabs = [['learn', '① Learn'], ['ga', '② Grammatik Aktiv'], ['ex', '③ Exercises']];
+    let body = '';
+    if (st.tab === 'learn') {
+      const L = DW.data.links;
+      body = tops.map((x, i) => topicCard(x.id, x.names, lv, i + 1)).join('') + `<section class="grid g2">
+        <a class="card" href="${L.nicosweg[lv]}" target="_blank" rel="noopener"><span class="tag" style="background:#E11D48;color:#fff">DW</span> <b>Nicos Weg ${lv}</b><div class="small muted">Free video course by Deutsche Welle ↗</div></a>
+        <a class="card" href="${L.vhs}" target="_blank" rel="noopener"><span class="tag" style="background:#0369A1;color:#fff">VHS</span> <b>VHS Lernportal</b><div class="small muted">Sign in first, then open Deutsch ${lv} ↗</div></a></section>`;
+    } else if (st.tab === 'ga') {
+      body = `<div class="small muted">Grammatik Aktiv chapters that match Kapitel ${ch}. Read the explanation in the app, then do the book pages.</div>` + gaList.map(n => { const g = gaOf(n), t = T()['ga' + n];
+        return `<div class="card row" style="gap:14px;align-items:flex-start"><span class="cbadge" style="background:var(--lilac);color:var(--wine);width:44px;height:44px;font-size:16px">${n}</span>
+          <div style="flex:1 1 360px"><div class="row" style="gap:8px"><b style="font-size:17px">${DW.esc(t.t)}</b>${lvTag(g.lv)}${LVI[g.lv] > LVI[lv] ? '<span class="tag" style="background:#FEF3C7;color:#92400E">⚡ Netzwerk is ahead here</span>' : ''}</div>
+            <div class="small muted">Book chapter: “${DW.esc(g.h)}” · ${DW.esc(t.de)}</div><div style="margin-top:6px">${DW.esc(t.en.split('. ').slice(0, 2).join('. '))}.</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><a class="btn sm primary" href="#/grammar?lv=GA&n=${n}">Open in app</a><a class="btn sm" href="${DW.books.ga(g.pdf)}" target="_blank">📕 Book p. ${g.pdf + 2}</a><a class="btn sm ghost" href="${DW.books.ga(g.loes)}" target="_blank">✔ Answers</a></div></div>`; }).join('');
+    } else {
+      const subs = [['KB', 'Kursbuch'], ['UB', 'Übungsbuch'], ['GA', 'Grammatik Aktiv'], ['X', 'Extra (app practice)']];
+      let sub = '';
+      if (st.sub === 'KB' || st.sub === 'UB') sub = bookList(lv, ch, st.sub, st);
+      else if (st.sub === 'GA') sub = gaList.map(n => { const g = gaOf(n), t = T()['ga' + n], id = 'ga-' + n;
+        return `<section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h3>GA ${n} · ${DW.esc(t.t)}</h3><span class="row" style="gap:6px"><a class="btn sm" href="${DW.books.ga(g.pdf + 1)}" target="_blank">📕 Exercises p. ${g.pdf + 3}</a><a class="btn sm ghost" href="${DW.books.ga(g.loes)}" target="_blank">✔ Answers p. ${g.loes + 2}</a></span></div>
+          <div class="small muted">Do the book page first, then check yourself here:</div>${DW.quiz.view(id, t.q, st)}</section>`; }).join('');
+      else {
+        const X = extraBlocks(lv, ch); st._blocks = X.blocks; st._earlier = X.earlier;
+        const done = X.blocks.filter((b, i) => xb[`${lv}-${ch}-${i}`]).length, B = X.blocks[st.blk] || X.blocks[0];
+        sub = `<div class="row between"><b>${done} of ${X.blocks.length} blocks done</b><button class="btn sm ${st.blk === 'R' ? 'primary' : ''}" data-act="blk" data-i="R">🔁 Review quiz (mixes older chapters)</button></div>
+          <div class="grid g5">${X.blocks.map((b, i) => { const d = xb[`${lv}-${ch}-${i}`]; return `<button class="block ${d ? 'done' : ''} ${i === st.blk ? 'on' : ''}" data-act="blk" data-i="${i}"><div class="row between small"><b>BLOCK ${i + 1}</b><b>${d ? '✓' : ''}</b></div><div style="font-weight:700">${DW.esc(b.t)}</div><div class="small muted">${b.q.length} q · ${DW.esc(b.kind)}</div></button>`; }).join('')}</div>
+          <div style="background:var(--soft);border-radius:14px;padding:14px 18px">${st.blk === 'R'
+            ? `<h3>Review quiz ${st.rk + 1}</h3><div class="small muted">6 questions from earlier chapters + 4 from this one. <button class="btn sm ghost" data-act="rnew">New set</button></div>${DW.quiz.view('R' + st.rk, reviewQuiz(lv, ch, X.earlier, st.rk), st)}`
+            : `<h3>Block ${st.blk + 1} · ${DW.esc(B.t)}</h3>${DW.quiz.view('x' + st.blk, B.q, st)}`}</div>`;
+      }
+      body = `<div class="tabs2" role="tablist">${subs.map(s => `<button class="${st.sub === s[0] ? 'on' : ''}" data-act="sub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>${sub}`;
+    }
+    return DW.html`<section class="band"><div class="kicker">${lv} · Kapitel ${ch} · ${DW.esc(DW.chapterTitle(lv, ch))}</div>
+        <h1 style="margin-top:4px">${DW.esc(DW.chapterTitle(lv, ch))}</h1>
+        <div class="sub small">${DW.esc(info.line || '')}</div>
+        <div class="row" style="gap:6px;margin-top:10px">${tops.map(x => `<span class="tag" style="background:rgba(255,255,255,.14);color:#fff">${DW.esc(x.t.t)}</span>`).join('')}</div>
+        <div class="row" style="margin-top:12px;gap:8px"><a class="btn sm" style="background:var(--card);color:var(--ink)" href="#/cheats?lv=${lv}&ch=${ch}">Chapter cheat sheet</a><a class="btn sm" style="background:var(--card);color:var(--ink)" href="#/vocab?lv=${lv}">Vocabulary</a>
+          <button class="btn sm" style="background:${chap[`${lv}-${ch}-g`] ? 'var(--ok)' : 'var(--card)'};color:${chap[`${lv}-${ch}-g`] ? '#fff' : 'var(--ink)'}" data-act="gdone">${chap[`${lv}-${ch}-g`] ? '✓ Grammar done' : 'Mark grammar done'}</button></div></section>
+      <div class="tabs2" role="tablist" style="font-size:16px">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
+  }
+
+  /* ---------- Grammatik Aktiv chapter page ---------- */
+  function gaMain(st) {
+    const g = gaOf(st.n), id = 'ga' + st.n, t = T()[id], d = DW.store.get('gadone', {})[st.n];
+    return DW.html`<section class="band"><div class="kicker">Grammatik Aktiv · Kapitel ${g.n} · ${g.lv}${g.extra ? ' · extra (not in Netzwerk)' : ''}</div>
+        <h1 style="margin-top:4px">${DW.esc(t.t)}</h1><div class="sub small">Book: “${DW.esc(g.h)}” — ${DW.esc(t.de)}</div>
+        <div class="row" style="margin-top:12px;gap:8px"><a class="btn sm" style="background:var(--card);color:var(--ink)" href="${DW.books.ga(g.pdf)}" target="_blank">📕 Open in book (p. ${g.pdf + 2})</a><a class="btn sm" style="background:var(--card);color:var(--ink)" href="${DW.books.ga(g.loes)}" target="_blank">✔ Answers (p. ${g.loes + 2})</a>
+          ${g.nw.map(r => { const [l, c] = r.split('-'); return `<a class="btn sm" style="background:var(--lilac)" href="#/grammar?lv=${l}&ch=${c}">Netzwerk ${l} K${c}</a>`; }).join('')}
+          <button class="btn sm" style="background:${d ? 'var(--ok)' : 'var(--card)'};color:${d ? '#fff' : 'var(--ink)'}" data-act="gadone">${d ? '✓ Done' : 'Mark done'}</button></div></section>
+      ${topicCard(id, null, null, 0)}
+      <section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row between"><h2>Practice</h2><span class="row" style="gap:6px"><a class="btn sm" href="${DW.books.ga(g.pdf + 1)}" target="_blank">📕 Book exercises (p. ${g.pdf + 3})</a><a class="btn sm ghost" href="${DW.books.ga(g.loes)}" target="_blank">✔ Book answers (p. ${g.loes + 2})</a></span></div>
+        <div class="small muted">Do the book page first, then these three sets — they are my own exercises in the same style, checked here.</div>
+        <div class="tabs2">${[['ga', '① Fill the gap'], ['gm', '② Choose the right form'], ['gw', '③ Word order & rewrite']].map(x => `<button class="${(st.gset || 'ga') === x[0] ? 'on' : ''}" data-act="gset" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+        ${(() => { const k = st.gset || 'ga', S = DW.quiz.gaSets(st.n); return DW.quiz.view(k + '-' + st.n, k === 'ga' ? t.q : k === 'gm' ? S.mc : S.wo, st); })()}</section>
+      <div class="row between"><a class="btn ghost" href="#/grammar?lv=GA&n=${Math.max(1, st.n - 1)}">← GA ${Math.max(1, st.n - 1)}</a><a class="btn ghost" href="#/grammar?lv=GA&n=${Math.min(80, st.n + 1)}">GA ${Math.min(80, st.n + 1)} →</a></div>`;
+  }
+
+  DW.page('grammar', {
+    title: 'Grammar',
+    render(el, params) {
+      const cur = DW.current(), ui = DW.store.get('grammarUI', {});
+      let jump = null; if (params.tab && params.tab.includes('#')) { [params.tab, jump] = params.tab.split('#'); }
+      const st = { lv: params.lv || ui.lv || cur.lv, ch: +(params.ch || cur.ch), n: +(params.n || ui.n || 0), tab: params.tab || ui.tab || 'learn', sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
+      if (st.lv === 'GA' && !st.n) st.n = 1;
+      if (st.lv !== 'GA') st.n = 0;
+      const save = () => DW.store.set('grammarUI', { lv: st.lv, n: st.n, tab: st.tab, sub: st.sub });
+      function draw() {
+        save();
+        el.innerHTML = `<div class="page"><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">${sidebar(st)}
+          <main style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:18px">${st.lv === 'GA' ? gaMain(st) : chapterMain(st)}</main></div></div>`;
+      }
+      const qsFor = id => {
+        if (id.startsWith('ga-')) return T()['ga' + id.slice(3)].q;
+        if (id.startsWith('gm-')) return DW.quiz.gaSets(+id.slice(3)).mc;
+        if (id.startsWith('gw-')) return DW.quiz.gaSets(+id.slice(3)).wo;
+        if (id.startsWith('R')) return reviewQuiz(st.lv, st.ch, st._earlier || [], +id.slice(1));
+        return (st._blocks[+id.slice(1)] || {}).q || [];
+      };
+      DW.bind(el, Object.assign(DW.bookHandlers(st, draw), DW.quiz.handlers(st, draw, qsFor, id => {
+        if (id.startsWith('x')) DW.store.update('xblocks', g => { g[`${st.lv}-${st.ch}-${id.slice(1)}`] = 1; return g; }, {});
+        if (/^g[amw]-/.test(id) && st.lv === 'GA') DW.store.update('gadone', g => { g[st.n] = 1; return g; }, {});
+      }), {
+        lv: b => DW.go('grammar', b.dataset.v === 'GA' ? { lv: 'GA', n: st.n || 1 } : { lv: b.dataset.v, ch: b.dataset.v === cur.lv ? cur.ch : 1 }),
+        tab: b => { st.tab = b.dataset.v; draw(); },
+        sub: b => { st.sub = b.dataset.v; draw(); },
+        blk: b => { st.blk = b.dataset.i === 'R' ? 'R' : +b.dataset.i; draw(); },
+        rnew: () => { st.rk++; draw(); },
+        gset: b => { st.gset = b.dataset.v; draw(); },
+        colmini: () => { DW.store.set('colMini', !DW.store.get('colMini', false)); draw(); },
+        mt: b => DW.master.open(b.dataset.v.split(',').filter(Boolean)),
+        gdone: () => { DW.store.update('chap', c => { const k = `${st.lv}-${st.ch}-g`; c[k] = c[k] ? 0 : 1; return c; }, {}); draw(); },
+        gadone: () => { DW.store.update('gadone', g => { g[st.n] ? delete g[st.n] : g[st.n] = 1; return g; }, {}); draw(); }
+      }));
+      draw();
+      if (jump) setTimeout(() => { const t = document.getElementById(jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    }
+  });
+})();
