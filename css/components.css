@@ -172,12 +172,14 @@ body.locked .shell { display: none; }
 .colgrid.mini > .colrest { grid-column: 1 / -1; }
 /* head card: chapter info stacked on the left, navigation buttons on the right */
 .colhead { display: flex; align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-.colhead .ch-info { flex: 1; min-width: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.colhead .ch-info { flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: row-reverse; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+/* names written vertically, reading bottom to top */
+.colhead .ch-v { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 170px; line-height: 1.15; }
 .colhead .ch-book { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
 .colhead .ch-kind { font-size: 13px; font-weight: 600; color: var(--muted); }
-.colhead .ch-row { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 6px; }
+.colhead .ch-name { font-weight: 700; font-size: 16px; color: var(--ink); }
 .colhead .ch-num { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; background: var(--wine); color: var(--on-primary); font-weight: 800; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
-.colhead .ch-name { font-weight: 700; font-size: 15.5px; line-height: 1.3; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.colgrid.mini { grid-template-columns: auto minmax(0, 1fr); }
 .colhead .ch-nav { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; border-left: 1px solid var(--line); background: var(--soft); }
 .colhead .ch-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, border-color .15s; }
 .colhead .ch-btn:hover, .colhead .ch-btn.on { background: var(--wine); color: var(--on-primary); border-color: var(--wine); }

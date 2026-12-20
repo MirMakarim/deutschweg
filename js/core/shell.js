@@ -68,9 +68,10 @@ DW.colHead = ({ book, kind, num, name }) => {
   const mini = DW.colMini(), prev = DW.trail.length > 1 ? DW.trail[DW.trail.length - 2] : null;
   return `<div class="colhead${mini ? ' mini' : ''}">
     <div class="ch-info">
-      <div class="ch-book">${DW.esc(book)}</div>
-      ${kind ? `<div class="ch-kind">${DW.esc(kind)}</div>` : ''}
-      <div class="ch-row"><span class="ch-num">${DW.esc(String(num))}</span><span class="ch-name">${DW.esc(name || '')}</span></div>
+      <span class="ch-num">${DW.esc(String(num))}</span>
+      <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(name || '')}</span>
+      ${kind ? `<span class="ch-v ch-kind">${DW.esc(kind)}</span>` : ''}
+      <span class="ch-v ch-book">${DW.esc(book)}</span>
     </div>
     <div class="ch-nav">
       ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}" aria-label="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}</button>` : ''}
