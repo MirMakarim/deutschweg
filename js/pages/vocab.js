@@ -213,13 +213,12 @@
             <div class="row">
               <select class="in" data-onchange="src" aria-label="Source">${[['all', 'All sources'], ['Goethe', 'In Goethe list'], ['Netzwerk', 'Netzwerk']].map(o => `<option value="${o[0]}" ${st.src === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
               <select class="in" data-onchange="sort" aria-label="Sort">${[['n', 'Book order'], ['sec', 'By section (1a, 1b…)'], ['az', 'A to Z'], ['type', 'Word type']].map(o => `<option value="${o[0]}" ${st.sort === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
+              ${secs.length ? `<select class="in" data-onchange="secsel" aria-label="Section"><option value="all">All sections</option>${secs.map(x => `<option value="${x}" ${st.sec === x ? 'selected' : ''}>Section ${x}</option>`).join('')}</select>` : ''}
+              <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:${tbg(st.type)};border-color:${tcol(st.type)};color:${tcol(st.type)};font-weight:700`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:${tcol(t)};font-weight:700`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
               <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
-              <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="margin-left:auto;flex:1 1 420px;min-width:320px;font-size:16px">
+              <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="margin-left:auto;flex:1 1 260px;min-width:220px;font-size:16px">
             </div>
-            <div class="row" style="gap:10px">
-              ${secs.length ? `<label class="row small" style="gap:6px;font-weight:700">Section <select class="in" data-onchange="secsel" aria-label="Section"><option value="all">All sections</option>${secs.map(x => `<option value="${x}" ${st.sec === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
-              <label class="row small" style="gap:6px;font-weight:700">Word type <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `border-color:${tcol(st.type)};color:${tcol(st.type)};font-weight:700`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''}>${t === 'All' ? 'All types' : t}</option>`).join('')}</select></label>
-              <span class="small" style="margin-left:auto;display:flex;gap:12px"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span></div>
+            <div class="small" style="display:flex;gap:12px;justify-content:flex-end"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</div>
           </div>
           <div role="tablist" class="grid g4">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
