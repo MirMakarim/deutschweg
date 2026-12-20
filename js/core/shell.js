@@ -86,3 +86,19 @@ DW.withCol = (head, list, main) => {
     ? `<div class="page"><div class="colpage mini">${top}<div class="colrest">${rest}</div></div></div>`
     : `<div class="page"><div class="colpage">${top}<div class="colbody"><aside class="colside">${list}</aside><div class="colrest">${rest}</div></div></div></div>`;
 };
+
+/* Blue chapter header, the same on Grammar and Vocabulary.
+   page = 'grammar' | 'vocab'; the third button marks that part of the chapter done (store 'chap'). */
+DW.chapterBand = (lv, ch, page, extra = '') => {
+  const chap = DW.store.get('chap', {}), title = DW.chapterTitle(lv, ch), info = ((DW.data.chapinfo || {})[lv] || {})[ch] || {};
+  const seen = new Set(), tops = ((DW.data.nwgram[lv] || {})[ch] || []).map(x => x[1]).filter(id => DW.data.topics[id] && !seen.has(id) && seen.add(id));
+  const k = `${lv}-${ch}-${page === 'grammar' ? 'g' : 'v'}`, done = !!chap[k], other = page === 'grammar' ? ['vocab', 'Vocabulary'] : ['grammar', 'Grammar'];
+  const btn = 'background:var(--card);color:var(--ink)';
+  return `<section class="band"><div class="kicker">${lv} · ${ch ? 'Kapitel ' + ch + ' · ' : ''}${DW.esc(title)}</div>
+    <h1 style="margin-top:4px">${DW.esc(title)}</h1>
+    <div class="sub small">${DW.esc(info.line || (ch ? '' : 'Words from the Goethe list that are not in Netzwerk'))}</div>
+    ${tops.length || extra ? `<div class="row" style="gap:6px;margin-top:10px">${tops.map(id => `<span class="tag" style="background:rgba(255,255,255,.14);color:#fff">${DW.esc(DW.data.topics[id].t)}</span>`).join('')}${extra}</div>` : ''}
+    <div class="row" style="margin-top:12px;gap:8px">${ch ? `<a class="btn sm" style="${btn}" href="#/cheats?lv=${lv}&ch=${ch}">Chapter cheat sheet</a><a class="btn sm" style="${btn}" href="#/${other[0]}?lv=${lv}&ch=${ch}">${other[1]}</a>
+      <button class="btn sm" style="background:${done ? 'var(--ok)' : 'var(--card)'};color:${done ? '#fff' : 'var(--ink)'}" data-act="banddone" data-k="${k}">${done ? '✓ ' + (page === 'grammar' ? 'Grammar' : 'Vocabulary') + ' done' : 'Mark ' + (page === 'grammar' ? 'grammar' : 'vocabulary') + ' done'}</button>` : ''}</div></section>`;
+};
+DW.bandDone = (b, redraw) => { DW.store.update('chap', c => { c[b.dataset.k] = c[b.dataset.k] ? 0 : 1; return c; }, {}); DW.markStudy(); redraw(); };

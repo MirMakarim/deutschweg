@@ -158,7 +158,7 @@
     render(el, params) {
       const cur = DW.current();
       const st = Object.assign({ lv: cur.lv, ch: String(cur.ch), sec: 'all', src: 'all', type: 'All', sort: 'n', q: '', view: 'mem', list: 'Adjectives', still: false, rview: 'list', wi: 0, wmode: 'word', score: 0 },
-        DW.store.get('vocabUI', {}), params.view ? { view: params.view } : {}, { open: {}, shown: PAGE, ans: '', checked: false, onlyStill: false });
+        DW.store.get('vocabUI', {}), params.view ? { view: params.view } : {}, params.lv ? { lv: params.lv, ch: params.ch || '1', sec: 'all' } : {}, { open: {}, shown: PAGE, ans: '', checked: false, onlyStill: false });
       if (st.ch === 'all') st.ch = '1';   // the 'All chapters' entry was removed
       const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview });
 
@@ -209,8 +209,7 @@
               ${chCounts[0] ? `<a href="javascript:void 0" data-act="chsel" data-v="0" class="${st.ch === '0' ? 'on' : ''}"><span class="cbadge" style="background:var(--lilac);color:var(--ink);border:1px solid var(--line)">G</span><span><span style="display:block;font-weight:600;font-size:14px">Goethe extra words</span><span class="small muted">${chCounts[0][0]} words not in Netzwerk</span></span></a>` : ''}
             </div></div>`;
         el.innerHTML = DW.withCol(head, side, DW.html`
-          <section class="band"><div class="kicker">${st.lv} · ${st.ch === 'all' ? 'all chapters' : 'Kapitel ' + st.ch + ' · ' + DW.esc(DW.chapterTitle(st.lv, +st.ch))}</div><h1 style="margin-top:4px">Vocabulary</h1>
-            <div class="sub small">Netzwerk neu glossary + Goethe word list · ${lvWords.length} words in ${st.lv} · ${nLearned} known · ${nStill} still learning</div></section>
+          ${DW.chapterBand(st.lv, +st.ch, 'vocab', `<span class="tag" style="background:rgba(255,255,255,.24);color:#fff">${(chCounts[+st.ch] || [0, 0])[0]} words · ${(chCounts[+st.ch] || [0, 0])[1]} known</span>`)}
           <div class="sticky-bar">
             <div class="row">
               <select class="in" data-onchange="src" aria-label="Source">${[['all', 'All sources'], ['Goethe', 'In Goethe list'], ['Netzwerk', 'Netzwerk']].map(o => `<option value="${o[0]}" ${st.src === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
@@ -232,6 +231,7 @@
       DW.bind(el, {
         lv: b => set({ lv: b.dataset.v, ch: '1', sec: 'all', shown: PAGE }),
         ch: s => set({ ch: s.value, sec: 'all', shown: PAGE }),
+        banddone: b => DW.bandDone(b, draw),
         colmini: () => { DW.toggleColMini(); draw(); },
         chsel: b => { set({ ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
         clearf: () => set({ type: 'All', src: 'all', q: '', onlyStill: false, shown: PAGE }),

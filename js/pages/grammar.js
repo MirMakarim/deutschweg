@@ -170,12 +170,7 @@
       }
       body = `<div class="tabs2" role="tablist">${subs.map(s => `<button class="${st.sub === s[0] ? 'on' : ''}" data-act="sub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>${sub}`;
     }
-    return DW.html`<section class="band"><div class="kicker">${lv} · Kapitel ${ch} · ${DW.esc(DW.chapterTitle(lv, ch))}</div>
-        <h1 style="margin-top:4px">${DW.esc(DW.chapterTitle(lv, ch))}</h1>
-        <div class="sub small">${DW.esc(info.line || '')}</div>
-        <div class="row" style="gap:6px;margin-top:10px">${tops.map(x => `<span class="tag" style="background:rgba(255,255,255,.14);color:#fff">${DW.esc(x.t.t)}</span>`).join('')}</div>
-        <div class="row" style="margin-top:12px;gap:8px"><a class="btn sm" style="background:var(--card);color:var(--ink)" href="#/cheats?lv=${lv}&ch=${ch}">Chapter cheat sheet</a><a class="btn sm" style="background:var(--card);color:var(--ink)" href="#/vocab?lv=${lv}">Vocabulary</a>
-          <button class="btn sm" style="background:${chap[`${lv}-${ch}-g`] ? 'var(--ok)' : 'var(--card)'};color:${chap[`${lv}-${ch}-g`] ? '#fff' : 'var(--ink)'}" data-act="gdone">${chap[`${lv}-${ch}-g`] ? '✓ Grammar done' : 'Mark grammar done'}</button></div></section>
+    return DW.html`${DW.chapterBand(lv, ch, 'grammar')}
       <div class="tabs2" role="tablist" style="font-size:16px">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
   }
@@ -230,6 +225,7 @@
         gset: b => { st.gset = b.dataset.v; draw(); },
         colmini: () => { DW.toggleColMini(); draw(); },
         mt: b => DW.master.open(b.dataset.v.split(',').filter(Boolean)),
+        banddone: b => DW.bandDone(b, draw),
         gdone: () => { DW.store.update('chap', c => { const k = `${st.lv}-${st.ch}-g`; c[k] = c[k] ? 0 : 1; return c; }, {}); draw(); },
         gadone: () => { DW.store.update('gadone', g => { g[st.n] ? delete g[st.n] : g[st.n] = 1; return g; }, {}); draw(); }
       }));
