@@ -163,17 +163,28 @@ body.locked .shell { display: none; }
 .coltg { flex: none; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   background: var(--card); color: var(--ink); border: 1px solid var(--line); transition: background .15s, color .15s; }
 .coltg:hover { background: var(--wine); color: var(--on-primary); border-color: var(--wine); }
-/* chapter column: hide / show */
-.colhide, .colshow { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; transition: background .15s, color .15s, border-color .15s; }
-.colhide { background: transparent; color: var(--muted); border: 1px solid var(--line); }
-.colhide:hover { background: var(--canvas); color: var(--ink); }
-.colshow { background: var(--wine); color: var(--on-primary); border: 1px solid var(--wine); height: 36px; padding: 0 14px 0 12px; }
-.colshow:hover { filter: brightness(1.15); }
-.colhide:focus-visible, .colshow:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
-/* collapsed column = slim bar across the top */
-.page > div:has(> .minibar) { flex-wrap: wrap; }
-.minibar { flex: 1 1 100%; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
-.minibar .mb-where { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; min-width: 0; }
-.minibar .mb-lv { background: var(--lilac); color: var(--ink); padding: 3px 9px; border-radius: 8px; font-size: 13px; }
-.minibar .mb-back { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); padding: 6px 10px; border-radius: 999px; }
-.minibar .mb-back:hover { background: var(--canvas); color: var(--ink); text-decoration: none; }
+/* chapter column layout */
+.colpage { display: flex; gap: 24px; align-items: flex-start; }
+.colside { flex: 0 0 330px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+.colmain { flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.colpage.mini .colmain { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px 18px; align-items: stretch; }
+.colpage.mini .colmain > * { grid-column: 1 / -1; min-width: 0; }
+.colpage.mini .colmain > .colhead { grid-column: 1; }
+.colpage.mini .colmain > .colhead + * { grid-column: 2; }
+/* head card: info left, navigation right */
+.colhead { display: flex; align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; flex: none; }
+.colhead .ch-info { flex: 1; min-width: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.colhead .ch-book { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--violet); }
+.colhead .ch-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.colhead .ch-num { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; background: var(--wine); color: var(--on-primary); font-weight: 800; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.colhead .ch-name { font-weight: 700; font-size: 15.5px; line-height: 1.3; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.colhead .ch-nav { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px; border-left: 1px solid var(--line); background: var(--soft); }
+.colhead .ch-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, border-color .15s; }
+.colhead .ch-btn:hover { background: var(--wine); color: var(--on-primary); border-color: var(--wine); }
+.colhead .ch-btn.on { background: var(--wine); color: var(--on-primary); border-color: var(--wine); }
+.colhead .ch-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .colpage { flex-direction: column; align-items: stretch; }
+  .colside { flex: none; position: static; max-height: none; }
+  .colpage.mini .colmain { display: flex; }
+}

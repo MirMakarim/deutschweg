@@ -114,7 +114,6 @@
 
   /* ---------- left column ---------- */
   function sidebar(st) {
-    if (DW.colMini()) return DW.miniCol(st.lv === 'GA' ? 'GA' : st.lv, st.lv === 'GA' ? st.n : st.ch, st.lv === 'GA' ? 'Grammatik Aktiv' : 'Kapitel');
     const chap = DW.store.get('chap', {}), gad = DW.store.get('gadone', {});
     const lvSeg = `<div class="seg" style="display:grid;grid-template-columns:repeat(4,1fr)">${DW.LEVELS.concat('GA').map(l => `<button class="${l === st.lv ? 'on' : ''}" data-act="lv" data-v="${l}" title="${l === 'GA' ? 'Grammatik Aktiv' : l}">${l}</button>`).join('')}</div>`;
     let list;
@@ -127,13 +126,12 @@
     }
     const extras = st.lv === 'GA' ? '' : `<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--acc-5);flex:none"><b style="font-size:16px">Extra · Grammatik Aktiv</b><div class="small muted">Not in Netzwerk — word building, particles, adverbs</div><div class="clist" style="display:flex;flex-direction:column;gap:6px">${DW.data.ga.filter(g => g.extra).map(g => `<a href="#/grammar?lv=GA&n=${g.n}"><span class="cbadge" style="background:var(--lilac);color:var(--ink);border:1px solid var(--line)">${g.n}</span><span><span style="display:block;font-weight:600;font-size:14px">${DW.esc(T()['ga' + g.n].t)}</span><span class="small muted">${g.lv}</span></span></a>`).join('')}</div></div>`;
     const done = st.lv === 'GA' ? Object.keys(gad).length + ' of 80 done' : [...Array(12)].filter((_, i) => chap[`${st.lv}-${i + 1}-g`]).length + ' of 12 done';
-    return `<aside style="flex:0 0 330px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
-      ${DW.shell.back()}
+    return `
       <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
-        <div class="row between"><b style="font-weight:500;font-size:17px">${st.lv === 'GA' ? 'Grammatik Aktiv' : 'Netzwerk chapters'}</b><span class="row" style="gap:8px"><span class="small muted">${done}</span>${DW.colBtn(false)}</span></div>
+        <div class="row between"><b style="font-weight:500;font-size:17px">${st.lv === 'GA' ? 'Grammatik Aktiv' : 'Netzwerk chapters'}</b><span class="row" style="gap:8px"><span class="small muted">${done}</span></span></div>
         ${lvSeg}
         <div class="clist" style="display:flex;flex-direction:column;gap:6px">${list}</div>
-      </div>${extras}</aside>`;
+      </div>${extras}`;
   }
 
   /* ---------- Netzwerk chapter page ---------- */
@@ -209,8 +207,9 @@
       const save = () => DW.store.set('grammarUI', { lv: st.lv, n: st.n, tab: st.tab, sub: st.sub });
       function draw() {
         save();
-        el.innerHTML = `<div class="page"><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">${sidebar(st)}
-          <main style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:18px">${st.lv === 'GA' ? gaMain(st) : chapterMain(st)}</main></div></div>`;
+        const g = st.lv === 'GA' ? DW.data.ga[st.n - 1] : null;
+        const head = DW.colHead(g ? { book: 'Grammatik Aktiv · ' + g.lv, num: st.n, name: (T()['ga' + st.n] || {}).t } : { book: 'Netzwerk neu ' + st.lv + ' · Grammar', num: st.ch, name: DW.chapterTitle(st.lv, st.ch) });
+        el.innerHTML = DW.withCol(head, DW.colMini() ? '' : sidebar(st), st.lv === 'GA' ? gaMain(st) : chapterMain(st));
       }
       const qsFor = id => {
         if (id.startsWith('ga-')) return T()['ga' + id.slice(3)].q;

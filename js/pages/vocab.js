@@ -198,17 +198,17 @@
           body = ws.length ? ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('') + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>';
         }
-        const side = DW.colMini() ? DW.miniCol(st.lv, st.ch === '0' ? 'Goethe extra words' : st.ch, st.ch === '0' ? '' : 'Kapitel') : `<aside style="flex:0 0 320px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto">
-          ${DW.shell.back()}
+        const head = DW.colHead({ book: 'Netzwerk neu ' + st.lv + ' · Vocabulary', num: st.ch === '0' ? 'G' : st.ch, name: st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
+        const side = `
           <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
-            <div class="row between"><b style="font-weight:500;font-size:17px">Chapters</b><span class="row" style="gap:8px"><span class="small muted">${nLearned} known</span>${DW.colBtn(false)}</span></div>
+            <div class="row between"><b style="font-weight:500;font-size:17px">Chapters</b><span class="row" style="gap:8px"><span class="small muted">${nLearned} known</span></span></div>
             <div class="seg" style="display:grid;grid-template-columns:repeat(3,1fr)">${DW.LEVELS.map(l => `<button class="${l === st.lv ? 'on' : ''}" data-act="lv" data-v="${l}">${l}</button>`).join('')}</div>
             <div class="clist" style="display:flex;flex-direction:column;gap:6px">
               ${(DW.data.chapters[st.lv] || []).map((t, i) => { const n = String(i + 1), on = st.ch === n, c = chCounts[i + 1] || [0, 0], full = c[0] && c[1] === c[0];
                 return `<a href="javascript:void 0" data-act="chsel" data-v="${n}" class="${on ? 'on' : ''}"><span class="cbadge" style="background:${full ? 'var(--ok)' : on ? 'var(--wine)' : 'var(--canvas)'};color:${full ? '#fff' : on ? 'var(--on-primary)' : 'var(--ink)'};border:1px solid var(--line)">${full ? '✓' : n}</span><span style="min-width:0;flex:1"><span style="display:block;font-weight:600;font-size:14px;line-height:1.3">${DW.esc(t)}</span><span class="small muted" style="display:block;line-height:1.35">${DW.esc(((DW.data.chapinfo[st.lv] || {})[i + 1] || {}).line || '')}</span><span class="bar" style="display:block;margin-top:5px;height:5px"><i style="width:${c[0] ? Math.round(c[1] / c[0] * 100) : 0}%"></i></span></span><span class="small muted" style="white-space:nowrap">${c[1]}/${c[0]}</span></a>`; }).join('')}
               ${chCounts[0] ? `<a href="javascript:void 0" data-act="chsel" data-v="0" class="${st.ch === '0' ? 'on' : ''}"><span class="cbadge" style="background:var(--lilac);color:var(--ink);border:1px solid var(--line)">G</span><span><span style="display:block;font-weight:600;font-size:14px">Goethe extra words</span><span class="small muted">${chCounts[0][0]} words not in Netzwerk</span></span></a>` : ''}
-            </div></div></aside>`;
-        el.innerHTML = DW.html`<div class="page"><div style="display:flex;gap:24px;align-items:flex-start">${side}<main style="flex:1 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">
+            </div></div>`;
+        el.innerHTML = DW.withCol(head, side, DW.html`
           <section class="band"><div class="kicker">${st.lv} · ${st.ch === 'all' ? 'all chapters' : 'Kapitel ' + st.ch + ' · ' + DW.esc(DW.chapterTitle(st.lv, +st.ch))}</div><h1 style="margin-top:4px">Vocabulary</h1>
             <div class="sub small">Netzwerk neu glossary + Goethe word list · ${lvWords.length} words in ${st.lv} · ${nLearned} known · ${nStill} still learning</div></section>
           <div class="sticky-bar">
@@ -224,7 +224,7 @@
           </div>
           <div role="tablist" class="grid g4">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
-        </main></div></div>`;
+        `);
         const a = el.querySelector('#wans'); if (a && st.focus) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); st.focus = false; }
       }
       const set = patch => { Object.assign(st, patch); save(); draw(); };

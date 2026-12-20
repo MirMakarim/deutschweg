@@ -60,19 +60,21 @@ DW.toggleColMini = () => { const k = DW.isMobile() ? 'colMiniM' : 'colMini'; DW.
 /* on a phone, picking a chapter folds the chapter list away again */
 document.addEventListener('click', e => { if (DW.isMobile() && e.target.closest('aside .clist a')) DW.store.set('colMiniM', true); }, true);
 
-/* hide (open=false) / show (open=true) the chapter column */
+/* Chapter column head: where you are (left) + back / hide-show (right).
+   Expanded: sits on top of the chapter list. Collapsed: sits to the left of the page header. */
 DW.ICON_COL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 4.5v15" stroke="currentColor" stroke-width="2"/></svg>';
-DW.colBtn = open => open
-  ? `<button class="colshow" data-act="colmini" title="Show the chapter list" aria-label="Show chapter column" aria-expanded="false">${DW.ICON_COL}<span>Chapters</span></button>`
-  : `<button class="colhide" data-act="colmini" title="Hide the chapter list" aria-label="Hide chapter column" aria-expanded="true">${DW.ICON_COL}<span>Hide</span></button>`;
-
-/* collapsed chapter column: a slim bar above the page (no empty column left behind) */
-DW.miniCol = (lv, ch, label) => {
-  const prev = DW.trail.length > 1 ? DW.trail[DW.trail.length - 2] : null;
-  const title = DW.LEVELS.includes(lv) && /^\d+$/.test(String(ch)) && +ch > 0 ? DW.chapterTitle(lv, +ch) : '';
-  return `<div class="minibar">
-  ${DW.colBtn(true)}
-  <span class="mb-where"><b class="mb-lv">${DW.esc(lv)}</b><span>${DW.esc(label)} ${DW.esc(String(ch))}</span>${title ? `<span class="muted">· ${DW.esc(title)}</span>` : ''}</span>
-  ${prev ? `<a class="mb-back" href="javascript:void 0" onclick="DW.goBack()" title="Back to where you were">← Back to ${DW.esc(DW.trailLabel(prev.h))}</a>` : ''}
-</div>`;
+DW.ICON_BACK = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+DW.colHead = ({ book, num, name }) => {
+  const mini = DW.colMini(), prev = DW.trail.length > 1 ? DW.trail[DW.trail.length - 2] : null;
+  return `<div class="colhead${mini ? ' mini' : ''}">
+    <div class="ch-info"><div class="ch-book">${DW.esc(book)}</div>
+      <div class="ch-row"><span class="ch-num">${DW.esc(String(num))}</span><span class="ch-name">${DW.esc(name || '')}</span></div></div>
+    <div class="ch-nav">
+      ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}" aria-label="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}</button>` : ''}
+      <button class="ch-btn${mini ? ' on' : ''}" data-act="colmini" title="${mini ? 'Show the chapter list' : 'Hide the chapter list'}" aria-label="${mini ? 'Show chapter column' : 'Hide chapter column'}" aria-expanded="${!mini}">${DW.ICON_COL}</button>
+    </div></div>`;
 };
+/* page layout with the chapter column: expanded = [head + list | main]; collapsed = [head | header band] then content full width */
+DW.withCol = (head, list, main) => DW.colMini()
+  ? `<div class="page"><div class="colpage mini"><main class="colmain">${head}${main}</main></div></div>`
+  : `<div class="page"><div class="colpage"><aside class="colside">${head}${list}</aside><main class="colmain">${main}</main></div></div>`;
