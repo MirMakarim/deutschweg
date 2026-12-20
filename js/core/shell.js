@@ -74,7 +74,11 @@ DW.colHead = ({ book, num, name }) => {
       <button class="ch-btn${mini ? ' on' : ''}" data-act="colmini" title="${mini ? 'Show the chapter list' : 'Hide the chapter list'}" aria-label="${mini ? 'Show chapter column' : 'Hide chapter column'}" aria-expanded="${!mini}">${DW.ICON_COL}</button>
     </div></div>`;
 };
-/* page layout with the chapter column: expanded = [head + list | main]; collapsed = [head | header band] then content full width */
-DW.withCol = (head, list, main) => DW.colMini()
-  ? `<div class="page"><div class="colpage mini"><main class="colmain">${head}${main}</main></div></div>`
-  : `<div class="page"><div class="colpage"><aside class="colside">${head}${list}</aside><main class="colmain">${main}</main></div></div>`;
+/* page layout with the chapter column. Row 1: [head | blue header band] in both states.
+   Row 2: open = [chapter list | content]; collapsed = content across the full width. */
+DW.withCol = (head, list, main) => {
+  const cut = main.indexOf('</section>') + '</section>'.length, band = main.slice(0, cut), rest = main.slice(cut);
+  return DW.colMini()
+    ? `<div class="page"><div class="colgrid mini">${head}${band}<div class="colrest">${rest}</div></div></div>`
+    : `<div class="page"><div class="colgrid">${head}${band}<aside class="colside">${list}</aside><div class="colrest">${rest}</div></div></div>`;
+};
