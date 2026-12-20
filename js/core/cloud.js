@@ -117,7 +117,7 @@ DW.cloud = (() => {
   DW.page('account', {
     title: 'Account & upload',
     async render(el, p) {
-      el.innerHTML = `<div class="page"><h1>Account & upload</h1><div class="grid g2" id="acc"></div></div>`;
+      el.innerHTML = `<div class="page"><h1>Account & upload</h1><div class="grid g2" id="acc" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"></div></div>`;
       const box = el.querySelector('#acc');
       let html = `<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Your account</h2><div>Signed in as <b>${esc(user.email)}</b>${owner ? ' · owner' : ''}</div>
         <div class="small muted">Your progress saves to this account automatically and follows you to every device.</div>
@@ -134,7 +134,7 @@ DW.cloud = (() => {
           <div class="small muted">Files over 50 MB can't be stored on the free plan and are skipped. Grammatik Aktiv (84.5 MB) needs the smaller copy — pick it with the second button.</div>
           <div class="row" style="gap:10px"><label class="btn primary">Choose Netzwerk folder<input type="file" id="dir" webkitdirectory directory multiple hidden></label>
           <label class="btn">Choose small Grammatik Aktiv PDF<input type="file" id="ga" accept="application/pdf" hidden></label></div>
-          <div id="up" class="small"></div></section>`;
+          <div id="up" class="small" style="overflow-wrap:anywhere;min-width:0"></div></section>`;
       }
       box.innerHTML = html;
       if (p.reset) DW.toast('Type your new password and press Change password');
