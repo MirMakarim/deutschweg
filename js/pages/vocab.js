@@ -289,7 +289,6 @@
   };
   const NTK_LIST = { Verb: 'Irregular verbs', Adjective: 'Adjectives', Preposition: 'Prepositions', 'Question word': 'W-words', Conjunction: 'Conjunctions', Adverb: 'Time words' };
   function needToKnow(t) {
-    if (t === 'Preposition' && DW.prepVisual) return DW.prepVisual();
     const L = NTK_EXTRA[t] || (NTK_LIST[t] && Object.assign({ name: NTK_LIST[t] }, DW.data.lists[NTK_LIST[t]]));
     if (L && L.groups) {
       const n = L.groups.reduce((a, g) => a + g[2].length, 0);
@@ -300,7 +299,7 @@
     if (!L || !L.items) return '';
     const card = x => `<div class="ntk-i" style="border-top-color:${L.c}"><div class="row between"><b>${DW.esc(x[0])}</b><button class="btn icon ghost sm" data-say="${DW.esc(x[0].replace(/[?\/–-]/g, ' ') + '. ' + (x[4] || ''))}" aria-label="Listen">🔊</button></div><div>${DW.esc(x[1])}</div>${x[2] ? `<div class="ntk-f" style="color:${L.c}">${DW.esc(x[2])}</div>` : ''}${x[3] ? `<div class="small muted">↔ ${DW.esc(x[3])}</div>` : ''}${x[4] ? `<div class="small muted">${DW.esc(x[4])}</div>` : ''}</div>`;
     let body;
-    if (t === 'Preposition') { const gr = {}; L.items.forEach(x => { const k = x[2].replace(/wo\? Dativ · wohin\? Akkusativ/, 'Two-way (Wechselpräpositionen)'); (gr[k] = gr[k] || []).push(x); }); body = Object.keys(gr).map(k => `<div class="vsub"><div class="vsub-h" style="color:${L.c}">${DW.esc(k)} <span>${gr[k].length}</span></div><div class="ntk-g">${gr[k].map(card).join('')}</div></div>`).join(''); }
+    if (t === 'Preposition') { const gr = {}; body = DW.prepVisual ? DW.prepVisual() : ''; L.items.forEach(x => { const k = x[2].replace(/wo\? Dativ · wohin\? Akkusativ/, 'Two-way (Wechselpräpositionen)'); (gr[k] = gr[k] || []).push(x); }); body += Object.keys(gr).map(k => `<div class="vsub"><div class="vsub-h" style="color:${L.c}">${DW.esc(k)} <span>${gr[k].length}</span></div><div class="ntk-g">${gr[k].map(card).join('')}</div></div>`).join(''); }
     else body = `<div class="ntk-g">${L.items.map(card).join('')}</div>`;
     return `<section class="card ntk" data-grp="need"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${L.c}">⭐ Need to know · ${DW.esc(L.name)}</h3><span class="tag" style="background:color-mix(in srgb, ${L.c} 14%, var(--card));color:${L.c}">${L.items.length}</span></div>${body}</section>`;
   }

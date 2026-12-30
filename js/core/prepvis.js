@@ -72,15 +72,13 @@
     const panel = (w, en, ex, svg, c, tag) => `<figure class="pv-p" style="--c:${c}" data-say="${esc(ex)}" title="Click to listen: ${esc(ex)}">
       <svg viewBox="0 0 120 100" role="img" aria-label="${esc(w)}: ${esc(en)}">${arrowDef(c)}${svg}</svg>
       <figcaption><b>${esc(w)}</b>${tag ? `<span class="pv-tag">${tag}</span>` : ''}<span class="pv-en">${esc(en)}</span><span class="pv-ex">${esc(ex)}</span></figcaption></figure>`;
-    return `<section class="card ntk pv" data-grp="need">
-      <div class="row between" style="margin-bottom:6px"><h3 style="margin:0;color:${C.two}">⭐ Prepositions at a glance</h3><span class="small muted">Click a picture to hear the example</span></div>
-      <div class="pv-cases">${CASES.map(([h, c, w, n]) => `<div class="pv-case" style="--c:${c}"><b>${h}</b><span>${w}</span><i>${esc(n)}</i></div>`).join('')}</div>
+    return `<div class="pv"><div class="small muted" style="margin-bottom:4px">Pictures first — click one to hear the example. The full list sorted by case is below.</div>
       <h4 class="pv-h" style="--c:${C.two}">Where? — the ball and the box <span>wo? + Dativ · wohin? + Akkusativ</span></h4>
       <div class="pv-grid">${WHERE.map(([w, en, ex, f]) => panel(w, en, ex, f(), C.two, '')).join('')}</div>
       <h4 class="pv-h" style="--c:${C.dat}">Which way? — movement and direction</h4>
       <div class="pv-grid">${WAY.map(([w, en, cs, c, ex, f]) => panel(w, en, ex, f(c), c, cs)).join('')}</div>
       <h4 class="pv-h" style="--c:${C.akk}">When? — time</h4>
       ${timeLine()}
-    </section>`;
+      <h4 class="pv-h" style="--c:var(--ink)">The list by case</h4></div>`;
   };
 })();
