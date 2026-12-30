@@ -278,6 +278,18 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .tr-hit { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid var(--line); }
 .tr-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
 @media (max-width: 760px) { .tbar { margin: 0 0 10px; top: 62px; } .trslot { min-width: 0; flex-basis: 100%; } .tr-box { width: 100%; } .tr-out { left: 0; right: 0; width: auto; } }
+/* vocabulary: slim one-line header */
+.band.vband { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 14px 20px; position: relative; }
+.band.vband h1 { font-size: 22px; margin: 0; }
+.vb-count { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; }
+.vb-info { margin-left: auto; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+.vb-info:hover { background: rgba(255,255,255,.14); }
+.vb-pop { flex-basis: 100%; font-size: 14px; opacity: .95; border-top: 1px solid rgba(255,255,255,.2); padding-top: 8px; }
+.vtools { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-top: -4px; }
+.colhdr .band.vband { align-self: stretch; }
+.colhdr:has(.vband) { align-items: center; }
+.colhdr:has(.vband) .colhead .ch-v { display: none; }
+.colhdr:has(.vband) .colhead .ch-nav { flex-direction: row; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

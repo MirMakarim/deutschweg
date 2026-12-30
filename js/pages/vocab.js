@@ -357,8 +357,14 @@
               ${chCounts[0] ? `<a href="javascript:void 0" data-act="chsel" data-v="0" class="${st.ch === '0' ? 'on' : ''}"><span class="cbadge" style="background:var(--lilac);color:var(--ink);border:1px solid var(--line)">G</span><span><span style="display:block;font-weight:600;font-size:14px">Goethe extra words</span><span class="small muted">${chCounts[0][0]} words not in Netzwerk</span></span></a>` : ''}
             </div></div>`;
         el.innerHTML = DW.withCol(head, side, DW.html`
-          ${allCh ? `<section class="band"><div class="kicker">${st.allLv ? 'A1 · A2 · B1' : st.lv} · all chapters</div><h1 style="margin-top:4px">${st.allLv ? 'All levels' : 'All ' + st.lv + ' chapters'}</h1>
-            <div class="sub small">Netzwerk neu glossary + Goethe word list · ${nAll} words</div></section>` : DW.chapterBand(st.lv, +st.ch, 'vocab', `<span class="tag" style="background:rgba(255,255,255,.24);color:#fff">${(chCounts[+st.ch] || [0, 0])[0]} words · ${(chCounts[+st.ch] || [0, 0])[1]} known</span>`)}
+          ${(() => {   // slim header: one line only; chapter topics open on request, tools sit under the tabs
+            const c = chCounts[+st.ch] || [0, 0], info = ((DW.data.chapinfo || {})[st.lv] || {})[+st.ch] || {};
+            const seen = new Set(), tops = allCh ? [] : ((DW.data.nwgram[st.lv] || {})[+st.ch] || []).map(x => x[0]).filter(n => n && !seen.has(n) && seen.add(n));
+            const title = allCh ? (st.allLv ? 'All levels · all chapters' : st.lv + ' · all chapters') : `${st.lv} · ${+st.ch ? 'Kapitel ' + st.ch : 'Goethe extra'} · ${DW.chapterTitle(st.lv, +st.ch)}`;
+            return `<section class="band vband"><h1>${DW.esc(title)}</h1><span class="vb-count">${allCh ? nAll + ' words' : c[0] + ' words · ' + c[1] + ' known'}</span>
+              ${!allCh && (tops.length || info.line) ? `<button class="vb-info" data-act="vbinfo" aria-expanded="${!!st.vbinfo}">ⓘ What's in this chapter</button>` : ''}
+              ${st.vbinfo && !allCh ? `<div class="vb-pop">${info.line ? `<div>${DW.esc(info.line)}</div>` : ''}${tops.length ? `<div class="row" style="gap:6px;margin-top:6px">${tops.map(n => `<span class="bandtopic">${DW.esc(n)}</span>`).join('')}</div>` : ''}</div>` : ''}</section>`;
+          })()}
           <div class="sticky-bar">
             <div class="row">
               <select class="in" data-onchange="src" aria-label="Source">${[['all', 'All sources'], ['Goethe', 'In Goethe list'], ['Netzwerk', 'Netzwerk']].map(o => `<option value="${o[0]}" ${st.src === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
@@ -373,6 +379,7 @@
             </div>
           </div>
           <div role="tablist" class="vtabs">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
+          ${allCh ? '' : (() => { const k = `${st.lv}-${st.ch}-v`, done = !!DW.store.get('chap', {})[k]; return `<div class="vtools"><a class="btn sm ghost" href="#/cheats?lv=${st.lv}&ch=${st.ch}">≡ Cheat sheet</a><a class="btn sm ghost" href="#/grammar?lv=${st.lv}&ch=${st.ch}">§ Grammar of this chapter</a><button class="btn sm ${done ? 'primary' : 'ghost'}" data-act="banddone" data-k="${k}">${done ? '✓ Vocabulary done' : 'Mark vocabulary done'}</button></div>`; })()}
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
         `) + detailModal(st);
         const a = el.querySelector('#wans'); if (a && st.focus) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); st.focus = false; }
@@ -383,6 +390,7 @@
         lv: b => set({ allLv: false, lv: b.dataset.v, ch: '1', sec: 'all', shown: PAGE }),
         ch: s => set({ ch: s.value, sec: 'all', shown: PAGE }),
         banddone: b => DW.bandDone(b, draw),
+        vbinfo: () => { st.vbinfo = !st.vbinfo; draw(); },
         colmini: () => { DW.toggleColMini(); draw(); },
         chsel: b => { set({ allLv: false, ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
         clearf: () => set({ type: 'All', src: 'all', q: '', onlyStill: false, shown: PAGE }),
