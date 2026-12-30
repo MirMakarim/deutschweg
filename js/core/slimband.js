@@ -33,7 +33,16 @@
       right.appendChild(ib);
     }
     tools.forEach(t => { if (t.classList) t.classList.add('vb-tools'); if (t.classList && t.classList.contains('row')) t.removeAttribute('style'); right.appendChild(t); });
-    b.append(...[h1, chip, right, pop].filter(Boolean));
+    // the page's back link becomes a round ← button at the left of the header
+    const page = b.closest('.page') || b.parentElement, bk = page && [...page.querySelectorAll('a.back')].find(a => !b.contains(a));
+    let bb = null;
+    if (bk && !b.closest('.colhdr')) {
+      bb = bk.cloneNode(true); bb.className = 'vb-ic vb-back'; bb.title = bk.textContent.replace('←', '').trim(); bb.setAttribute('aria-label', bb.title); bb.innerHTML = '←';
+      const wrap = bk.parentElement; bk.remove();
+      if (wrap && wrap !== page && !wrap.textContent.trim() && !wrap.querySelector('button,select,a,input')) wrap.remove();
+    }
+    const keepChip = chip && !tools.some(t => t.querySelector && t.querySelector('select,.seg'));
+    b.append(...[bb, h1, keepChip ? chip : null, right, pop].filter(Boolean));
   }
   const run = () => {
     if (/^#\/?(home)?(\?|$)/.test(location.hash || '#/home') || !location.hash) return;

@@ -164,10 +164,10 @@
           <button class="btn sm ghost" data-say="${DW.esc(w.v[0] + ', ' + w.v[3] + ', ' + aux + ' ' + w.v[4])}" style="align-self:center">🔊 Say them</button>
           <button class="btn sm" style="align-self:center" data-act="rules" data-id="${w.id}">▦ Which rules?</button>
         </div></div>
-      ${G.map(g => `<div class="ctense"><div class="row between" style="margin:12px 0 6px"><b style="color:var(--t-verb)">${g.name}</b><span class="small muted">${g.note}</span></div>
-        <div style="overflow-x:auto"><table class="t"><thead><tr style="background:var(--t-verb)"><th style="color:#fff">Person</th>${g.cols.map(c => `<th style="color:#fff" title="${DW.esc(c[4])}">${c[1]}<span class="th-en">${c[2]}${c[3] ? ' · ' + DW.esc(c[3]) : ''}</span></th>`).join('')}<th></th></tr></thead>
-        <tbody>${rows.map((r, i) => `<tr style="background:${i % 2 ? 'var(--soft)' : 'var(--card)'}"><td style="font-weight:700;color:var(--t-verb)">${r.p}</td>${g.cols.map((c, ci) => `<td>${ci === 0 ? '<b>' + r[c[0]] + '</b>' : r[c[0]]}</td>`).join('')}<td><button class="btn icon ghost sm" data-say="${say(r, g.cols)}" aria-label="Listen to ${r.p}">🔊</button></td></tr>`).join('')}</tbody></table></div>
-        <div class="small muted" style="margin-top:4px">${g.cols.map(c => `<b>${c[1]}</b> — ${DW.esc(c[4])}`).join(' · ')}</div></div>`).join('')}
+      <div class="ctenses">${G.map((g, gi) => `<div class="ctense ct${gi}"><div class="ct-h"><b>${g.name}</b><span class="small">${g.note}</span></div>
+        <div style="overflow-x:auto"><table class="t ct-t"><thead><tr><th>Person</th>${g.cols.map(c => `<th title="${DW.esc(c[4])}">${c[1]}<span class="th-en">${c[2]}${c[3] ? ' · ' + DW.esc(c[3]) : ''}</span></th>`).join('')}<th></th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td class="ct-p">${r.p}</td>${g.cols.map((c, ci) => `<td>${ci === 0 ? '<b>' + r[c[0]] + '</b>' : r[c[0]]}</td>`).join('')}<td><button class="btn icon ghost sm" data-say="${say(r, g.cols)}" aria-label="Listen to ${r.p}">🔊</button></td></tr>`).join('')}</tbody></table></div>
+        <div class="small ct-n">${g.cols.map(c => `<b>${c[1]}</b> — ${DW.esc(c[4])}`).join(' · ')}</div></div>`).join('')}</div>
     </div>`;
   }
 

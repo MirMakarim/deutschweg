@@ -398,6 +398,29 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 }
 .band.vband .vb-right { flex-wrap: wrap; }
 @media (max-width: 760px) { .band.vband .vb-info { font-size: 12px; padding: 4px 10px; } .vb-ic { width: 32px; height: 32px; } }
+/* verb tables in the word pop-up: two separate coloured cards */
+.ctenses { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-top: 12px; }
+.ctense { --c: var(--t-verb); border: 1.5px solid color-mix(in srgb, var(--c) 45%, var(--line)); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--c) 5%, var(--card)); }
+.ctense.ct1 { --c: var(--violet); }
+.ct-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 9px 14px; background: var(--c); color: #fff; }
+.ct-h b { font-size: 16px; } .ct-h .small { opacity: .9; }
+.ct-t { margin: 0; width: 100%; border-collapse: collapse; }
+.ct-t th { background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--ink); text-align: left; font-size: 13px; padding: 7px 10px; border-bottom: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
+.ct-t th .th-en { color: var(--muted); }
+.ct-t td { padding: 6px 10px; border-bottom: 1px solid color-mix(in srgb, var(--c) 12%, var(--line)); background: transparent; }
+.ct-t tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--c) 6%, transparent); }
+.ct-t tbody tr:hover td { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.ct-t .ct-p { font-weight: 700; color: var(--c); }
+.ct-n { padding: 8px 14px; color: var(--muted); }
+/* word-type buttons in Word lists: one line, scroll sideways if needed */
+.vf-row2 { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.vf-row2 > * { flex: 0 0 auto; }
+.vf-row2 .chip, .vf-row2 button { padding: 4px 10px !important; font-size: 13px !important; }
+.vb-back { font-size: 17px; font-weight: 700; margin-right: 2px; }
+.ctenses { grid-template-columns: 1fr; }
+.band.slim select { max-width: 200px; }
+.vf-row2 { mask-image: linear-gradient(90deg, #000 92%, transparent); }
+.vf-row2:hover { mask-image: none; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
