@@ -139,6 +139,13 @@
     ['Adjectives & comparison', ['adj', 'comp']], ['Prepositions', ['prep']], ['Sentences & conjunctions', ['sent', 'conn']]];
   const kindOf = t => { const m = (t && t.mt || [])[0]; const k = KINDS.find(x => x[1].includes(m)); return k ? k[0] : 'Other'; };
   const overview = st => st.src === 'ga' || st.ch === 'all' || st.lv === 'all';
+  const KC = ['#7C3AED', '#2563EB', '#4F46E5', '#BE185D', '#0E7490', '#B45309', '#475569'];
+  function kindChips(list, st) {
+    const kc = {}; list.forEach(x => { const k = kindOf(x.t); kc[k] = (kc[k] || 0) + 1; });
+    const cur = st.kind || 'all';
+    const kb = (k, nm, n, col) => `<button class="typechip ${cur === k ? 'on' : ''}" data-act="gkindc" data-v="${k}" style="border-color:${col};${cur === k ? `background:${col};color:#fff` : `background:color-mix(in srgb, ${col} 10%, var(--card));color:var(--ink)`}">${nm} <b>${n}</b></button>`;
+    return `<div class="card vfbar"><div class="vf-row2">${kb('all', 'All', list.length, '#334155')}${KINDS.map(k => k[0]).concat('Other').map((k, i) => kc[k] ? kb(k, k, kc[k], KC[i]) : '').join('')}</div></div>`;
+  }
   function gbar(st, tabs) {
     const { lv, ch } = st, ga = st.src === 'ga', ov = overview(st);
     const seg = (act, cur, opts, title) => `<div class="seg" title="${title}">${opts.map(o => `<button class="${cur === o[0] ? 'on' : ''}" data-act="${act}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
@@ -149,7 +156,7 @@
         ${st._subseg || ''}
         ${!ga && ov ? seg('gby', st.gby === 'kind' ? 'kind' : 'chapter', [['chapter', 'by chapter'], ['kind', 'by kind']], 'How to group the topics') : ''}
         <select class="in" data-onchange="glv" aria-label="Level" style="width:auto">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${lv === 'all' ? 'selected' : ''}>All levels</option></select>
-        ${!ga && lv !== 'all' ? `<select class="in" data-onchange="gch" aria-label="Chapter" style="max-width:230px"><option value="all" ${ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>` : ''}
+        ${lv !== 'all' ? `<select class="in" data-onchange="gch" aria-label="Chapter" style="max-width:230px"><option value="all" ${ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>` : ''}
         ${st.tab === 'learn' || ov ? `<input class="in" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics" style="flex:0 1 150px;min-width:110px;width:150px">` : ''}
         <span data-trslot class="trslot"></span>
       </div></div>`;
@@ -159,22 +166,26 @@
   function allMain(st) {
     const lvs = st.lv === 'all' ? DW.LEVELS : [st.lv], ga = st.src === 'ga', seen = new Set();
     let items = [];
-    if (ga) items = DW.data.ga.filter(g => lvs.includes(g.lv) && T()['ga' + g.n]).map(g => ({ id: 'ga' + g.n, names: null, t: T()['ga' + g.n], lvl: g.lv, n: g.n }));
+    const gaCh = ga && st.lv !== 'all' && st.ch !== 'all' ? `${st.lv}-${st.ch}` : '';
+    if (ga) items = DW.data.ga.filter(g => (gaCh ? g.nw.includes(gaCh) : lvs.includes(g.lv)) && T()['ga' + g.n]).map(g => ({ id: 'ga' + g.n, names: null, t: T()['ga' + g.n], lvl: g.lv, n: g.n }));
     else lvs.forEach(l => { const n = (DW.data.chapters[l] || []).length; for (let c = 1; c <= n; c++) chapterTopics(l, c).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); items.push(Object.assign({ ch: c, lvl: l }, x)); } }); });
-    const total = items.length, KC = ['#7C3AED', '#2563EB', '#4F46E5', '#BE185D', '#0E7490', '#B45309', '#475569'];
-    const kc = {}; items.forEach(x => { const k = kindOf(x.t); kc[k] = (kc[k] || 0) + 1; });
-    const kb = (k, nm, n, col) => `<button class="typechip ${(st.kind || 'all') === k ? 'on' : ''}" data-act="gkindc" data-v="${k}" style="border-color:${col};${(st.kind || 'all') === k ? `background:${col};color:#fff` : `background:color-mix(in srgb, ${col} 10%, var(--card));color:var(--ink)`}">${nm} <b>${n}</b></button>`;
-    const kindRow = `<div class="card vfbar"><div class="vf-row2">${kb('all', 'All', total, '#334155')}${KINDS.map(k => k[0]).concat('Other').map((k, i) => kc[k] ? kb(k, k, kc[k], KC[i]) : '').join('')}</div></div>`;
+    const total = items.length, kindRow = kindChips(items, st);
     if (st.kind && st.kind !== 'all') items = items.filter(x => kindOf(x.t) === st.kind);
     const groups = [];
-    if (ga) lvs.forEach(l => { const g = items.filter(x => x.lvl === l); if (g.length) groups.push([`${l} · Grammatik Aktiv ${g[0].n}–${g[g.length - 1].n}`, g]); });
+    if (ga && gaCh) { if (items.length) groups.push([`Grammatik Aktiv for ${st.lv} · Kapitel ${st.ch}`, items]); }
+    else if (ga) lvs.forEach(l => { const g = items.filter(x => x.lvl === l); if (g.length) groups.push([`${l} · Grammatik Aktiv ${g[0].n}–${g[g.length - 1].n}`, g]); });
     else if (st.gby === 'kind') KINDS.map(k => k[0]).concat('Other').forEach(k => { const g = items.filter(x => kindOf(x.t) === k); if (g.length) groups.push([k, g]); });
     else lvs.forEach(l => { for (let c = 1; c <= 12; c++) { const g = items.filter(x => x.lvl === l && x.ch === c); if (g.length) groups.push([`${l} · Kapitel ${c} · ${DW.chapterTitle(l, c)}`, g]); } });
     let i = 0;
     const body = groups.length ? groups.map(([h, g]) => `<h3 class="gsec">${DW.esc(h)} <span class="small muted">${g.length} topic${g.length > 1 ? 's' : ''}</span></h3>` + g.map(x => topicCard(x.id, x.names, x.lvl, ga ? x.n : ++i)).join('')).join('')
       : '<div class="card empty">No topics of this kind here.</div>';
     const title = ga ? `Grammatik Aktiv · ${st.lv === 'all' ? 'all levels' : st.lv}` : `${st.lv === 'all' ? 'All levels' : st.lv} · All chapters`;
-    return DW.html`<section class="band vband" data-slim="1"><h1>${title}</h1><span class="vb-count">${items.length === total ? total : items.length + ' of ' + total} topics</span></section>
+    const cs = st.lv === 'all' ? '' : `<a class="vb-ic" href="#/cheats?lv=${st.lv}" title="Cheat sheet for ${st.lv}" aria-label="Cheat sheet">📄</a>`;
+    const lvInfo = st.lv === 'all' ? '' : `<button type="button" class="vb-info" onclick="var p=this.closest('.band').querySelector('.vb-pop');p.hidden=!p.hidden">ⓘ What's in ${st.lv}</button>`;
+    const pop = st.lv === 'all' ? '' : `<div class="vb-pop" hidden><div class="row" style="gap:6px">${(DW.data.chapters[st.lv] || []).map((t, i) => `<a class="bandtopic" style="text-decoration:none" href="#/grammar?${ga ? 'src=ga&' : ''}lv=${st.lv}&ch=${i + 1}">K${i + 1} · ${DW.esc(t)}</a>`).join('')}</div></div>`;
+    const band = gaCh ? DW.chapterBand(st.lv, +st.ch, 'grammar').replace('<h1>', '<h1>GA · ')
+      : `<section class="band vband" data-slim="1"><h1>${title}</h1><span class="vb-count">${items.length === total ? total : items.length + ' of ' + total} topics</span><span class="vb-right">${lvInfo}${cs}</span>${pop}</section>`;
+    return DW.html`${band}
       ${gbar(st, [['learn', '① Learn'], ['ga', '② Grammatik Aktiv'], ['ex', '③ Exercises']])}
       ${kindRow}
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
@@ -189,7 +200,8 @@
     let body = ''; st._subseg = '';
     if (st.tab === 'learn') {
       const L = DW.data.links;
-      body = tops.map((x, i) => topicCard(x.id, x.names, lv, i + 1)).join('') + `<section class="grid g2">
+      const kt = st.kind && st.kind !== 'all' ? tops.filter(x => kindOf(x.t) === st.kind) : tops;
+      body = (kt.length ? '' : '<div class="card empty">No topic of this kind in this chapter. <button class="btn sm primary" data-act="gkindc" data-v="all">Show all</button></div>') + kt.map((x, i) => topicCard(x.id, x.names, lv, i + 1)).join('') + `<section class="grid g2">
         <a class="card" href="${L.nicosweg[lv]}" target="_blank" rel="noopener"><span class="tag" style="background:#E11D48;color:#fff">DW</span> <b>Nicos Weg ${lv}</b><div class="small muted">Free video course by Deutsche Welle ↗</div></a>
         <a class="card" href="${L.vhs}" target="_blank" rel="noopener"><span class="tag" style="background:#0369A1;color:#fff">VHS</span> <b>VHS Lernportal</b><div class="small muted">Sign in first, then open Deutsch ${lv} ↗</div></a></section>`;
     } else if (st.tab === 'ga') {
@@ -219,6 +231,7 @@
     }
     return DW.html`${DW.chapterBand(lv, ch, 'grammar')}
       ${gbar(st, tabs)}
+      ${st.tab === 'learn' ? kindChips(tops, st) : ''}
 
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
   }
@@ -268,11 +281,11 @@
       }), {
         lv: b => DW.go('grammar', b.dataset.v === 'GA' ? { lv: 'GA', n: st.n || 1 } : { lv: b.dataset.v, ch: b.dataset.v === cur.lv ? cur.ch : 1 }),
         tab: b => { st.tab = b.dataset.v; draw(); },
-        glv: s => DW.go('grammar', st.src === 'ga' ? { src: 'ga', lv: s.value } : s.value === 'all' ? { lv: 'all', ch: 'all' } : st.ch === 'all' ? { lv: s.value, ch: 'all' } : { lv: s.value, ch: s.value === cur.lv ? cur.ch : 1 }),
-        gsrc: b => DW.go('grammar', b.dataset.v === 'ga' ? { src: 'ga', lv: DW.LEVELS.includes(st.lv) || st.lv === 'all' ? st.lv : 'A1' } : { lv: DW.LEVELS.includes(st.lv) ? st.lv : cur.lv, ch: st.lv === 'all' ? 'all' : cur.ch }),
+        glv: s => DW.go('grammar', st.src === 'ga' ? { src: 'ga', lv: s.value, ch: 'all' } : s.value === 'all' ? { lv: 'all', ch: 'all' } : st.ch === 'all' ? { lv: s.value, ch: 'all' } : { lv: s.value, ch: s.value === cur.lv ? cur.ch : 1 }),
+        gsrc: b => DW.go('grammar', b.dataset.v === 'ga' ? { src: 'ga', lv: DW.LEVELS.includes(st.lv) || st.lv === 'all' ? st.lv : 'A1', ch: st.lv === 'all' ? 'all' : st.ch } : { lv: DW.LEVELS.includes(st.lv) ? st.lv : cur.lv, ch: st.lv === 'all' ? 'all' : st.ch }),
         gkind: s => { st.kind = s.value; draw(); },
         gkindc: b => { st.kind = b.dataset.v; draw(); },
-        gch: s => DW.go('grammar', { lv: st.lv, ch: s.value }),
+        gch: s => DW.go('grammar', Object.assign(st.src === 'ga' ? { src: 'ga' } : {}, { lv: st.lv, ch: s.value })),
         gq: i => { st.gq = i.value; const q = i.value.trim().toLowerCase(); el.querySelectorAll('section.topic').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; }); },
         sub: b => { st.sub = b.dataset.v; draw(); },
         blk: b => { st.blk = b.dataset.i === 'R' ? 'R' : +b.dataset.i; draw(); },

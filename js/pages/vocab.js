@@ -364,8 +364,10 @@
         let body = '';
         st._vctl = ''; let typeRow = '';
         if (st.view === 'list') { body = wordLists(st); if (body.startsWith('<div class="card vfbar">') && body.includes('vf-row2')) { const e = body.indexOf('</div></div>') + 12; typeRow = body.slice(0, e); body = body.slice(e); } st._vctl = `${true ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }
-        else if (st.view === 'prac') body = DW.vpractice.view(st, pool => filtered(pool));
-        else if (st.view === 'write') body = writeView(st, filtered('all'));
+        else if (st.view === 'prac' || st.view === 'write') {
+          { const t0 = st.type; st.type = 'All'; typeRow = typeChips(filtered('all'), t0); st.type = t0; }
+          body = st.view === 'prac' ? DW.vpractice.view(st, pool => filtered(pool)) : writeView(st, filtered('all'));
+        }
         else if (st.view === 'rev') {
           const rlv = st.allLv ? 'all' : st.lv, rch = st.allLv ? 'all' : st.ch, rshow = st.rshow || 'known';
           const L = st.learned, S = st.still;
@@ -414,7 +416,7 @@
           <div class="sticky-bar vbar">
             <div class="row">
               ${st._vctl || ''}
-              ${['list', 'mem', 'rev'].includes(st.view) ? '' : `<select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>`}
+              ${true ? '' : `<select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>`}
               <select class="in" data-onchange="fltlv" aria-label="Level" style="width:82px">${DW.LEVELS.map(l => `<option value="${l}" ${!st.allLv && st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${st.allLv ? 'selected' : ''}>All levels</option></select>
               <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:210px" ${st.allLv ? 'disabled' : ''}><option value="all" ${st.allLv || st.ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
               <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 170px;min-width:150px">
