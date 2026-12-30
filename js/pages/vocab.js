@@ -27,6 +27,34 @@
     const sup = /e$/.test(base) || /isch$/.test(base) || (/end$/.test(base) && base.length > 5) ? base + 'sten' : /([dtsßxz]|sch)$/.test(base) ? base + 'esten' : base + 'sten';
     return { k, s: 'am ' + sup, kind: um ? 'umlaut' : 'regular' };
   };
+  /* English comparison for the meaning: good → better → best, fast → faster → fastest, interesting → more … → most … */
+  const EN_CMP = { good: ['better', 'best'], well: ['better', 'best'], bad: ['worse', 'worst'], much: ['more', 'most'], many: ['more', 'most'], little: ['less', 'least'], far: ['further', 'furthest'], old: ['older', 'oldest'] };
+  function enCompare(en) {
+    const a = (en || '').replace(/^(hier|here):\s*/i, '').split(/[,;(/]/)[0].trim();
+    if (!a || a.includes(' ') && !/^[a-z]+$/.test(a)) return null;
+    if (EN_CMP[a]) return [a, EN_CMP[a][0], 'the ' + EN_CMP[a][1]];
+    const syl = (a.match(/[aeiouy]+/g) || []).length;
+    if (syl === 1 || (syl === 2 && /y$/.test(a))) {
+      const b = /e$/.test(a) ? a.slice(0, -1) : /[^aeiou]y$/.test(a) ? a.slice(0, -1) + 'i' : /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(a) ? a + a.slice(-1) : a;
+      return [a, b + 'er', 'the ' + b + 'est'];
+    }
+    return [a, 'more ' + a, 'the most ' + a];
+  }
+  function adjForms(w) {
+    const c = DW.compare(w); if (!c) return '';
+    const e = enCompare(w.en) || [], base = clean(w.w);
+    const KIND = { regular: 'regular: + er · am … sten', umlaut: 'with umlaut: a → ä, o → ö, u → ü', irregular: 'irregular — learn by heart' };
+    return `<div class="vforms aforms"><div class="row between"><div class="kicker" style="color:var(--t-adj)">Steigerung · comparison</div><span class="small muted">${KIND[c.kind]}</span></div>
+      <div class="vf-row">
+        <div><span class="vf-l">Positiv</span><b>${DW.esc(base)}</b>${e[0] ? `<span class="vf-e">${DW.esc(e[0])}</span>` : ''}</div>
+        <div class="vf-arrow" aria-hidden="true">→</div>
+        <div><span class="vf-l">Komparativ</span><b>${DW.esc(c.k)}</b>${e[1] ? `<span class="vf-e">${DW.esc(e[1])}</span>` : ''}</div>
+        <div class="vf-arrow" aria-hidden="true">→</div>
+        <div><span class="vf-l">Superlativ</span><b>${DW.esc(c.s)}</b>${e[2] ? `<span class="vf-e">${DW.esc(e[2])}</span>` : ''}</div>
+        <button class="btn sm ghost" data-say="${DW.esc(base + ', ' + c.k + ', ' + c.s)}" style="align-self:center">🔊 Say them</button>
+      </div>
+      <div class="small muted" style="margin-top:6px">Example: Mein Auto ist ${DW.esc(base)}. Dein Auto ist ${DW.esc(c.k)}. Sein Auto ist ${DW.esc(c.s)}.</div></div>`;
+  }
   function formsLine(w) {
     if (w.t === 'Noun') return `<b>Plural:</b> ${DW.esc(w.pl || '–')}`;
     if (w.v) return `<b>er-form:</b> ${DW.esc(w.v[2])} · <b>Past:</b> ${DW.esc(w.v[3])} · <b>Perfekt:</b> ${w.v[5] === 'sein' ? 'ist' : 'hat'} ${DW.esc(w.v[4])}`;
@@ -86,6 +114,7 @@
         </div>
       </div>
       ${showDetails ? DW.html`<div class="wbody">
+        ${w.t === 'Adjective' ? adjForms(w) : ''}
         <div class="exbox"><div class="kicker" style="color:var(--violet)">Examples</div>
           ${(w.ex || []).length ? w.ex.map((e, i) => `<div class="exrow"><span class="exn">${i + 1}</span><span style="flex:1"><b style="font-weight:600">${DW.esc(e[0])}</b>${e[2] ? ' <span class="tag" style="background:#F2F0EB;color:#666">pattern</span>' : ''}<br><span class="small" style="color:var(--muted)">${e[1] ? DW.esc(e[1]) : '<i class="muted">English coming</i>'}</span> <a class="small" href="https://translate.google.com/?sl=de&tl=en&text=${encodeURIComponent(e[0])}" target="_blank" rel="noopener">Translate ↗</a></span><button class="btn icon ghost" data-say="${DW.esc(e[0])}" aria-label="Listen to example ${i + 1}">🔊</button></div>`) : '<div class="muted small">No example yet.</div>'}
           ${w.also ? `<div class="small muted" style="margin-top:6px">Also: ${w.also.map(DW.esc).join(' · ')}</div>` : ''}
@@ -102,7 +131,7 @@
         <span class="wm-top">${n ? `<span class="num" style="background:${tcol(w.t)}">${n}</span>` : ''}${w.img ? `<span aria-hidden="true">${w.img}</span>` : ''}<b class="wm-word"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</b>
           <span class="tag" style="background:${tbg(w.t)};color:${tcol(w.t)};font-weight:500;border:1px solid color-mix(in srgb, ${tcol(w.t)} 30%, transparent)">${w.t}</span></span>
         <span class="wm-en">${DW.esc(w.en)}</span>
-        ${fl ? `<span class="wm-forms">${fl}</span>` : ''}
+        ${w.t === 'Adjective' && DW.compare(w) ? `<span class="wm-cmp">${DW.esc(clean(w.w))} → <b>${DW.esc(DW.compare(w).k)}</b> → <b>${DW.esc(DW.compare(w).s)}</b></span>` : fl ? `<span class="wm-forms">${fl}</span>` : ''}
         <span class="wm-meta">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}${w.sec ? ' · ' + w.sec : ''}</span>
       </button>
       <div class="wm-acts">
@@ -153,7 +182,7 @@
   /* one small word tile (Review list, Word lists): tap = details, 🔊 = hear it, ↩ = back to Memorize */
   function tile(w, kick, where) {
     const c = w.t === 'Adjective' ? DW.compare(w) : null;
-    return `<div class="vtile" style="border-left:5px solid ${tcol(w.t)}"><button class="vt-main" data-act="detail" data-id="${w.id}" title="Open details"><b><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}${where ? ` <span class="vt-ch">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}</span>` : ''}</b><span class="vt-en">${DW.esc(w.en)}</span>${c ? `<span class="vt-cmp" style="color:${tcol(w.t)}">${DW.esc(c.k)} · ${DW.esc(c.s)}</span>` : w.v ? `<span class="vt-cmp" style="color:${tcol(w.t)}">${DW.esc(w.v[2])} · ${DW.esc(w.v[3])} · ${w.v[5] === 'sein' ? 'ist' : 'hat'} ${DW.esc(w.v[4])}</span>` : ''}</button>
+    return `<div class="vtile" style="border-left:5px solid ${tcol(w.t)}"><button class="vt-main" data-act="detail" data-id="${w.id}" title="Open details"><b><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}${where ? ` <span class="vt-ch">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}</span>` : ''}</b><span class="vt-en">${DW.esc(w.en)}</span>${c ? `<span class="vt-cmp big" style="color:${tcol(w.t)}">→ ${DW.esc(c.k)} → ${DW.esc(c.s)}</span>` : w.v ? `<span class="vt-cmp" style="color:${tcol(w.t)}">${DW.esc(w.v[2])} · ${DW.esc(w.v[3])} · ${w.v[5] === 'sein' ? 'ist' : 'hat'} ${DW.esc(w.v[4])}</span>` : ''}</button>
       <button class="btn icon ghost sm" data-say="${DW.esc(full(w))}" aria-label="Say ${DW.esc(full(w))}">🔊</button>${kick ? `<button class="btn icon ghost sm" data-act="unlearn" data-id="${w.id}" title="Send back to Memorize" aria-label="Send ${DW.esc(full(w))} back to Memorize">↩</button>` : ''}</div>`;
   }
   function reviewList(ws, lv) {

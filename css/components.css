@@ -253,6 +253,13 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .pchip:not([disabled]):hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.12); border-color: var(--violet); }
 .typechip:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.10); }
 @media (hover: none) { .vtile:hover, .wmini:hover, .pchip:hover, .typechip:hover { transform: none; box-shadow: none; } }
+/* adjective comparison: bigger and clearer */
+.aforms { background: color-mix(in srgb, var(--t-adj) 8%, var(--card)); border-color: color-mix(in srgb, var(--t-adj) 28%, var(--line)); margin-bottom: 10px; }
+.aforms .vf-e { color: var(--t-adj); }
+.aforms .vf-row b { font-size: 22px; }
+.vf-arrow { align-self: center; font-size: 22px; color: var(--muted); }
+.wm-cmp { font-size: 16px; color: var(--t-adj); } .wm-cmp b { font-weight: 700; }
+.vt-cmp.big { font-size: 14px; font-weight: 700; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
