@@ -145,6 +145,7 @@
     const w = st.modal && DW.wordById(st.modal); if (!w) return '';
     return `<div class="vmodal" data-act="mclose" role="dialog" aria-modal="true" aria-label="${DW.esc(full(w))}"><div class="vmbox" data-stop="1">
       <div class="row between" style="margin-bottom:8px"><b class="small muted">Word details</b><button class="btn sm ghost" data-act="mclose" aria-label="Close">✕ Close</button></div>
+      ${w.t === 'Preposition' && DW.prepPic ? (p => p ? `<div class="pv-detail"><div class="kicker">In a picture · click to see it big</div>${p}</div>` : '')(DW.prepPic(w.w)) : ''}
       ${wordCard(w, 0, true, st)}</div></div>`;
   }
   function conjTable(w) {
@@ -254,7 +255,7 @@
     const chip = (t, nm, n, k, col, bg) => `<button class="typechip ${wt === t ? 'on' : ''}" data-act="wtype" data-v="${t}" title="${t === 'All' ? 'All words' : t} · known / total" style="border-color:${col};${wt === t ? `background:${col};color:#fff` : `background:${bg};color:var(--ink)`}">${nm} <b>${k}/${n}</b></button>`;
     return `<div class="card vfbar">
         <div class="vf-row2">${chip('All', 'All', pool.length, pool.filter(w => lk[w.id]).length, 'var(--ink)', 'var(--soft)')}${types.map(t => chip(t, short(t), counts[t], pool.filter(w => w.t === t && lk[w.id]).length, tcol(t), tbg(t))).join('')}${(wt === 'Noun' || ALL) && counts.Noun ? (g => `<span class="seg ngrp" title="Group the nouns"><button class="${g === 'topic' ? 'on' : ''}" data-act="ngrp" data-v="topic">Topics</button><button class="${g === 'art' ? 'on' : ''}" data-act="ngrp" data-v="art">der·die·das</button></span>`)(DW.store.get('nounGrp', 'topic')) : ''}</div></div>
-      ${sections.map(x => `<section class="card vsec" style="--c:${x.col}" data-grp="${DW.esc(x.title)}"><div class="vsec-h"><h3>${DW.esc(x.title)}</h3><span class="vsec-n">${x.list.length} words · ${x.list.filter(w => lk[w.id]).length} known</span></div>${x.body}</section>`).join('')}${ALL ? '' : needToKnow(wt)}`;
+      ${sections.map(x => `<section class="card vsec" style="--c:${x.col}" data-grp="${DW.esc(x.title)}"><div class="vsec-h"><h3>${DW.esc(x.title)}</h3><span class="vsec-n">${x.list.length} words · ${x.list.filter(w => lk[w.id]).length} known</span></div>${x.body}</section>`).join('')}${ALL ? '' : needToKnow(wt, ws)}`;
   }
 
   /* ---------- "Need to know" extras under each word type ---------- */
@@ -288,8 +289,8 @@
       ['years', 'neunzehnhundertneunzig', '1990 = 19 hundred 90; 2026 = zweitausendsechsundzwanzig', '', 'Ich bin 1990 geboren.'], ['clock', 'halb drei = 2:30', 'halb = half TO the next hour', '', 'Es ist halb drei.']] }
   };
   const NTK_LIST = { Verb: 'Irregular verbs', Adjective: 'Adjectives', Preposition: 'Prepositions', 'Question word': 'W-words', Conjunction: 'Conjunctions', Adverb: 'Time words' };
-  function needToKnow(t) {
-    if (t === 'Preposition') return DW.prepVisual ? DW.prepVisual() : '';   // pictures only, no list (the word list has the words)
+  function needToKnow(t, words) {
+    if (t === 'Preposition') return DW.prepVisual ? DW.prepVisual((words || []).map(w => w.w)) : '';   // pictures for the prepositions on screen
     const L = NTK_EXTRA[t] || (NTK_LIST[t] && Object.assign({ name: NTK_LIST[t] }, DW.data.lists[NTK_LIST[t]]));
     if (L && L.groups) {
       const n = L.groups.reduce((a, g) => a + g[2].length, 0);

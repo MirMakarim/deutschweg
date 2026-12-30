@@ -73,9 +73,11 @@
   const WAYLV = { entlang: 'B1' };
 
   // when? — points and stretches on a time line
-  const timeLine = () => {
+  const timeLine = (on = () => true, all = true) => {
+    const chips = TCH.filter(t => on(t[0]));
+    if (!chips.length) return '';
     const now = 300, y = 70, lab = (x, t, c, dy = 0) => `<text x="${x}" y="${y - 30 + dy}" font-size="12" text-anchor="middle" fill="${c}" font-weight="700">${t}</text>`;
-    return `<svg viewBox="0 0 600 120" class="pv-time" role="img" aria-label="Time line with vor, seit, um, am, im, nach, ab, bis, während">
+    return `${all ? `<svg viewBox="0 0 600 120" class="pv-time" role="img" aria-label="Time line with vor, seit, um, am, im, nach, ab, bis, während">
       ${arrowDef('#334155')}<line x1="20" y1="${y}" x2="580" y2="${y}" stroke="#334155" stroke-width="2.5" marker-end="url(#ah334155)"/>
       <line x1="${now}" y1="${y - 14}" x2="${now}" y2="${y + 14}" stroke="#0F172A" stroke-width="3"/><text x="${now}" y="${y + 32}" font-size="12" text-anchor="middle" fill="#0F172A" font-weight="800">jetzt</text>
       <circle cx="80" cy="${y}" r="6" fill="${C.dat}"/>${lab(80, 'vor 2 Jahren', C.dat)}<text x="80" y="${y + 32}" font-size="11" text-anchor="middle" fill="#64748B">… ago</text>
@@ -83,27 +85,43 @@
       <circle cx="380" cy="${y}" r="6" fill="${C.akk}"/>${lab(380, 'um 8 Uhr', C.akk)}<text x="380" y="${y + 32}" font-size="11" text-anchor="middle" fill="#64748B">at (clock)</text>
       <path d="M440,${y + 8} H520" stroke="${C.gen}" stroke-width="6" stroke-linecap="round" opacity=".55"/>${lab(480, 'während', C.gen, 66)}<text x="480" y="${y + 50}" font-size="11" text-anchor="middle" fill="#64748B">during</text>
       <path d="M440,${y - 10} H570" stroke="${C.dat}" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#ah334155)"/>${lab(505, 'ab Montag', C.dat, -4)}
-      </svg>
-      <div class="pv-tchips">${[['am', 'days, dates: am Montag, am 3. Mai', C.dat], ['im', 'months, seasons: im Juli, im Winter', C.dat], ['um', 'clock time: um 8 Uhr', C.akk], ['vor', '… ago / before: vor 2 Jahren, vor dem Essen', C.dat], ['nach', 'after: nach dem Essen', C.dat], ['seit', 'since / for (still true): seit 2020', C.dat], ['ab', 'from … on: ab Montag', C.dat], ['bis', 'until: bis Freitag', C.akk], ['während', 'during (B1): während der Arbeit', C.gen], ['in', 'in (future): in zwei Wochen', C.dat]].map(([w, d, c]) => `<span class="pv-tchip" style="--c:${c}" data-say="${esc(d.split(': ')[1] || w)}"><b>${w}</b> ${esc(d)}</span>`).join('')}</div>`;
+      </svg>` : ''}
+      <div class="pv-tchips">${chips.map(([w, d, c]) => `<span class="pv-tchip" style="--c:${c}" data-say="${esc(d.split(': ')[1] || w)}"><b>${w}</b> ${esc(d)}</span>`).join('')}</div>`;
   };
+  const TCH = [['am', 'days, dates: am Montag, am 3. Mai', C.dat], ['im', 'months, seasons: im Juli, im Winter', C.dat], ['um', 'clock time: um 8 Uhr', C.akk], ['vor', '… ago / before: vor 2 Jahren, vor dem Essen', C.dat], ['nach', 'after: nach dem Essen', C.dat], ['seit', 'since / for (still true): seit 2020', C.dat], ['ab', 'from … on: ab Montag', C.dat], ['bis', 'until: bis Freitag', C.akk], ['während', 'during (B1): während der Arbeit', C.gen], ['in', 'in (future): in zwei Wochen', C.dat]];
   const CASES = [['+ Akkusativ', C.akk, 'durch · für · gegen · ohne · um · bis · entlang', 'always Akk'],
     ['+ Dativ', C.dat, 'aus · bei · mit · nach · seit · von · zu · gegenüber · ab', 'always Dat'],
     ['wo? Dat · wohin? Akk', C.two, 'in · an · auf · über · unter · vor · hinter · neben · zwischen', 'Ich bin im Park (wo?) · Ich gehe in den Park (wohin?)'],
     ['+ Genitiv (B1)', C.gen, 'wegen · trotz · während · statt · innerhalb · außerhalb', 'wegen des Regens']];
 
-  DW.prepVisual = () => {
+  const keys = w => w.replace(/…\s*herum/, '').split(/\s*[·…]\s*/).map(x => x.trim()).filter(Boolean);
+  const ALLP = () => [].concat(WHERE.map(x => [x[0], x[1], x[2], x[3](), C.two, '', 'A1']), WAY.map(x => [x[0], x[1], x[4], x[5](x[3]), x[3], x[2], WAYLV[x[0]] || 'A1']), OTHER.map(x => [x[0], x[1], x[5], x[6](x[3]), x[3], x[2], x[4]]));
+  /* one picture for a word (word details popup) */
+  DW.prepPic = word => {
+    const w = String(word).replace(/\|/g, '').trim().toLowerCase(), hit = ALLP().find(p => keys(p[0]).some(k => k.toLowerCase() === w));
+    if (!hit) return '';
+    const [pw, en, ex, svg, c, tag, lv] = hit;
+    return `<figure class="pv-p pv-one" style="--c:${c}" data-ex="${esc(ex)}" tabindex="0" role="button" title="Click to see it big"><svg viewBox="0 0 120 100" role="img" aria-label="${esc(pw)}">${arrowDef(c)}${svg}</svg>
+      <figcaption><span class="pv-top"><b>${esc(pw)}</b><span class="pv-lv">${lv}</span></span>${tag ? `<span class="pv-tag">${tag}</span>` : ''}<span class="pv-en">${esc(en)}</span><span class="pv-ex">${esc(ex)}</span></figcaption></figure>`;
+  };
+  /* words: the prepositions on screen (level / chapter filter); empty = show every picture */
+  DW.prepVisual = words => {
+    const set = words && words.length ? new Set(words.map(x => String(x).replace(/\|/g, '').trim().toLowerCase())) : null;
+    const on = w => !set || keys(w).some(k => set.has(k.toLowerCase()));
     const panel = (w, en, ex, svg, c, tag, lv = 'A1') => `<figure class="pv-p" style="--c:${c}" data-ex="${esc(ex)}" tabindex="0" role="button" title="Click to see it big and hear the example">
       <svg viewBox="0 0 120 100" role="img" aria-label="${esc(w)}: ${esc(en)}">${arrowDef(c)}${svg}</svg>
       <figcaption><span class="pv-top"><b>${esc(w)}</b><span class="pv-lv">${lv}</span></span>${tag ? `<span class="pv-tag">${tag}</span>` : ''}<span class="pv-en">${esc(en)}</span><span class="pv-ex">${esc(ex)}</span></figcaption></figure>`;
-    return `<section class="card ntk prepv" data-grp="need"><div class="row between" style="margin-bottom:4px"><h3 style="margin:0;color:${C.two}">⭐ Prepositions in pictures</h3><span class="small muted">Click a picture to hear the example</span></div>
-      <h4 class="pv-h" style="--c:${C.two}">Where? — the ball and the box <span>wo? + Dativ · wohin? + Akkusativ</span></h4>
-      <div class="pv-grid">${WHERE.map(([w, en, ex, f]) => panel(w, en, ex, f(), C.two, '')).join('')}</div>
-      <h4 class="pv-h" style="--c:${C.dat}">Which way? — movement and direction</h4>
-      <div class="pv-grid">${WAY.map(([w, en, cs, c, ex, f]) => panel(w, en, ex, f(c), c, cs, WAYLV[w] || 'A1')).join('')}</div>
-      <h4 class="pv-h" style="--c:${C.gen}">Reason, contrast and extras <span>für, wegen, trotz, statt … (mostly Genitiv at B1)</span></h4>
-      <div class="pv-grid">${OTHER.map(([w, en, cs, c, lv, ex, f]) => panel(w, en, ex, f(c), c, cs, lv)).join('')}</div>
-      <h4 class="pv-h" style="--c:${C.akk}">When? — time</h4>
-      ${timeLine()}
+    const grp = (title, sub, c, html) => html ? `<h4 class="pv-h" style="--c:${c}">${title}${sub ? ` <span>${sub}</span>` : ''}</h4><div class="pv-grid">${html}</div>` : '';
+    const g1 = WHERE.filter(x => on(x[0])).map(([w, en, ex, f]) => panel(w, en, ex, f(), C.two, '')).join('');
+    const g2 = WAY.filter(x => on(x[0])).map(([w, en, cs, c, ex, f]) => panel(w, en, ex, f(c), c, cs, WAYLV[w] || 'A1')).join('');
+    const g3 = OTHER.filter(x => on(x[0])).map(([w, en, cs, c, lv, ex, f]) => panel(w, en, ex, f(c), c, cs, lv)).join('');
+    const tl = timeLine(on, !set);
+    if (!g1 && !g2 && !g3 && !tl) return '';
+    return `<section class="card ntk prepv" data-grp="need"><div class="row between" style="margin-bottom:4px"><h3 style="margin:0;color:${C.two}">⭐ Prepositions in pictures</h3><span class="small muted">${set ? 'For the prepositions in this selection · ' : ''}click a picture to see it big</span></div>
+      ${grp('Where? — the ball and the box', 'wo? + Dativ · wohin? + Akkusativ', C.two, g1)}
+      ${grp('Which way? — movement and direction', '', C.dat, g2)}
+      ${grp('Reason, contrast and extras', 'für, wegen, trotz, statt … (mostly Genitiv at B1)', C.gen, g3)}
+      ${tl ? `<h4 class="pv-h" style="--c:${C.akk}">When? — time</h4>${tl}` : ''}
     </section>`;
   };
 

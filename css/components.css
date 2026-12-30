@@ -666,6 +666,8 @@ body.locked .shell { display: none; }
 .pz-cap .pv-tag { font-size: 13px; padding: 1px 8px; } .pz-cap .pv-en { font-size: 16px; } .pz-cap .pv-ex { font-size: 17px; }
 .pz-x { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 16px; }
 .pz-say { align-self: flex-start; }
+.pv-detail { margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.pv-detail .pv-one { max-width: 260px; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
