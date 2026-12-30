@@ -175,8 +175,8 @@
         <div class="seg" role="tablist">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
         ${st._subseg}
         <select class="in" data-onchange="glv" aria-label="Level" style="width:82px">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="GA">GA</option></select>
-        <select class="in" data-onchange="gch" aria-label="Chapter" style="max-width:210px">${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>
-        ${st.tab === 'learn' ? `<input class="in" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics" style="flex:1 1 150px;min-width:130px">` : ''}
+        <select class="in" data-onchange="gch" aria-label="Chapter" style="flex:1 1 260px;max-width:none">${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>
+        ${st.tab === 'learn' ? `<input class="in" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics" style="flex:0 1 150px;min-width:110px;width:150px">` : ''}
         <span data-trslot class="trslot"></span>
       </div></div>
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;

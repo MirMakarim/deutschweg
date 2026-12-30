@@ -421,6 +421,19 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .band.slim select { max-width: 200px; }
 .vf-row2 { mask-image: linear-gradient(90deg, #000 92%, transparent); }
 .vf-row2:hover { mask-image: none; }
+/* word-type row: compact, no sideways scrolling */
+.vf-row2 { flex-wrap: wrap !important; overflow: visible; mask-image: none; gap: 5px !important; }
+.vf-row2 .typechip { padding: 3px 9px !important; font-size: 12.5px !important; border-radius: 999px; border-width: 1.5px; white-space: nowrap; }
+.vf-row2 .typechip b { font-weight: 700; margin-left: 2px; }
+.tc-all { background: var(--soft); border: 1.5px solid var(--line); color: var(--ink); display: inline-flex; align-items: center; }
+/* verb pop-up: no green frames around the tables */
+.vforms, .ctense { border: 0 !important; }
+.conj .vforms { background: color-mix(in srgb, var(--t-verb) 6%, var(--card)); }
+.conj { border: 0 !important; display: flex; flex-direction: column; gap: 12px; }
+.conj .ctenses { margin-top: 0; }
+.conj table { min-width: 0; }
+.ct-t { min-width: 560px; }
+.vbar select[data-onchange=gch] { max-width: none !important; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
