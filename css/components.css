@@ -462,6 +462,10 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .zoned body { overflow: hidden; }
 .zoned .scrollzone { padding-top: 0; }
 .zoned .scrollzone .topic-head { top: -1px !important; }
+/* Word lists: the word-type row stays fixed at the top of the content while you scroll */
+.vfbar:has(.vf-row2) { position: sticky; top: 0; z-index: 25; box-shadow: 0 6px 14px rgba(0,0,0,.06); }
+@media (max-width: 760px) { .vfbar:has(.vf-row2) { top: 56px; } }
+.vfbar:has(.vf-row2) { padding: 8px 10px; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
