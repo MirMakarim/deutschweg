@@ -149,14 +149,14 @@
   function gbar(st, tabs) {
     // every control is always there; the ones that do nothing in this view are dimmed
     const { lv, ch } = st, ga = st.src === 'ga', ov = overview(st), learn = st.tab === 'learn' || ov, ex = !ov && st.tab === 'ex';
-    tabs = [['learn', '① Learn'], ['ga', '② GA'], ['ex', '③ Exercises']];
+    tabs = [['learn', '① Learn'], ['ex', '② Exercises']];
     const seg = (act, cur, opts, title, on = true) => `<div class="seg${on ? '' : ' gdim'}" title="${title}"${on ? '' : ' aria-disabled="true"'}>${opts.map(o => `<button class="${on && cur === o[0] ? 'on' : ''}" data-act="${act}" data-v="${o[0]}"${on ? '' : ' disabled tabindex="-1"'}>${o[1]}</button>`).join('')}</div>`;
     const dis = on => on ? '' : ' disabled';
     return `
       <div class="sticky-bar vbar"><div class="row">
         ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'Grammatik Aktiv']], 'Which book')}
         ${seg('tab', ov ? 'learn' : st.tab, tabs, ov ? 'Choose one Netzwerk chapter to use these' : 'What to do', !ga && !ov)}
-        ${seg('sub', st.sub, [['KB', 'Kursbuch'], ['UB', 'Übungsb.'], ['GA', 'GA'], ['X', 'Extra']], 'Which exercises (Kursbuch, Übungsbuch, Grammatik Aktiv, Extra) — used on ③ Exercises', ex)}
+        ${seg('sub', st.sub, [['KB', 'Kursbuch'], ['UB', 'Übungsb.'], ['GA', 'GA'], ['X', 'Extra']], 'Which exercises (Kursbuch, Übungsbuch, Grammatik Aktiv, Extra) — used on ② Exercises', ex)}
       </div><div class="row">
         ${seg('gcomp', st.gcomp ? '1' : '0', [['0', '▤ Full'], ['1', '▭ Compact']], 'Compact shows only the rules', learn)}
         ${seg('gby', st.gby === 'kind' ? 'kind' : 'chapter', [['chapter', 'by chapter'], ['kind', 'by kind']], 'How to group — used with All chapters / All levels', !ga && ov)}
@@ -260,7 +260,7 @@
     render(el, params) {
       const cur = DW.current(), ui = DW.store.get('grammarUI', {});
       let jump = null; if (params.tab && params.tab.includes('#')) { [params.tab, jump] = params.tab.split('#'); }
-      const st = { lv: params.lv || (params.src ? ui.lv : '') || ui.lv || cur.lv, ch: params.ch === 'all' || params.lv === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', gcomp: !!ui.gcomp, src: params.src === 'ga' ? 'ga' : 'nw', kind: ui.kind || 'all', n: +(params.n || ui.n || 0), tab: params.tab || ui.tab || 'learn', sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
+      const st = { lv: params.lv || (params.src ? ui.lv : '') || ui.lv || cur.lv, ch: params.ch === 'all' || params.lv === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', gcomp: !!ui.gcomp, src: params.src === 'ga' ? 'ga' : 'nw', kind: ui.kind || 'all', n: +(params.n || ui.n || 0), tab: ((params.tab || ui.tab) === 'ex' ? 'ex' : 'learn'), sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
       if (st.src === 'ga' && (st.lv === 'GA' || !st.lv)) st.lv = 'A1';
       if (st.lv === 'GA' && !st.n) st.n = 1;
       if (st.lv !== 'GA') st.n = 0;

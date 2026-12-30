@@ -40,7 +40,7 @@ DW.plan = {
   all() { return this.get().blocks.flatMap(b => this.sessions(b)); },
   on(iso) { return this.all().filter(s => s.iso === iso); },
   label(s) { const T = this.TRACKS[s.b.track]; return s.b.track === 'custom' ? (s.b.label || 'Own task') : s.b.track === 'exam' ? (s.b.label || 'Exam preparation') + ' · ' + s.b.lv : `${T[0]} · ${s.b.lv} Kapitel ${s.ch}`; },
-  link(s) { const r = this.ROUTE[s.b.track]; if (r === 'grammar') return `#/grammar?lv=${s.b.track === 'ga' ? s.b.lv : s.b.lv}&ch=${s.ch || 1}${s.b.track === 'exercises' ? '&tab=ex' : s.b.track === 'ga' ? '&tab=ga' : ''}`; if (r === 'vocab') return `#/vocab?lv=${s.b.lv}`; return '#/' + r; },
+  link(s) { const r = this.ROUTE[s.b.track]; if (r === 'grammar') return `#/grammar?lv=${s.b.track === 'ga' ? s.b.lv : s.b.lv}&ch=${s.ch || 1}${s.b.track === 'exercises' ? '&tab=ex' : s.b.track === 'ga' ? '&src=ga' : ''}`; if (r === 'vocab') return `#/vocab?lv=${s.b.lv}`; return '#/' + r; },
   // for the dashboard: the main task of today (grammar or vocab first)
   today() {
     const t = DW.iso(), list = this.on(t), order = ['grammar', 'vocab', 'exercises', 'skills', 'ga', 'review', 'exam', 'custom'];
