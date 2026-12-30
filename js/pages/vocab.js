@@ -345,7 +345,9 @@
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>');
         }
         const allCh = st.ch === 'all' || st.allLv;
-        const head = DW.colHead({ book: st.allLv ? 'All levels' : st.ch === '0' ? 'Goethe list' : 'Netzwerk neu ' + st.lv, kind: 'Vocabulary', num: allCh ? '∑' : st.ch === '0' ? 'G' : st.ch, name: allCh ? 'All chapters' : st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
+        const vk = `${st.lv}-${st.ch}-v`, vdone = !!DW.store.get('chap', {})[vk];
+        const tools = allCh ? '' : `<a class="ch-btn" href="#/cheats?lv=${st.lv}&ch=${st.ch}" title="Chapter cheat sheet" aria-label="Chapter cheat sheet">≡</a><a class="ch-btn" href="#/grammar?lv=${st.lv}&ch=${st.ch}" title="Grammar of this chapter" aria-label="Grammar of this chapter">§</a><button class="ch-btn${vdone ? ' on' : ''}" data-act="banddone" data-k="${vk}" title="${vdone ? 'Vocabulary done — click to undo' : 'Mark vocabulary done'}" aria-label="${vdone ? 'Vocabulary done' : 'Mark vocabulary done'}">✓</button>`;
+        const head = DW.colHead({ tools, nonum: true, book: st.allLv ? 'All levels' : st.ch === '0' ? 'Goethe list' : 'Netzwerk neu ' + st.lv, kind: 'Vocabulary', num: allCh ? '∑' : st.ch === '0' ? 'G' : st.ch, name: allCh ? 'All chapters' : st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
         const nAll = st.allLv ? DW.LEVELS.reduce((n, l) => n + (DW.data.vocab[l] || []).length, 0) : lvWords.length;
         const side = `
           <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
@@ -379,7 +381,7 @@
             </div>
           </div>
           <div role="tablist" class="vtabs">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
-          ${allCh ? '' : (() => { const k = `${st.lv}-${st.ch}-v`, done = !!DW.store.get('chap', {})[k]; return `<div class="vtools"><a class="btn sm ghost" href="#/cheats?lv=${st.lv}&ch=${st.ch}">≡ Cheat sheet</a><a class="btn sm ghost" href="#/grammar?lv=${st.lv}&ch=${st.ch}">§ Grammar of this chapter</a><button class="btn sm ${done ? 'primary' : 'ghost'}" data-act="banddone" data-k="${k}">${done ? '✓ Vocabulary done' : 'Mark vocabulary done'}</button></div>`; })()}
+
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
         `) + detailModal(st);
         const a = el.querySelector('#wans'); if (a && st.focus) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); st.focus = false; }

@@ -290,6 +290,9 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .colhdr:has(.vband) { align-items: center; }
 .colhdr:has(.vband) .colhead .ch-v { display: none; }
 .colhdr:has(.vband) .colhead .ch-nav { flex-direction: row; }
+.colhdr:has(.vband) .colhead .ch-info { display: none; }
+.colhdr:has(.vband) .colhead .ch-nav { border-left: 0; padding: 8px; }
+.colhead a.ch-btn { text-decoration: none; font-weight: 700; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

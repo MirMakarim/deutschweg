@@ -65,15 +65,16 @@ document.addEventListener('click', e => { if (DW.isMobile() && e.target.closest(
    Expanded: sits on top of the chapter list. Collapsed: sits to the left of the page header. */
 DW.ICON_COL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 4.5v15" stroke="currentColor" stroke-width="2"/></svg>';
 DW.ICON_BACK = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-DW.colHead = ({ book, kind, num, name }) => {
+DW.colHead = ({ book, kind, num, name, tools, nonum }) => {
   const mini = DW.colMini(), prev = DW.trail.length > 1 ? DW.trail[DW.trail.length - 2] : null;
   return `<div class="colhead${mini ? ' mini' : ''}">
     <div class="ch-info">
-      <span class="ch-num">${DW.esc(String(num))}</span>
+      ${nonum ? '' : `<span class="ch-num">${DW.esc(String(num))}</span>`}
       <span class="ch-v ch-name" title="${DW.esc(name || '')}">${DW.esc(book)}</span>
     </div>
     <div class="ch-nav">
       ${prev ? `<button class="ch-btn" onclick="DW.goBack()" title="Back to ${DW.esc(DW.trailLabel(prev.h))}" aria-label="Back to ${DW.esc(DW.trailLabel(prev.h))}">${DW.ICON_BACK}</button>` : ''}
+      ${tools || ''}
       <button class="ch-btn${mini ? ' on' : ''}" data-act="colmini" title="${mini ? 'Show the chapter list' : 'Hide the chapter list'}" aria-label="${mini ? 'Show chapter column' : 'Hide chapter column'}" aria-expanded="${!mini}">${DW.ICON_COL}</button>
     </div>
   </div>`;
