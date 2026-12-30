@@ -271,6 +271,12 @@
     return `<section class="card ntk" data-grp="need"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${L.c}">⭐ Need to know · ${DW.esc(L.name)}</h3><span class="tag" style="background:color-mix(in srgb, ${L.c} 14%, var(--card));color:${L.c}">${L.items.length}</span></div>${body}</section>`;
   }
   function wordLists(st) { return allWords(st); }
+  /* row of word-type buttons with known / total (Memorize and Review) */
+  function typeChips(pool, cur) {
+    const lk = DW.store.get('learned', {}), counts = {}; pool.forEach(w => counts[w.t] = (counts[w.t] || 0) + 1);
+    const btn = (t, nm, n, k, col, bg) => `<button class="typechip ${cur === t ? 'on' : ''}" data-act="mtype" data-v="${t}" title="${t === 'All' ? 'All words' : t} · known / total" style="border-color:${col};${cur === t ? `background:${col};color:#fff` : `background:${bg};color:var(--ink)`}">${nm} <b>${k}/${n}</b></button>`;
+    return `<div class="card vfbar"><div class="vf-row2">${btn('All', 'All', pool.length, pool.filter(w => lk[w.id]).length, 'var(--ink)', 'var(--soft)')}${TYPES.filter(t => counts[t]).map(t => btn(t, { 'Question word': 'Questions', Conjunction: 'Conj.', Preposition: 'Prep.' }[t] || t + (t.endsWith('s') ? '' : 's'), counts[t], pool.filter(w => w.t === t && lk[w.id]).length, tcol(t), tbg(t))).join('')}</div></div>`;
+  }
   function studyLists(st) {
     const L = DW.data.lists[st.list];
     const tabs = `<div class="row" style="gap:8px">${Object.keys(DW.data.lists).map(k => `<button class="chip ${k === st.list ? 'on' : ''}" data-act="list" data-v="${k}">${k}</button>`).join('')}</div>`;
@@ -366,6 +372,7 @@
           let ws = [].concat(...(rlv === 'all' ? DW.LEVELS : [rlv]).map(l => DW.data.vocab[l] || [])).filter(w => (rch === 'all' || String(w.ch) === rch) &&
             (st.src === 'all' || w.src.includes(st.src)) && (st.type === 'All' || w.t === st.type) && (!st.onlyStill || S[w.id]) &&
             (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase())));
+          typeRow = typeChips([].concat(...(rlv === 'all' ? DW.LEVELS : [rlv]).map(l => DW.data.vocab[l] || [])).filter(w => (rch === 'all' || String(w.ch) === rch) && (st.src === 'all' || w.src.includes(st.src)) && (!st.onlyStill || S[w.id]) && (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase()))), st.type);
           const nKnown = ws.filter(w => L[w.id]).length, nAllR = ws.length;
           if (rshow === 'known') ws = ws.filter(w => L[w.id]);
                     st._vctl = `<div class="seg"><button class="${rshow === 'known' ? 'on' : ''}" data-act="rshow" data-v="known">✓ Known · ${nKnown}</button><button class="${rshow === 'all' ? 'on' : ''}" data-act="rshow" data-v="all">All words · ${nAllR}</button></div><div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div>`;
@@ -375,6 +382,7 @@
               : '<div class="card empty">No words match the filters. <button class="btn sm primary" data-act="clearf">Clear filters</button></div>');
         } else {
           const ws = filtered('mem');
+          { const t0 = st.type; st.type = 'All'; typeRow = typeChips(filtered('all'), t0); st.type = t0; }
           st._vctl = `<div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div>`;
           body = "" +
             (ws.length ? (st.compact ? `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('')) + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
@@ -406,7 +414,7 @@
           <div class="sticky-bar vbar">
             <div class="row">
               ${st._vctl || ''}
-              ${st.view === 'list' ? '' : `<select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>`}
+              ${['list', 'mem', 'rev'].includes(st.view) ? '' : `<select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>`}
               <select class="in" data-onchange="fltlv" aria-label="Level" style="width:82px">${DW.LEVELS.map(l => `<option value="${l}" ${!st.allLv && st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${st.allLv ? 'selected' : ''}>All levels</option></select>
               <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:210px" ${st.allLv ? 'disabled' : ''}><option value="all" ${st.allLv || st.ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
               <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 170px;min-width:150px">
@@ -442,6 +450,7 @@
         clearf: () => set({ type: 'All', src: 'all', q: '', onlyStill: false, shown: PAGE }),
         secsel: s => set({ sec: s.value, shown: PAGE }),
         typesel: s => set({ type: s.value, shown: PAGE }),
+        mtype: b => set({ type: b.dataset.v, shown: PAGE }),
         src: s => set({ src: s.value, shown: PAGE }),
         sort: s => set({ sort: s.value }),
         onlystill: () => set({ onlyStill: !st.onlyStill, shown: PAGE }),
