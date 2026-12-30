@@ -20,18 +20,32 @@
   }
   const gaOf = n => DW.data.ga[n - 1];
 
+  const REL = { adjsein: 36, moegen: 5, vakk: 16, datum: 37, man: 1, werwenwem: 9, genname: 63, wasfuer: 19, indef: 15, obwohl: 42, konsekutiv: 41, brauchenzu: 6, nichtpos: 15, artpron: 18, kompnomen: 39 };
+  const gaNum = id => /^ga\d+$/.test(id) ? +id.slice(2) : (T()[id] || {}).ga || REL[id] || 0;
+  // where a Grammatik Aktiv chapter is taught in Netzwerk: [[lv, ch, book topic name]]
+  function nwFor(n) {
+    const out = [], seen = new Set(), G = DW.data.nwgram;
+    DW.LEVELS.forEach(l => Object.keys(G[l] || {}).sort((a, b) => a - b).forEach(c => (G[l][c] || []).forEach(([name, id]) => {
+      if (gaNum(id) !== n) return; const k = l + '-' + c + '-' + name; if (seen.has(k)) return; seen.add(k); out.push([l, +c, name]); })));
+    ((gaOf(n) || {}).nw || []).forEach(r => { const [l, c] = r.split('-'); if (!out.some(x => x[0] === l && x[1] === +c)) out.push([l, +c, '']); });
+    return out.sort((a, b) => LVI[a[0]] - LVI[b[0]] || a[1] - b[1]);
+  }
+  const memOf = () => DW.store.get('gmem', {});
+  const ago = ts => { const d = Math.floor((Date.now() - ts) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
+
   /* ---------- one topic: explanation card ---------- */
   function topicCard(id, names, chLv, idx) {
-    const REL = { adjsein: 36, moegen: 5, vakk: 16, datum: 37, man: 1, werwenwem: 9, genname: 63, wasfuer: 19, indef: 15, obwohl: 42, konsekutiv: 41, brauchenzu: 6, nichtpos: 15, artpron: 18, kompnomen: 39 };
     const t = T()[id], ga = t.ga ? gaOf(t.ga) : REL[id] ? gaOf(REL[id]) : null, related = !t.ga && !!ga, sh = DW.data.links.shakil[id];
     const ahead = chLv && LVI[t.lv] > LVI[chLv];
-    const acc = `var(--acc-${((idx || 1) - 1) % 6 + 1})`;
-    return DW.html`<section class="card topic" style="--acc:${acc};padding:0;overflow:clip;border-left:8px solid ${acc}" id="t-${id}">
+    const acc = `var(--acc-${((idx || 1) - 1) % 6 + 1})`, mem = memOf()[id];
+    const nwl = /^ga\d+$/.test(id) ? nwFor(+id.slice(2)) : [];
+    return DW.html`<section class="card topic${mem ? ' tmem' : ''}" style="--acc:${acc};padding:0;overflow:clip;border-left:8px solid ${acc}" id="t-${id}">
       <div class="topic-head row between" style="align-items:flex-start">
         <div style="flex:1 1 400px;display:flex;gap:14px;align-items:flex-start">${idx ? `<span class="topic-num">${idx}</span>` : ''}<div><div class="kicker" style="color:${acc}">${idx ? 'Topic ' + idx : 'Grammar'} · ${DW.esc(t.de)}</div><h2 style="margin-top:1px;font-size:21px">${DW.esc(t.t)}</h2>
           ${names && names.length ? `<div class="small" style="margin-top:2px">In the book: <b>${names.map(DW.esc).join('</b> · <b>')}</b></div>` : ''}
+          ${nwl.length ? `<div class="nwlinks"><span class="small muted">In Netzwerk:</span>${nwl.map(([l, c, nm]) => `<a class="nwl" href="#/grammar?lv=${l}&ch=${c}" title="Open Netzwerk ${l} Kapitel ${c} · ${DW.esc(DW.chapterTitle(l, c))}"><b>${l} K${c}</b>${nm ? ' · ' + DW.esc(nm) : ' · ' + DW.esc(DW.chapterTitle(l, c))}</a>`).join('')}</div>` : /^ga\d+$/.test(id) ? '<div class="nwlinks"><span class="small muted">Not taught in Netzwerk — extra from Grammatik Aktiv</span></div>' : ''}
 </div></div>
-        <div class="th-right"><div class="row" style="gap:6px;justify-content:flex-end">${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
+        <div class="th-right"><div class="row" style="gap:6px;justify-content:flex-end"><button class="gmem-btn${mem ? ' on' : ''}" data-act="gmem" data-id="${id}" title="${mem ? 'Memorised ' + ago(mem) + ' · click to undo' : 'I have memorised this rule'}" aria-pressed="${mem ? 'true' : 'false'}">✓ ${mem ? 'Memorised' : 'Memorised?'}</button>${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
 <div class="tlinks tl-right">        ${ga && names ? `<a class="btn sm primary" href="#/grammar?lv=GA&n=${ga.n}" title="Open Grammatik Aktiv ${ga.n} in the app${related ? ' (related)' : ''}: ${DW.esc(T()['ga' + ga.n].t)}">→ GA ${ga.n}</a>` : ''}
         ${ga ? `<a class="btn sm" href="${DW.books.ga(ga.pdf)}" target="_blank" title="Grammatik Aktiv ${ga.n} in your book">📕 p. ${ga.pdf + 2}</a><a class="btn sm ghost" href="${DW.books.ga(ga.loes)}" target="_blank" title="Grammatik Aktiv answers">✔ Answers</a>` : ''}
         ${sh ? `<a class="btn sm ghost" href="#/notes?lv=${sh[0]}&s=${encodeURIComponent(sh[1])}" title="Open your notes, section “${DW.esc(sh[1])}”">📝 Notes</a><a class="btn sm ghost" href="${DW.data.links.shakilVideo[sh[0]]}&t=${sh[2]}s" target="_blank" title="Shakil video at ${mmss(sh[2])}">▶ ${mmss(sh[2])}</a>` : ''}</div></div>
@@ -138,7 +152,7 @@
   const KINDS = [['Verbs', ['verb', 'rules-verb', 'modal', 'imp', 'konj', 'passiv', 'vprep']], ['Nouns & articles', ['noun', 'art']], ['Pronouns', ['pron', 'refl', 'rel']],
     ['Adjectives & comparison', ['adj', 'comp']], ['Prepositions', ['prep']], ['Sentences & conjunctions', ['sent', 'conn']]];
   const kindOf = t => { const m = (t && t.mt || [])[0]; const k = KINDS.find(x => x[1].includes(m)); return k ? k[0] : 'Other'; };
-  const overview = st => st.src === 'ga' || st.ch === 'all' || st.lv === 'all';
+  const overview = st => (st.src === 'ga' && st.tab !== 'ex') || st.ch === 'all' || st.lv === 'all';
   const KC = ['#7C3AED', '#2563EB', '#4F46E5', '#BE185D', '#0E7490', '#B45309', '#475569'];
   function kindChips(list, st) {
     const kc = {}; list.forEach(x => { const k = kindOf(x.t); kc[k] = (kc[k] || 0) + 1; });
@@ -155,9 +169,9 @@
     return `
       <div class="sticky-bar vbar"><div class="row">
         ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'G. Aktiv']], 'Which book: Netzwerk neu or Grammatik Aktiv')}
-        ${!ga && !ov ? `<div class="seg" title="Learn the rules, or practise with exercises from Kursbuch, Übungsbuch, Grammatik Aktiv or the app">${[['learn', '📖 Learn'], ['KB', '✏️ KB'], ['UB', 'ÜB'], ['GA', 'GA'], ['X', 'Extra']].map(o => `<button title="${{ learn: 'Learn the rules', KB: 'Exercises · Kursbuch', UB: 'Exercises · Übungsbuch', GA: 'Exercises · Grammatik Aktiv', X: 'Extra exercises in the app' }[o[0]]}" class="${(o[0] === 'learn' ? st.tab !== 'ex' : st.tab === 'ex' && st.sub === o[0]) ? 'on' : ''}" data-act="gtab" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`
+        ${true ? `<div class="seg" title="Learn the rules, or practise with exercises from Kursbuch, Übungsbuch, Grammatik Aktiv or the app">${[['learn', '📖 Learn'], ['KB', '✏️ KB'], ['UB', 'ÜB'], ['GA', 'GA'], ['X', 'Extra']].map(o => `<button title="${{ learn: 'Learn the rules', KB: 'Exercises · Kursbuch', UB: 'Exercises · Übungsbuch', GA: 'Exercises · Grammatik Aktiv', X: 'Extra exercises in the app' }[o[0]]}" class="${(st.mode || 'topics') !== 'topics' ? '' : (o[0] === 'learn' ? st.tab !== 'ex' : st.tab === 'ex' && st.sub === o[0]) ? 'on' : ''}" data-act="gtab" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`
           : seg('gtab', 'learn', [['learn', '📖 Learn'], ['KB', '✏️ KB'], ['UB', 'ÜB'], ['GA', 'GA'], ['X', 'Extra']], 'Choose one Netzwerk chapter to use these', false)}
-        <button class="chip${st.gcomp ? ' on' : ''}${learn ? '' : ' gdim'}" data-act="gcomp" data-v="${st.gcomp ? '0' : '1'}" title="Compact shows only the rules"${dis(learn)}>${st.gcomp ? '▭ Compact' : '▤ Full'}</button>
+        <button class="chip${st.gcomp ? ' on' : ''}${learn || st.mode === 'review' ? '' : ' gdim'}" data-act="gcomp" data-v="${st.gcomp ? '0' : '1'}" title="Compact shows only the rules"${dis(learn || st.mode === 'review')}>${st.gcomp ? '▭ Compact' : '▤ Full'}</button>
         <button class="chip${!ga && ov ? '' : ' gdim'}" data-act="gby" data-v="${st.gby === 'kind' ? 'chapter' : 'kind'}" title="Group the topics by chapter or by kind (with All chapters / All levels)"${dis(!ga && ov)}>${st.gby === 'kind' ? '◫ by kind' : '☰ by chapter'}</button>
         <select class="in" data-onchange="glv" aria-label="Level">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${lv === 'all' ? 'selected' : ''}>All levels</option></select>
         <select class="in${lv === 'all' ? ' gdim' : ''}" data-onchange="gch" aria-label="Chapter"${dis(lv !== 'all')}><option value="all" ${ch === 'all' || lv === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>
@@ -166,6 +180,61 @@
       </div></div>`;
   }
 
+
+  /* ---------- the topics on screen (level / chapter / book / kind) ---------- */
+  function scopeTopics(st) {
+    const lvs = st.lv === 'all' ? DW.LEVELS : [st.lv], ga = st.src === 'ga', seen = new Set();
+    let items = [];
+    if (DW.LEVELS.includes(st.lv) && st.ch !== 'all') {
+      if (ga) items = DW.data.ga.filter(g => g.nw.includes(`${st.lv}-${st.ch}`) && T()['ga' + g.n]).map(g => ({ id: 'ga' + g.n, t: T()['ga' + g.n], lvl: g.lv }));
+      else items = chapterTopics(st.lv, st.ch).map(x => Object.assign({ lvl: st.lv, ch: st.ch }, x));
+    } else if (ga) items = DW.data.ga.filter(g => lvs.includes(g.lv) && T()['ga' + g.n]).map(g => ({ id: 'ga' + g.n, t: T()['ga' + g.n], lvl: g.lv }));
+    else lvs.forEach(l => { for (let c = 1; c <= 12; c++) chapterTopics(l, c).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); items.push(Object.assign({ ch: c, lvl: l }, x)); } }); });
+    if (st.kind && st.kind !== 'all') items = items.filter(x => kindOf(x.t) === st.kind);
+    return items;
+  }
+  const allTopicIds = () => Object.keys(T()).filter(id => T()[id] && T()[id].t);
+  function modeTabs(st) {
+    const n = Object.keys(memOf()).filter(id => T()[id]).length, m = st.mode || 'topics';
+    const tabs = [['topics', '📖 Topics', 'learn & exercises'], ['review', '🔁 Review', n + ' memorised'], ['prac', '🧩 Practice', 'quiz yourself']];
+    return `<div role="tablist" class="vtabs gtabs">${tabs.map(t => `<button role="tab" class="tabbtn ${m === t[0] ? 'on' : ''}" data-act="gmode" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`).join('')}</div>`;
+  }
+  // questions for one topic: fill the gap (all topics) + choose the form / word order (Grammatik Aktiv sets)
+  function topicQs(id, kind) {
+    const t = T()[id] || {}, n = gaNum(id), S = n ? DW.quiz.gaSets(n) : { mc: [], wo: [] };
+    return kind === 'fill' ? (t.q || []) : kind === 'mc' ? S.mc : kind === 'wo' ? S.wo : (t.q || []).concat(S.mc, S.wo);
+  }
+  function reviewBody(st) {
+    const mem = memOf(), scope = st.rscope || 'sel';
+    const inSel = new Set(scopeTopics(st).map(x => x.id));
+    const ids = Object.keys(mem).filter(id => T()[id] && (scope === 'all' || inSel.has(id))).sort((a, b) => mem[a] - mem[b]);
+    const total = Object.keys(mem).filter(id => T()[id]).length;
+    const seg = `<div class="seg"><button class="${scope === 'sel' ? 'on' : ''}" data-act="rscope" data-v="sel">This selection · ${ids.length && scope === 'sel' ? ids.length : Object.keys(mem).filter(id => inSel.has(id)).length}</button><button class="${scope === 'all' ? 'on' : ''}" data-act="rscope" data-v="all">All memorised · ${total}</button></div>`;
+    if (!ids.length) return `<div class="row between">${seg}</div><div class="card empty">${total ? 'No memorised topics in this selection.' : 'Nothing memorised yet.'} Open a topic and press <b>✓ Memorised?</b> when you know the rule — it comes back here for review.${total ? ' <button class="btn sm primary" data-act="rscope" data-v="all">Show all memorised</button>' : ''}</div>`;
+    const qs = DW.quiz.shuffle([].concat(...ids.map(id => topicQs(id, 'mix'))), (st.rk || 0) * 13 + ids.length).slice(0, 10);
+    st._rq = qs;
+    return `<div class="row between">${seg}<span class="small muted">Oldest first — the rules you memorised longest ago come first.</span></div>
+      <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h3>🔁 Review quiz · ${qs.length} questions from ${ids.length} topic${ids.length > 1 ? 's' : ''}</h3><button class="btn sm ghost" data-act="rqnew">New set</button></div>${qs.length ? DW.quiz.view('V' + (st.rk || 0), qs, st) : '<div class="muted small">These topics have no questions yet.</div>'}</section>
+      ${ids.map(id => { const t = T()[id], open = st.open['rv-' + id], test = st.open['rt-' + id], nq = topicQs(id, 'mix').length, n = gaNum(id);
+        return `<section class="card rvrow" style="display:flex;flex-direction:column;gap:10px"><div class="row between" style="align-items:center">
+          <div style="min-width:0"><div class="row" style="gap:8px"><b style="font-size:17px">${DW.esc(t.t)}</b>${lvTag(t.lv)}${n ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${n}">GA ${n}</a>` : ''}</div><div class="small muted">${DW.esc(t.de)} · memorised ${ago(mem[id])}</div></div>
+          <div class="row" style="gap:6px"><button class="btn sm ${open ? 'soft' : 'ghost'}" data-act="rvopen" data-id="${id}">${open ? 'Hide rule' : '📖 Read rule'}</button>${nq ? `<button class="btn sm ${test ? 'soft' : ''}" data-act="rvtest" data-id="${id}">${test ? 'Hide test' : '✏️ Test me · ' + nq}</button>` : ''}<button class="btn sm ghost" data-act="gmem" data-id="${id}" title="Not sure any more — send it back to learning">↩ Not yet</button></div></div>
+          ${open ? topicCard(id, null, null, 0) : ''}${test ? DW.quiz.view('T-' + id, topicQs(id, 'mix'), st) : ''}</section>`; }).join('')}`;
+  }
+  function pracBody(st) {
+    const scope = st.pscope || 'sel', kind = st.pkind || 'mix', mem = memOf();
+    const ids = scope === 'mem' ? Object.keys(mem).filter(id => T()[id]) : scopeTopics(st).map(x => x.id);
+    const pool = [].concat(...ids.map(id => topicQs(id, kind)));
+    const qs = DW.quiz.shuffle(pool, (st.pk || 0) * 17 + ids.length + kind.length).slice(0, 10);
+    st._pq = qs;
+    const K = [['mix', '🎲 Mixed'], ['fill', '✏️ Fill the gap'], ['mc', '🔘 Choose the form'], ['wo', '🔀 Word order']];
+    return `<div class="row between" style="gap:8px">
+        <div class="seg"><button class="${scope === 'sel' ? 'on' : ''}" data-act="pscope" data-v="sel">This selection · ${scopeTopics(st).length} topics</button><button class="${scope === 'mem' ? 'on' : ''}" data-act="pscope" data-v="mem">Memorised · ${Object.keys(mem).filter(id => T()[id]).length}</button></div>
+        <div class="seg">${K.map(k => `<button class="${kind === k[0] ? 'on' : ''}" data-act="pkind" data-v="${k[0]}">${k[1]}</button>`).join('')}</div></div>
+      <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h3>🧩 ${K.find(k => k[0] === kind)[1].slice(3)} · ${qs.length} questions <span class="small muted">from ${pool.length} in ${ids.length} topic${ids.length === 1 ? '' : 's'}</span></h3><button class="btn sm primary" data-act="pnew">New set</button></div>
+        ${qs.length ? DW.quiz.view('Q' + (st.pk || 0) + kind + scope, qs, st) : `<div class="card empty">No questions of this type here.${kind !== 'mix' ? ' <button class="btn sm primary" data-act="pkind" data-v="mix">Try Mixed</button>' : ''}${scope === 'mem' && !ids.length ? ' Mark some topics as memorised first.' : ''}</div>`}
+        <div class="small muted">Choose the level, chapter, book and kind above — Practice uses those topics. “Choose the form” and “Word order” come from the Grammatik Aktiv sets.</div></section>`;
+  }
 
   /* ---------- overview: Grammatik Aktiv in book order, or Netzwerk topics by chapter / by kind ---------- */
   function allMain(st) {
@@ -190,10 +259,12 @@
     const pop = st.lv === 'all' ? '' : `<div class="vb-pop" hidden><div class="row" style="gap:6px">${(DW.data.chapters[st.lv] || []).map((t, i) => `<a class="bandtopic" style="text-decoration:none" href="#/grammar?${ga ? 'src=ga&' : ''}lv=${st.lv}&ch=${i + 1}">K${i + 1} · ${DW.esc(t)}</a>`).join('')}</div></div>`;
     const band = gaCh ? DW.chapterBand(st.lv, +st.ch, 'grammar').replace('<h1>', '<h1>GA · ')
       : `<section class="band vband" data-slim="1"><h1>${title}</h1><span class="vb-count">${items.length === total ? total : items.length + ' of ' + total} topics</span><span class="vb-right">${lvInfo}${cs}</span>${pop}</section>`;
+    const mode = st.mode || 'topics';
     return DW.html`${band}
       ${gbar(st, [['learn', '① Learn'], ['ga', '② Grammatik Aktiv'], ['ex', '③ Exercises']])}
       ${kindRow}
-      <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
+      ${modeTabs(st)}
+      <div style="display:flex;flex-direction:column;gap:16px">${mode === 'review' ? reviewBody(st) : mode === 'prac' ? pracBody(st) : body}</div>`;
   }
 
   /* ---------- Netzwerk chapter page ---------- */
@@ -235,9 +306,9 @@
     }
     return DW.html`${DW.chapterBand(lv, ch, 'grammar')}
       ${gbar(st, tabs)}
-      ${st.tab === 'learn' ? kindChips(tops, st) : kindChips(tops, st).replace('class="card vfbar"', 'class="card vfbar gdim" aria-disabled="true"')}
-
-      <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
+      ${st.tab === 'learn' || (st.mode || 'topics') !== 'topics' ? kindChips(st.src === 'ga' ? scopeTopics(Object.assign({}, st, { kind: 'all' })) : tops, st) : kindChips(tops, st).replace('class="card vfbar"', 'class="card vfbar gdim" aria-disabled="true"')}
+      ${modeTabs(st)}
+      <div style="display:flex;flex-direction:column;gap:16px">${st.mode === 'review' ? reviewBody(st) : st.mode === 'prac' ? pracBody(st) : body}</div>`;
   }
 
   /* ---------- Grammatik Aktiv chapter page ---------- */
@@ -259,11 +330,11 @@
     render(el, params) {
       const cur = DW.current(), ui = DW.store.get('grammarUI', {});
       let jump = null; if (params.tab && params.tab.includes('#')) { [params.tab, jump] = params.tab.split('#'); }
-      const st = { lv: params.lv || (params.src ? ui.lv : '') || ui.lv || cur.lv, ch: params.ch === 'all' || params.lv === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', gcomp: !!ui.gcomp, src: params.src === 'ga' ? 'ga' : 'nw', kind: ui.kind || 'all', n: +(params.n || ui.n || 0), tab: ((params.tab || ui.tab) === 'ex' ? 'ex' : 'learn'), sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
+      const st = { lv: params.lv || (params.src ? ui.lv : '') || ui.lv || cur.lv, ch: params.ch === 'all' || params.lv === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', gcomp: !!ui.gcomp, src: params.src === 'ga' ? 'ga' : 'nw', kind: ui.kind || 'all', n: +(params.n || ui.n || 0), tab: ((params.tab || ui.tab) === 'ex' ? 'ex' : 'learn'), sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {}, mode: params.mode || ui.mode || 'topics', rscope: ui.rscope || 'sel', pscope: ui.pscope || 'sel', pkind: ui.pkind || 'mix', pk: 0 };
       if (st.src === 'ga' && (st.lv === 'GA' || !st.lv)) st.lv = 'A1';
       if (st.lv === 'GA' && !st.n) st.n = 1;
       if (st.lv !== 'GA') st.n = 0;
-      const save = () => DW.store.set('grammarUI', { lv: st.lv === 'GA' ? ui.lv : st.lv, n: st.n, tab: st.tab, sub: st.sub, gby: st.gby, kind: st.kind, gcomp: st.gcomp });
+      const save = () => DW.store.set('grammarUI', { lv: st.lv === 'GA' ? ui.lv : st.lv, n: st.n, tab: st.tab, sub: st.sub, gby: st.gby, kind: st.kind, gcomp: st.gcomp, mode: st.mode, rscope: st.rscope, pscope: st.pscope, pkind: st.pkind });
       function draw() {
         save();
         const g = st.lv === 'GA' ? DW.data.ga[st.n - 1] : null;
@@ -274,6 +345,9 @@
         el.classList.toggle('gcompact', !!st.gcomp);
       }
       const qsFor = id => {
+        if (id.startsWith('Q')) return st._pq || [];
+        if (id.startsWith('V')) return st._rq || [];
+        if (id.startsWith('T-')) return topicQs(id.slice(2), 'mix');
         if (id.startsWith('ga-')) return T()['ga' + id.slice(3)].q;
         if (id.startsWith('gm-')) return DW.quiz.gaSets(+id.slice(3)).mc;
         if (id.startsWith('gw-')) return DW.quiz.gaSets(+id.slice(3)).wo;
@@ -287,11 +361,29 @@
         lv: b => DW.go('grammar', b.dataset.v === 'GA' ? { lv: 'GA', n: st.n || 1 } : { lv: b.dataset.v, ch: b.dataset.v === cur.lv ? cur.ch : 1 }),
         tab: b => { st.tab = b.dataset.v; draw(); },
         glv: s => DW.go('grammar', st.src === 'ga' ? { src: 'ga', lv: s.value, ch: 'all' } : s.value === 'all' ? { lv: 'all', ch: 'all' } : st.ch === 'all' ? { lv: s.value, ch: 'all' } : { lv: s.value, ch: s.value === cur.lv ? cur.ch : 1 }),
-        gsrc: b => DW.go('grammar', b.dataset.v === 'ga' ? { src: 'ga', lv: DW.LEVELS.includes(st.lv) || st.lv === 'all' ? st.lv : 'A1', ch: st.lv === 'all' ? 'all' : st.ch } : { lv: DW.LEVELS.includes(st.lv) ? st.lv : cur.lv, ch: st.lv === 'all' ? 'all' : st.ch }),
+        gsrc: b => { st.tab = st.mode === 'topics' ? 'learn' : st.tab; save(); DW.go('grammar', b.dataset.v === 'ga' ? { src: 'ga', lv: DW.LEVELS.includes(st.lv) || st.lv === 'all' ? st.lv : 'A1', ch: st.lv === 'all' ? 'all' : st.ch, tab: 'learn' } : { lv: DW.LEVELS.includes(st.lv) ? st.lv : cur.lv, ch: st.lv === 'all' ? 'all' : st.ch, tab: 'learn' }); },
         gkind: s => { st.kind = s.value; draw(); },
         gkindc: b => { st.kind = b.dataset.v; draw(); },
         gcomp: b => { st.gcomp = b.dataset.v === '1'; draw(); },
-        gtab: b => { if (b.dataset.v === 'learn') st.tab = 'learn'; else { st.tab = 'ex'; st.sub = b.dataset.v; } draw(); },
+        gtab: b => {
+          const v = b.dataset.v; st.mode = 'topics';
+          if (v === 'learn') { st.tab = 'learn'; return draw(); }
+          if (st.lv === 'all' || st.ch === 'all') {   // exercises belong to one chapter: open the current one
+            const L = st.lv === 'all' ? cur.lv : st.lv, C = st.ch === 'all' ? (L === cur.lv ? cur.ch : 1) : st.ch;
+            st.mode = 'topics'; save();
+            return DW.go('grammar', Object.assign(st.src === 'ga' ? { src: 'ga' } : {}, { lv: L, ch: C, tab: 'ex', sub: v, mode: 'topics' }));
+          }
+          st.tab = 'ex'; st.sub = v; draw();
+        },
+        gmode: b => { st.mode = b.dataset.v; if (st.mode !== 'topics' && st.tab === 'ex' && st.src === 'ga') st.tab = 'learn'; draw(); },
+        gmem: b => { const id = b.dataset.id; DW.store.update('gmem', m => { if (m[id]) delete m[id]; else m[id] = Date.now(); return m; }, {}); if (memOf()[id]) DW.markStudy(); DW.toast(memOf()[id] ? 'Memorised · find it in Review' : 'Back to learning'); draw(); },
+        rscope: b => { st.rscope = b.dataset.v; draw(); },
+        rqnew: () => { st.rk = (st.rk || 0) + 1; draw(); },
+        rvopen: b => { st.open['rv-' + b.dataset.id] = !st.open['rv-' + b.dataset.id]; draw(); },
+        rvtest: b => { st.open['rt-' + b.dataset.id] = !st.open['rt-' + b.dataset.id]; draw(); },
+        pscope: b => { st.pscope = b.dataset.v; st.pk++; draw(); },
+        pkind: b => { st.pkind = b.dataset.v; st.pk++; draw(); },
+        pnew: () => { st.pk++; draw(); },
         gch: s => DW.go('grammar', Object.assign(st.src === 'ga' ? { src: 'ga' } : {}, { lv: st.lv, ch: s.value })),
         gq: i => { st.gq = i.value; const q = i.value.trim().toLowerCase(); el.querySelectorAll('section.topic').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; }); },
         sub: b => { st.sub = b.dataset.v; draw(); },
