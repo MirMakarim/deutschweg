@@ -540,6 +540,29 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .art-i span { font-size: 14px; cursor: pointer; } .art-i span:hover { text-decoration: underline; }
 .art-tip { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #FEF3C7; color: #78350F; font-size: 14.5px; }
 .vbar .chip { white-space: nowrap; }
+/* filter box: Translate becomes a round icon so the row stays one line */
+.vbar .tr-ico { width: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 17px; }
+.vbar .tr-ico .tr-lb { display: none; }
+.vbar input.in[type=search] { min-width: 130px !important; }
+/* grammar topic header: compact — title line, book name, links in one line */
+.topic-head { padding: 10px 16px !important; }
+.topic-head .topic-num { width: 32px !important; height: 32px !important; font-size: 15px !important; }
+.topic-head h2 { font-size: 19px !important; margin: 0 !important; line-height: 1.25; }
+.topic-head .kicker { font-size: 10.5px !important; margin-bottom: 1px; }
+.topic-head .small { font-size: 13px; }
+.topic-head .tlinks { display: flex !important; flex-wrap: nowrap !important; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: 6px !important; mask-image: linear-gradient(90deg, #000 90%, transparent); }
+.topic-head .tlinks::-webkit-scrollbar { display: none; }
+.topic-head .tlinks .btn { flex: 0 0 auto; white-space: nowrap; padding: 3px 10px; font-size: 12.5px; min-height: 0; }
+.vbar select[aria-label="Chapter"] { max-width: 230px !important; flex: 1 1 180px !important; }
+.vbar select[aria-label="Level"] { max-width: 100px; }
+.vbar input.in[type=search] { flex: 1 1 140px !important; max-width: 240px !important; }
+.topic-head { flex-wrap: nowrap !important; }
+.topic-head > :last-child { flex: 0 0 auto; }
+.vbar select[aria-label="Chapter"] { flex: 1 1 150px !important; min-width: 140px !important; }
+.vbar input.in[type=search] { flex: 1 1 110px !important; min-width: 110px !important; }
+.vbar select[aria-label="Level"] { min-width: 70px; }
+.topic-head > :first-child { min-width: 0; }
+.topic-head > :first-child > div { min-width: 0; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

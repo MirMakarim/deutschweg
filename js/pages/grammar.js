@@ -154,9 +154,9 @@
     const dis = on => on ? '' : ' disabled';
     return `
       <div class="sticky-bar vbar"><div class="row">
-        ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'Grammatik Aktiv']], 'Which book')}
-        ${!ga && !ov ? `<div class="seg" title="Learn the rules, or practise with exercises from Kursbuch, Übungsbuch, Grammatik Aktiv or the app">${[['learn', '① Learn'], ['KB', '② Kursbuch'], ['UB', 'Übungsbuch'], ['GA', 'GA'], ['X', 'Extra']].map(o => `<button class="${(o[0] === 'learn' ? st.tab !== 'ex' : st.tab === 'ex' && st.sub === o[0]) ? 'on' : ''}" data-act="gtab" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`
-          : seg('gtab', 'learn', [['learn', '① Learn'], ['KB', '② Kursbuch'], ['UB', 'Übungsbuch'], ['GA', 'GA'], ['X', 'Extra']], 'Choose one Netzwerk chapter to use these', false)}
+        ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'G. Aktiv']], 'Which book: Netzwerk neu or Grammatik Aktiv')}
+        ${!ga && !ov ? `<div class="seg" title="Learn the rules, or practise with exercises from Kursbuch, Übungsbuch, Grammatik Aktiv or the app">${[['learn', '📖 Learn'], ['KB', '✏️ KB'], ['UB', 'ÜB'], ['GA', 'GA'], ['X', 'Extra']].map(o => `<button title="${{ learn: 'Learn the rules', KB: 'Exercises · Kursbuch', UB: 'Exercises · Übungsbuch', GA: 'Exercises · Grammatik Aktiv', X: 'Extra exercises in the app' }[o[0]]}" class="${(o[0] === 'learn' ? st.tab !== 'ex' : st.tab === 'ex' && st.sub === o[0]) ? 'on' : ''}" data-act="gtab" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`
+          : seg('gtab', 'learn', [['learn', '📖 Learn'], ['KB', '✏️ KB'], ['UB', 'ÜB'], ['GA', 'GA'], ['X', 'Extra']], 'Choose one Netzwerk chapter to use these', false)}
         <button class="chip${st.gcomp ? ' on' : ''}${learn ? '' : ' gdim'}" data-act="gcomp" data-v="${st.gcomp ? '0' : '1'}" title="Compact shows only the rules"${dis(learn)}>${st.gcomp ? '▭ Compact' : '▤ Full'}</button>
         <button class="chip${!ga && ov ? '' : ' gdim'}" data-act="gby" data-v="${st.gby === 'kind' ? 'chapter' : 'kind'}" title="Group the topics by chapter or by kind (with All chapters / All levels)"${dis(!ga && ov)}>${st.gby === 'kind' ? '◫ by kind' : '☰ by chapter'}</button>
         <select class="in" data-onchange="glv" aria-label="Level">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${lv === 'all' ? 'selected' : ''}>All levels</option></select>

@@ -27,7 +27,7 @@ DW.translate = (() => {
     const el = document.getElementById('tbar'); if (!el || el.dataset.ready) return;
     el.dataset.ready = 1;
     const dir = () => DW.store.get('trDir', 'de'), bn = () => DW.store.get('trBn', true);
-    el.innerHTML = `<span class="tr-wrap"><button type="button" class="tr-ico" title="Translate a word or sentence (German ⇄ English, Bangla)" aria-label="Translate">🌐 Translate</button><div class="tr-box">
+    el.innerHTML = `<span class="tr-wrap"><button type="button" class="tr-ico" title="Translate a word or sentence (German ⇄ English, Bangla)" aria-label="Translate"><span aria-hidden="true">🌐</span><span class="tr-lb"> Translate</span></button><div class="tr-box">
       <button class="tr-dir" title="Switch direction">${dir() === 'de' ? 'DE → EN' : 'EN → DE'}</button>
       <input type="search" class="tr-in" placeholder="${dir() === 'de' ? 'Translate German…' : 'Translate English into German…'}" aria-label="Translate" autocomplete="off">
       <div class="tr-out" hidden></div></div></span>`;
