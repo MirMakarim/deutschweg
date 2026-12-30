@@ -204,22 +204,34 @@
     const t = T()[id] || {}, n = gaNum(id), S = n ? DW.quiz.gaSets(n) : { mc: [], wo: [] };
     return kind === 'fill' ? (t.q || []) : kind === 'mc' ? S.mc : kind === 'wo' ? S.wo : (t.q || []).concat(S.mc, S.wo);
   }
+  // where each Netzwerk topic is taught: id -> [[lv, ch, book name]]
+  let NWIDX = null;
+  const nwIdx = () => { if (NWIDX) return NWIDX; NWIDX = {}; const G = DW.data.nwgram;
+    DW.LEVELS.forEach(l => Object.keys(G[l] || {}).sort((a, b) => a - b).forEach(c => (G[l][c] || []).forEach(([name, id]) => { (NWIDX[id] = NWIDX[id] || []).push([l, +c, name]); })));
+    return NWIDX; };
+  // which book a memorised topic belongs to: where you pressed the button (old ticks: Netzwerk if Netzwerk teaches it)
+  const memSrc = id => DW.store.get('gmemsrc', {})[id] || (nwIdx()[id] ? 'nw' : 'ga');
+  const brief = t => { const s = String(t.en || '').replace(/\s+/g, ' ').trim(), m = s.match(/^.*?[.!?](?=\s|$)/); return (m ? m[0] : s).slice(0, 220); };
   function reviewBody(st) {
-    const mem = memOf(), scope = st.rscope || 'sel';
-    const inSel = new Set(scopeTopics(st).map(x => x.id));
-    const ids = Object.keys(mem).filter(id => T()[id] && (scope === 'all' || inSel.has(id))).sort((a, b) => mem[a] - mem[b]);
-    const total = Object.keys(mem).filter(id => T()[id]).length;
-    const seg = `<div class="seg"><button class="${scope === 'sel' ? 'on' : ''}" data-act="rscope" data-v="sel">This selection · ${ids.length && scope === 'sel' ? ids.length : Object.keys(mem).filter(id => inSel.has(id)).length}</button><button class="${scope === 'all' ? 'on' : ''}" data-act="rscope" data-v="all">All memorised · ${total}</button></div>`;
-    if (!ids.length) return `<div class="row between">${seg}</div><div class="card empty">${total ? 'No memorised topics in this selection.' : 'Nothing memorised yet.'} Open a topic and press <b>✓ Memorised?</b> when you know the rule — it comes back here for review.${total ? ' <button class="btn sm primary" data-act="rscope" data-v="all">Show all memorised</button>' : ''}</div>`;
-    const qs = DW.quiz.shuffle([].concat(...ids.map(id => topicQs(id, 'mix'))), (st.rk || 0) * 13 + ids.length).slice(0, 10);
-    st._rq = qs;
-    return `<div class="row between">${seg}<span class="small muted">Oldest first — the rules you memorised longest ago come first.</span></div>
-      <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h3>🔁 Review quiz · ${qs.length} questions from ${ids.length} topic${ids.length > 1 ? 's' : ''}</h3><button class="btn sm ghost" data-act="rqnew">New set</button></div>${qs.length ? DW.quiz.view('V' + (st.rk || 0), qs, st) : '<div class="muted small">These topics have no questions yet.</div>'}</section>
-      ${ids.map(id => { const t = T()[id], open = st.open['rv-' + id], test = st.open['rt-' + id], nq = topicQs(id, 'mix').length, n = gaNum(id);
-        return `<section class="card rvrow" style="display:flex;flex-direction:column;gap:10px"><div class="row between" style="align-items:center">
-          <div style="min-width:0"><div class="row" style="gap:8px"><b style="font-size:17px">${DW.esc(t.t)}</b>${lvTag(t.lv)}${n ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${n}">GA ${n}</a>` : ''}</div><div class="small muted">${DW.esc(t.de)} · memorised ${ago(mem[id])}</div></div>
-          <div class="row" style="gap:6px"><button class="btn sm ${open ? 'soft' : 'ghost'}" data-act="rvopen" data-id="${id}">${open ? 'Hide rule' : '📖 Read rule'}</button>${nq ? `<button class="btn sm ${test ? 'soft' : ''}" data-act="rvtest" data-id="${id}">${test ? 'Hide test' : '✏️ Test me · ' + nq}</button>` : ''}<button class="btn sm ghost" data-act="gmem" data-id="${id}" title="Not sure any more — send it back to learning">↩ Not yet</button></div></div>
-          ${open ? topicCard(id, null, null, 0) : ''}${test ? DW.quiz.view('T-' + id, topicQs(id, 'mix'), st) : ''}</section>`; }).join('')}`;
+    const mem = memOf(), ids = Object.keys(mem).filter(id => T()[id]);
+    if (!ids.length) return `<div class="card empty">Nothing memorised yet. Open a topic and press <b>✓ Memorised?</b> when you know the rule — a short summary of it comes here for review.</div>`;
+    const nw = ids.filter(id => memSrc(id) === 'nw').sort((a, b) => { const x = (nwIdx()[a] || [['B1', 99]])[0], y = (nwIdx()[b] || [['B1', 99]])[0]; return LVI[x[0]] - LVI[y[0]] || x[1] - y[1]; });
+    const ga = ids.filter(id => memSrc(id) === 'ga').sort((a, b) => gaNum(a) - gaNum(b));
+    const card = (id, book) => { const t = T()[id], open = st.open['rv-' + id], n = gaNum(id), where = nwIdx()[id] || [];
+      const tags = book === 'nw' ? where.slice(0, 3).map(([l, c]) => `<span class="rv-ch">${l} K${c}</span>`).join('') : n ? `<span class="rv-ch">GA ${n}</span>` : '';
+      return `<section class="card rvrow${open ? ' open' : ''}">
+        <button class="rv-head" data-act="rvopen" data-id="${id}" aria-expanded="${open ? 'true' : 'false'}">
+          <span class="rv-title"><b>${DW.esc(t.t)}</b> <span class="small muted">${DW.esc(t.de)}</span></span>
+          <span class="rv-tags">${lvTag(t.lv)}${tags}<span class="rv-arrow">${open ? '▴' : '▾'}</span></span>
+          <span class="rv-brief">${DW.esc(brief(t))}</span>
+          ${t.ex && t.ex[0] ? `<span class="rv-ex">${DW.esc(t.ex[0][0])} <i>— ${DW.esc(t.ex[0][1])}</i></span>` : ''}
+        </button>
+        ${open ? `<div class="rv-full">${topicCard(id, book === 'nw' ? where.map(x => x[2]) : null, null, 0)}</div>` : ''}</section>`; };
+    const part = (title, sub, list, book, col) => `<div class="rv-part" style="--c:${col}"><h3 class="rv-ph">${title} <span class="small muted">${list.length} memorised · ${sub}</span></h3>
+      ${list.length ? list.map(id => card(id, book)).join('') : `<div class="card empty small">No ${book === 'nw' ? 'Netzwerk' : 'Grammatik Aktiv'} rules memorised yet.</div>`}</div>`;
+    return `<div class="small muted">A short summary of every rule you memorised. Click one to open the full rule.</div>
+      ${part('📘 Netzwerk', 'in chapter order', nw, 'nw', 'var(--acc-2)')}
+      ${part('📕 Grammatik Aktiv', 'in book order', ga, 'ga', 'var(--acc-5)')}`;
   }
   // Practice pool: Netzwerk topics + the Grammatik Aktiv chapters for the same chapters, both books together
   function chaptersOf(st) {
@@ -398,7 +410,7 @@
           st.tab = 'ex'; st.sub = v; draw();
         },
         gmode: b => { st.mode = b.dataset.v; if (st.mode !== 'topics' && st.tab === 'ex' && st.src === 'ga') st.tab = 'learn'; draw(); },
-        gmem: b => { const id = b.dataset.id; DW.store.update('gmem', m => { if (m[id]) delete m[id]; else m[id] = Date.now(); return m; }, {}); if (memOf()[id]) DW.markStudy(); DW.toast(memOf()[id] ? 'Memorised · find it in Review' : 'Back to learning'); draw(); },
+        gmem: b => { const id = b.dataset.id; DW.store.update('gmem', m => { if (m[id]) delete m[id]; else m[id] = Date.now(); return m; }, {}); DW.store.update('gmemsrc', m => { if (memOf()[id]) m[id] = st.lv === 'GA' || st.src === 'ga' ? 'ga' : 'nw'; else delete m[id]; return m; }, {}); if (memOf()[id]) DW.markStudy(); DW.toast(memOf()[id] ? 'Memorised · find it in Review' : 'Back to learning'); draw(); },
         rscope: b => { st.rscope = b.dataset.v; draw(); },
         rqnew: () => { st.rk = (st.rk || 0) + 1; draw(); },
         rvopen: b => { st.open['rv-' + b.dataset.id] = !st.open['rv-' + b.dataset.id]; draw(); },
