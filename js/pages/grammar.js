@@ -147,21 +147,26 @@
     return `<div class="card vfbar"><div class="vf-row2">${kb('all', 'All', list.length, '#334155')}${KINDS.map(k => k[0]).concat('Other').map((k, i) => kc[k] ? kb(k, k, kc[k], KC[i]) : '').join('')}</div></div>`;
   }
   function gbar(st, tabs) {
-    const { lv, ch } = st, ga = st.src === 'ga', ov = overview(st);
-    const seg = (act, cur, opts, title) => `<div class="seg" title="${title}">${opts.map(o => `<button class="${cur === o[0] ? 'on' : ''}" data-act="${act}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+    // every control is always there; the ones that do nothing in this view are dimmed
+    const { lv, ch } = st, ga = st.src === 'ga', ov = overview(st), learn = st.tab === 'learn' || ov, ex = !ov && st.tab === 'ex';
+    tabs = [['learn', '① Learn'], ['ga', '② GA'], ['ex', '③ Exercises']];
+    const seg = (act, cur, opts, title, on = true) => `<div class="seg${on ? '' : ' gdim'}" title="${title}"${on ? '' : ' aria-disabled="true"'}>${opts.map(o => `<button class="${on && cur === o[0] ? 'on' : ''}" data-act="${act}" data-v="${o[0]}"${on ? '' : ' disabled tabindex="-1"'}>${o[1]}</button>`).join('')}</div>`;
+    const dis = on => on ? '' : ' disabled';
     return `
       <div class="sticky-bar vbar"><div class="row">
         ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'Grammatik Aktiv']], 'Which book')}
-        ${st.tab === 'learn' || ov ? seg('gcomp', st.gcomp ? '1' : '0', [['0', '▤ Full'], ['1', '▭ Compact']], 'Compact shows only the rules') : ''}
-        ${!ga && !ov && tabs ? seg('tab', st.tab, tabs, 'What to do') : ''}
-        ${st._subseg || ''}
-        ${!ga && ov ? seg('gby', st.gby === 'kind' ? 'kind' : 'chapter', [['chapter', 'by chapter'], ['kind', 'by kind']], 'How to group the topics') : ''}
-        <select class="in" data-onchange="glv" aria-label="Level" style="width:auto">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${lv === 'all' ? 'selected' : ''}>All levels</option></select>
-        ${lv !== 'all' ? `<select class="in" data-onchange="gch" aria-label="Chapter" style="max-width:230px"><option value="all" ${ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>` : ''}
-        ${st.tab === 'learn' || ov ? `<input class="in" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics" style="flex:0 1 150px;min-width:110px;width:150px">` : ''}
+        ${seg('tab', ov ? 'learn' : st.tab, tabs, ov ? 'Choose one Netzwerk chapter to use these' : 'What to do', !ga && !ov)}
+        ${seg('sub', st.sub, [['KB', 'Kursbuch'], ['UB', 'Übungsb.'], ['GA', 'GA'], ['X', 'Extra']], 'Which exercises (Kursbuch, Übungsbuch, Grammatik Aktiv, Extra) — used on ③ Exercises', ex)}
+      </div><div class="row">
+        ${seg('gcomp', st.gcomp ? '1' : '0', [['0', '▤ Full'], ['1', '▭ Compact']], 'Compact shows only the rules', learn)}
+        ${seg('gby', st.gby === 'kind' ? 'kind' : 'chapter', [['chapter', 'by chapter'], ['kind', 'by kind']], 'How to group — used with All chapters / All levels', !ga && ov)}
+        <select class="in" data-onchange="glv" aria-label="Level">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${lv === 'all' ? 'selected' : ''}>All levels</option></select>
+        <select class="in${lv === 'all' ? ' gdim' : ''}" data-onchange="gch" aria-label="Chapter"${dis(lv !== 'all')}><option value="all" ${ch === 'all' || lv === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>
+        <input class="in${learn ? '' : ' gdim'}" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics"${dis(learn)}>
         <span data-trslot class="trslot"></span>
       </div></div>`;
   }
+
 
   /* ---------- overview: Grammatik Aktiv in book order, or Netzwerk topics by chapter / by kind ---------- */
   function allMain(st) {
@@ -227,12 +232,11 @@
             ? `<h3>Review quiz ${st.rk + 1}</h3><div class="small muted">6 questions from earlier chapters + 4 from this one. <button class="btn sm ghost" data-act="rnew">New set</button></div>${DW.quiz.view('R' + st.rk, reviewQuiz(lv, ch, X.earlier, st.rk), st)}`
             : `<h3>Block ${st.blk + 1} · ${DW.esc(B.t)}</h3>${DW.quiz.view('x' + st.blk, B.q, st)}`}</div>`;
       }
-      st._subseg = `<div class="seg" title="Which exercises">${subs.map(s => `<button class="${st.sub === s[0] ? 'on' : ''}" data-act="sub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>`;
       body = sub;
     }
     return DW.html`${DW.chapterBand(lv, ch, 'grammar')}
       ${gbar(st, tabs)}
-      ${st.tab === 'learn' ? kindChips(tops, st) : ''}
+      ${st.tab === 'learn' ? kindChips(tops, st) : kindChips(tops, st).replace('class="card vfbar"', 'class="card vfbar gdim" aria-disabled="true"')}
 
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
   }

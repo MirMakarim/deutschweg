@@ -514,6 +514,10 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .gcompact .topic .rv-hint { display: none; }
 .gcompact .topic .tlinks { display: none; }
 .gcompact .topic .tbody { padding-top: 12px !important; padding-bottom: 14px !important; }
+/* dimmed filter controls: always visible, only active where they do something */
+.gdim { opacity: .38; filter: grayscale(.6); pointer-events: none; }
+.vbar .row + .row { margin-top: 8px; }
+.vbar .seg button { padding: 5px 9px; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
