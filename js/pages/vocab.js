@@ -217,29 +217,43 @@
       (st.src === 'all' || w.src.includes(st.src)) && (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase())));
     const counts = {}; pool.forEach(w => counts[w.t] = (counts[w.t] || 0) + 1);
     const types = TYPES.filter(t => counts[t]);
-    const wt = st.wtype && counts[st.wtype] ? st.wtype : types[0];
-    const ws = pool.filter(w => w.t === wt);
+    const ALL = st.wtype === 'All';
+    const wt = ALL ? 'All' : st.wtype && counts[st.wtype] ? st.wtype : types[0];
+    const ws = ALL ? pool : pool.filter(w => w.t === wt);
     const many = wlv === 'all' || wch === 'all';
-    const chKey = w => `${w.id.split('-')[0]} · ${w.ch ? 'Kapitel ' + w.ch + ' · ' + DW.chapterTitle(w.id.split('-')[0], w.ch) : 'Goethe extra'}`;
-    const g = {}; ws.forEach(w => { const k = by === 'chapter' ? chKey(w) : groupOf(w, many ? 'level' : 'chapter'); (g[k] = g[k] || []).push(w); });
-    const LVO = { A1: 0, A2: 1, B1: 2 }, chN = k => { const m = /^(A1|A2|B1) · (?:Kapitel (\d+)|Goethe)/.exec(k); return m ? LVO[m[1]] * 100 + (+m[2] || 99) : 999; };
-    const keys = Object.keys(g).sort((a, b) => by === 'chapter' ? chN(a) - chN(b) : ((i => i < 0 ? 99 : i)(GORDER.indexOf(a)) - (i => i < 0 ? 99 : i)(GORDER.indexOf(b)) || a.localeCompare(b, 'de', { numeric: true })));
-    keys.forEach(k => g[k].sort((a, b) => clean(a.w).localeCompare(clean(b.w), 'de')));
     const lk = DW.store.get('learned', {});
-    const chOpts = wlv === 'all' ? [] : (DW.data.chapters[wlv] || []).map((t, i) => [String(i + 1), 'Kapitel ' + (i + 1) + ' · ' + t]).concat((DW.data.vocab[wlv] || []).some(w => !w.ch) ? [['0', 'Goethe extra words']] : []);
-    // the kinds inside a chapter group, e.g. "12 regular · 5 irregular"
-    const subGroups = list => {
-      if (by !== 'chapter' || !['Verb', 'Adjective', 'Noun', 'Preposition', 'Conjunction'].includes(wt)) return `<div class="vgrid">${list.map(w => tile(w, false, many && by !== 'chapter')).join('')}</div>`;
-      const sg = {}; list.forEach(w => { const k = groupOf(w, 'chapter'); (sg[k] = sg[k] || []).push(w); });
-      const ord = k => (i => i < 0 ? 99 : i)(GORDER.indexOf(k));
-      return Object.keys(sg).sort((a, b) => ord(a) - ord(b) || a.localeCompare(b)).map(k => `<div class="vsub"><div class="vsub-h" style="color:${tcol(wt)}">${DW.esc(k)} <span>${sg[k].length}</span></div><div class="vgrid">${sg[k].map(w => tile(w, false, false)).join('')}</div></div>`).join('');
+    const pl = t => ({ 'Question word': 'Question words' })[t] || t + (t.endsWith('s') ? '' : 's');
+    const short = t => ({ 'Question word': 'Questions', Conjunction: 'Conj.', Preposition: 'Prep.' })[t] || pl(t);
+    const chKey = w => `${w.id.split('-')[0]} · ${w.ch ? 'Kapitel ' + w.ch + ' · ' + DW.chapterTitle(w.id.split('-')[0], w.ch) : 'Goethe extra'}`;
+    const LVO = { A1: 0, A2: 1, B1: 2 }, chN = k => { const m = /^(A1|A2|B1) · (?:Kapitel (\d+)|Goethe)/.exec(k); return m ? LVO[m[1]] * 100 + (+m[2] || 99) : 999; };
+    const ord = k => (i => i < 0 ? 99 : i)(GORDER.indexOf(k));
+    const byWord = (a, b) => clean(a.w).localeCompare(clean(b.w), 'de');
+    const KINDED = ['Verb', 'Adjective', 'Noun', 'Preposition', 'Conjunction'];
+    // one highlighted sub-header + its tiles
+    const block = (title, list, col, showLoc) => `<div class="vsub" style="--c:${col}"><div class="vsub-h"><span class="vsub-t">${DW.esc(title)}</span><span class="vsub-n">${list.length}</span></div><div class="vgrid">${list.sort(byWord).map(w => tile(w, false, showLoc)).join('')}</div></div>`;
+    // words of ONE type, split into its kinds (der/die/das, regular/irregular/modal …)
+    const kinds = (list, t, showLoc) => {
+      if (!KINDED.includes(t)) return block(pl(t), list, tcol(t), showLoc);
+      const sg = {}; list.forEach(w => { const k = groupOf(w, many && by !== 'chapter' ? 'level' : 'chapter'); (sg[k] = sg[k] || []).push(w); });
+      return Object.keys(sg).sort((a, b) => ord(a) - ord(b) || a.localeCompare(b, 'de', { numeric: true })).map(k => block(k, sg[k], tcol(t), showLoc)).join('');
     };
-    const sub = list => { if (by !== 'chapter' || !['Verb', 'Adjective', 'Noun', 'Preposition'].includes(wt)) return ''; const c = {}; list.forEach(w => { const k = groupOf(w, 'chapter').split(' (')[0].replace(' · ', ' '); c[k] = (c[k] || 0) + 1; }); return Object.keys(c).map(k => `${c[k]} ${DW.esc(k.toLowerCase())}`).join(' · '); };
+    // big sections
+    let sections = [];
+    if (by === 'chapter') {
+      const g = {}; ws.forEach(w => { const k = chKey(w); (g[k] = g[k] || []).push(w); });
+      sections = Object.keys(g).sort((a, b) => chN(a) - chN(b)).map(k => ({ title: k, col: ALL ? 'var(--violet)' : tcol(wt), list: g[k],
+        body: ALL ? types.map(t => { const l = g[k].filter(w => w.t === t); return l.length ? kinds(l, t, false) : ''; }).join('') : kinds(g[k], wt, false) }));
+    } else if (ALL) {
+      sections = types.map(t => ({ title: pl(t), col: tcol(t), list: ws.filter(w => w.t === t) })).map(x => Object.assign(x, { body: kinds(x.list, x.title === 'Question words' ? 'Question word' : types.find(t => pl(t) === x.title), many) }));
+    } else {
+      sections = [{ title: pl(wt), col: tcol(wt), list: ws, body: kinds(ws, wt, many), bare: true }];
+    }
+    const chip = (t, nm, n, k, col, bg) => `<button class="typechip ${wt === t ? 'on' : ''}" data-act="wtype" data-v="${t}" title="${t === 'All' ? 'All words' : t} · known / total" style="border-color:${col};${wt === t ? `background:${col};color:#fff` : `background:${bg};color:var(--ink)`}">${nm} <b>${k}/${n}</b></button>`;
     return `<div class="card vfbar">
-        <div class="vf-row2"><span class="typechip tc-all" title="All words · known / total">All <b>${pool.filter(w => lk[w.id]).length}/${pool.length}</b></span>${types.map(t => { const nm = { 'Question word': 'Questions', Conjunction: 'Conj.', Preposition: 'Prep.' }[t] || t + (t.endsWith('s') ? '' : 's'); return `<button class="typechip ${t === wt ? 'on' : ''}" data-act="wtype" data-v="${t}" title="${t} · known / total" style="border-color:${tcol(t)};${t === wt ? `background:${tcol(t)};color:#fff` : `background:${tbg(t)};color:var(--ink)`}">${nm} <b>${pool.filter(w => w.t === t && lk[w.id]).length}/${counts[t]}</b></button>`; }).join('')}</div></div>
-      ${keys.map(k => `<section class="card" style="padding:14px 16px" data-grp="${DW.esc(k)}"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${tcol(wt)}">${DW.esc(k)}</h3><span class="row small muted" style="gap:8px">${sub(g[k])}<span class="tag" style="background:${tbg(wt)};color:${tcol(wt)}">${g[k].length}</span></span></div>
-        ${subGroups(g[k])}</section>`).join('')}${needToKnow(wt)}`;
+        <div class="vf-row2">${chip('All', 'All', pool.length, pool.filter(w => lk[w.id]).length, 'var(--ink)', 'var(--soft)')}${types.map(t => chip(t, short(t), counts[t], pool.filter(w => w.t === t && lk[w.id]).length, tcol(t), tbg(t))).join('')}</div></div>
+      ${sections.map(x => `<section class="card vsec" style="--c:${x.col}" data-grp="${DW.esc(x.title)}"><div class="vsec-h"><h3>${DW.esc(x.title)}</h3><span class="vsec-n">${x.list.length} words · ${x.list.filter(w => lk[w.id]).length} known</span></div>${x.body}</section>`).join('')}${ALL ? '' : needToKnow(wt)}`;
   }
+
   /* ---------- "Need to know" extras under each word type ---------- */
   const NTK_EXTRA = {
     Noun: { name: 'Which article? Endings that tell you', c: '#2563EB', items: [
