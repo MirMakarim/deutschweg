@@ -119,9 +119,27 @@
       ${wordCard(w, 0, true, st)}</div></div>`;
   }
   function conjTable(w) {
-    const rows = DW.conj.table(w.v);
-    return DW.html`<div class="conj"><table class="t"><thead><tr style="background:var(--t-verb);"><th style="color:#fff">Person</th><th style="color:#fff">Präsens (now)</th><th style="color:#fff">Präteritum (was)</th><th style="color:#fff">Perfekt (spoken past)</th><th style="color:#fff">Futur I (will)</th><th><button class="btn sm" style="background:var(--card);color:var(--ink)" data-act="rules" data-id="${w.id}">▦ Which rules?</button></th></tr></thead>
-      <tbody>${rows.map((r, i) => `<tr style="background:${i % 2 ? 'var(--soft)' : 'var(--card)'}"><td style="font-weight:700;color:var(--t-verb)">${r.p}</td><td><b>${r.pres}</b></td><td>${r.past}</td><td>${r.perf}</td><td>${r.fut}</td><td><button class="btn icon ghost sm" data-say="${DW.esc([r.pres, r.past, r.perf, r.fut].map(x => r.p.split('/')[0] + ' ' + x).join('. '))}" aria-label="Listen to ${r.p}">🔊</button></td></tr>`)}</tbody></table></div>`;
+    const rows = DW.conj.table(w.v), en = DW.conj.english(w.en) || {}, aux = w.v[5] === 'sein' ? 'ist' : 'hat';
+    const G = [
+      { name: 'Simple tenses', note: 'one verb form (plus werden for the future)', cols: [
+        ['pres', 'Präsens', 'present', en.pres, 'now, regularly'], ['past', 'Präteritum', 'simple past', en.pastS, 'mostly in writing; sein, haben, modal verbs also in speech'], ['fut', 'Futur I', 'future', en.fut, 'werden + infinitive']] },
+      { name: 'Perfect tenses', note: 'haben / sein + Partizip II', cols: [
+        ['perf', 'Perfekt', 'present perfect', en.perf, 'the normal spoken past — often just “I ' + (en.past || 'made') + '”'], ['plus', 'Plusquamperfekt', 'past perfect', en.plus, 'one step further back in the past (B1)'], ['fut2', 'Futur II', 'future perfect', en.fut2, 'rare — “will have done”']] }];
+    const say = (r, cols) => DW.esc(cols.map(c => r.p.split('/')[0] + ' ' + r[c[0]]).join('. '));
+    return DW.html`<div class="conj">
+      <div class="vforms"><div class="kicker" style="color:var(--t-verb)">The three main forms</div>
+        <div class="vf-row">
+          <div><span class="vf-l">Infinitive</span><b>${DW.esc(w.v[0])}</b>${en.base ? `<span class="vf-e">to ${DW.esc(en.base)}</span>` : ''}</div>
+          <div><span class="vf-l">Präteritum</span><b>${DW.esc(w.v[3])}</b>${en.past ? `<span class="vf-e">${DW.esc(en.past)}</span>` : ''}</div>
+          <div><span class="vf-l">Partizip II</span><b>${aux} ${DW.esc(w.v[4])}</b>${en.pp ? `<span class="vf-e">has ${DW.esc(en.pp)}</span>` : ''}</div>
+          <button class="btn sm ghost" data-say="${DW.esc(w.v[0] + ', ' + w.v[3] + ', ' + aux + ' ' + w.v[4])}" style="align-self:center">🔊 Say them</button>
+          <button class="btn sm" style="align-self:center" data-act="rules" data-id="${w.id}">▦ Which rules?</button>
+        </div></div>
+      ${G.map(g => `<div class="ctense"><div class="row between" style="margin:12px 0 6px"><b style="color:var(--t-verb)">${g.name}</b><span class="small muted">${g.note}</span></div>
+        <div style="overflow-x:auto"><table class="t"><thead><tr style="background:var(--t-verb)"><th style="color:#fff">Person</th>${g.cols.map(c => `<th style="color:#fff" title="${DW.esc(c[4])}">${c[1]}<span class="th-en">${c[2]}${c[3] ? ' · ' + DW.esc(c[3]) : ''}</span></th>`).join('')}<th></th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr style="background:${i % 2 ? 'var(--soft)' : 'var(--card)'}"><td style="font-weight:700;color:var(--t-verb)">${r.p}</td>${g.cols.map((c, ci) => `<td>${ci === 0 ? '<b>' + r[c[0]] + '</b>' : r[c[0]]}</td>`).join('')}<td><button class="btn icon ghost sm" data-say="${say(r, g.cols)}" aria-label="Listen to ${r.p}">🔊</button></td></tr>`).join('')}</tbody></table></div>
+        <div class="small muted" style="margin-top:4px">${g.cols.map(c => `<b>${c[1]}</b> — ${DW.esc(c[4])}`).join(' · ')}</div></div>`).join('')}
+    </div>`;
   }
 
   /* ---------- Review: map + list ---------- */

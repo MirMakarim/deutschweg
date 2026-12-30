@@ -1,7 +1,7 @@
 /* ============================================================
    CONJUGATION ENGINE
    Input: a word's v = [infinitive, sepPrefix, erForm, Präteritum(ich/er), PartizipII, aux, reflexive]
-   Output: 6 rows × Präsens / Präteritum / Perfekt / Futur I.
+   Output: 6 rows × Präsens / Präteritum / Futur I (simple) and Perfekt / Plusquamperfekt / Futur II (perfect).
    Irregular special cases live in SPECIAL — add more there.
    ============================================================ */
 DW.conj = (() => {
@@ -22,6 +22,7 @@ DW.conj = (() => {
     tun: { pr: ['tue', 'tust', 'tut', 'tun', 'tut', 'tun'] }
   };
   const AUX = { haben: ['habe', 'hast', 'hat', 'haben', 'habt', 'haben'], sein: ['bin', 'bist', 'ist', 'sind', 'seid', 'sind'] };
+  const AUXPAST = { haben: ['hatte', 'hattest', 'hatte', 'hatten', 'hattet', 'hatten'], sein: ['war', 'warst', 'war', 'waren', 'wart', 'waren'] };
   const FUT = ['werde', 'wirst', 'wird', 'werden', 'werdet', 'werden'];
   const stemOf = inf => inf.replace(/(eln|ern)$/, m => m.slice(0, -1)).replace(/e?n$/, '');
   const needsE = st => /[dt]$/.test(st) || /[^aeioulrh][mn]$/.test(st);
@@ -60,10 +61,48 @@ DW.conj = (() => {
         pres: pre + r(i) + sepTail,
         past: pt[i] + r(i) + (pt[i] === '–' ? '' : sepTail),
         perf: AUX[aux === 'sein' ? 'sein' : 'haben'][i] + r(i) + ' ' + pp,
-        fut: FUT[i] + r(i) + ' ' + inf.replace('|', '')
+        plus: AUXPAST[aux === 'sein' ? 'sein' : 'haben'][i] + r(i) + ' ' + pp,
+        fut: FUT[i] + r(i) + ' ' + inf.replace('|', ''),
+        fut2: FUT[i] + r(i) + ' ' + pp + ' ' + (aux === 'sein' ? 'sein' : 'haben')
       };
     });
     return rows;
   }
-  return { table, persons: P };
+  /* English forms of the meaning ("to make" → make / made / made) for the tense headings */
+  const EN_IRR = {be:['was','been'],have:['had','had'],do:['did','done'],go:['went','gone'],make:['made','made'],take:['took','taken'],give:['gave','given'],come:['came','come'],see:['saw','seen'],
+    know:['knew','known'],get:['got','got'],find:['found','found'],think:['thought','thought'],tell:['told','told'],become:['became','become'],leave:['left','left'],feel:['felt','felt'],bring:['brought','brought'],
+    begin:['began','begun'],keep:['kept','kept'],hold:['held','held'],write:['wrote','written'],stand:['stood','stood'],hear:['heard','heard'],let:['let','let'],mean:['meant','meant'],set:['set','set'],
+    meet:['met','met'],run:['ran','run'],pay:['paid','paid'],sit:['sat','sat'],speak:['spoke','spoken'],lie:['lay','lain'],lead:['led','led'],read:['read','read'],grow:['grew','grown'],lose:['lost','lost'],
+    fall:['fell','fallen'],send:['sent','sent'],build:['built','built'],understand:['understood','understood'],draw:['drew','drawn'],break:['broke','broken'],spend:['spent','spent'],cut:['cut','cut'],
+    rise:['rose','risen'],drive:['drove','driven'],buy:['bought','bought'],wear:['wore','worn'],choose:['chose','chosen'],eat:['ate','eaten'],drink:['drank','drunk'],sleep:['slept','slept'],
+    sing:['sang','sung'],swim:['swam','swum'],fly:['flew','flown'],forget:['forgot','forgotten'],sell:['sold','sold'],teach:['taught','taught'],catch:['caught','caught'],fight:['fought','fought'],
+    throw:['threw','thrown'],win:['won','won'],put:['put','put'],say:['said','said'],shut:['shut','shut'],hit:['hit','hit'],cost:['cost','cost'],hang:['hung','hung'],light:['lit','lit'],ride:['rode','ridden'],
+    shine:['shone','shone'],shoot:['shot','shot'],steal:['stole','stolen'],stick:['stuck','stuck'],strike:['struck','struck'],swear:['swore','sworn'],wake:['woke','woken'],bite:['bit','bitten'],
+    hide:['hid','hidden'],freeze:['froze','frozen'],forgive:['forgave','forgiven'],lend:['lent','lent'],deal:['dealt','dealt'],feed:['fed','fed'],bend:['bent','bent'],dig:['dug','dug'],
+    can:['could','been able to'],must:['had to','had to'],may:['might','been allowed to'],should:['should','had to'],want:['wanted','wanted'],like:['liked','liked'],arise:['arose','arisen'],
+    shake:['shook','shaken'],tear:['tore','torn'],bear:['bore','borne'],beat:['beat','beaten'],bet:['bet','bet'],blow:['blew','blown'],burn:['burnt','burnt'],learn:['learnt','learnt'],
+    spread:['spread','spread'],split:['split','split'],quit:['quit','quit'],overtake:['overtook','overtaken'],undertake:['undertook','undertaken'],withdraw:['withdrew','withdrawn'],
+    overcome:['overcame','overcome'],upset:['upset','upset'],seek:['sought','sought'],sweep:['swept','swept'],weep:['wept','wept'],stink:['stank','stunk'],sink:['sank','sunk'],ring:['rang','rung'],
+    spin:['spun','spun'],slide:['slid','slid'],stride:['strode','stridden'],shrink:['shrank','shrunk'],forbid:['forbade','forbidden'],lay:['laid','laid']};
+  function english(en) {
+    let e = (en || '').replace(/^(hier|here):\s*/i, '').split(/[,;(]/)[0].trim();
+    if (!/^to /.test(e)) return null;
+    e = e.slice(3).trim();
+    const words = e.split(' '), v = words[0], rest = words.slice(1).join(' ');
+    let past, pp;
+    if (EN_IRR[v]) [past, pp] = EN_IRR[v];
+    else {
+      const ed = /e$/.test(v) ? v + 'd' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied'
+        : /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v) && v.length <= 4 ? v + v.slice(-1) + 'ed' : v + 'ed';
+      past = pp = ed;
+    }
+    const t = x => (x + (rest ? ' ' + rest : '')).replace(/ sth\b/g, ' sth').trim();
+    const modal = /^(can|must|may|should)$/.test(v);
+    return {
+      base: t(v), past: t(past), pp: t(pp),
+      pres: 'I ' + t(v), pastS: 'I ' + t(past), fut: modal ? 'I will be able to …' : 'I will ' + t(v),
+      perf: 'I have ' + t(pp), plus: 'I had ' + t(pp), fut2: 'I will have ' + t(pp)
+    };
+  }
+  return { table, english, persons: P };
 })();
