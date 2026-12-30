@@ -245,6 +245,14 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .vf-l { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
 .vf-e { font-size: 13.5px; color: var(--t-verb); }
 .th-en { display: block; font-weight: 400; font-size: 12px; opacity: .9; text-transform: none; letter-spacing: 0; }
+/* hover: word tiles and cards lift and light up */
+.vtile, .wmini, .wcard, .pchip, .typechip { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease; }
+.vtile:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 18px rgba(0,0,0,.12); background: color-mix(in srgb, var(--lilac) 55%, var(--card)); border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); z-index: 1; position: relative; }
+.wmini:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.12); border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); }
+.wcard:hover { box-shadow: 0 8px 22px rgba(0,0,0,.10); }
+.pchip:not([disabled]):hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.12); border-color: var(--violet); }
+.typechip:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.10); }
+@media (hover: none) { .vtile:hover, .wmini:hover, .pchip:hover, .typechip:hover { transform: none; box-shadow: none; } }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

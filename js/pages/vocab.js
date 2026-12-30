@@ -276,12 +276,12 @@
       const st = Object.assign({ lv: cur.lv, ch: String(cur.ch), sec: 'all', src: 'all', type: 'All', sort: 'n', q: '', view: 'mem', list: 'Adjectives', still: false, rview: 'list', wi: 0, wmode: 'word', score: 0 },
         DW.store.get('vocabUI', {}), params.view ? { view: params.view } : {}, params.lv ? { lv: params.lv, ch: params.ch || '1', sec: 'all' } : {}, { open: {}, shown: PAGE, ans: '', checked: false, onlyStill: false });
       if (st.ch === 'all') st.ch = '1';   // the 'All chapters' entry was removed
-      const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview, compact: st.compact, wlv: st.wlv, wch: st.wch, wby: st.wby, wtype: st.wtype, lmode: st.lmode, pmode: st.pmode, pscope: st.pscope });
+      const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview, compact: st.compact, allLv: st.allLv, wlv: st.wlv, wch: st.wch, wby: st.wby, wtype: st.wtype, lmode: st.lmode, pmode: st.pmode, pscope: st.pscope });
 
       function filtered(mode) {
         const learned = DW.store.get('learned', {}), still = DW.store.get('still', {});
-        let ws = (DW.data.vocab[st.lv] || []).filter(w =>
-          (mode === 'rev' || mode === 'lvl' || st.ch === 'all' || String(w.ch) === st.ch) && (mode === 'rev' || mode === 'lvl' || st.sec === 'all' || w.sec === st.sec) &&   // Review and 'whole level' use every chapter of the level
+        let ws = (st.allLv ? [].concat(...DW.LEVELS.map(l => DW.data.vocab[l] || [])) : (DW.data.vocab[st.lv] || [])).filter(w =>
+          (st.allLv || mode === 'rev' || mode === 'lvl' || st.ch === 'all' || String(w.ch) === st.ch) && (st.allLv || mode === 'rev' || mode === 'lvl' || st.sec === 'all' || w.sec === st.sec) &&   // Review and 'whole level' use every chapter of the level
 
           (st.src === 'all' || w.src.includes(st.src)) && (st.type === 'All' || w.t === st.type) &&
           (!st.onlyStill || still[w.id]) &&
@@ -312,7 +312,7 @@
               : '<div class="card empty">No known words here yet. Tap “Know it” in Memorize.</div>');
         } else {
           const ws = filtered('mem');
-          body = `<div class="row between"><span class="small muted">${ws.length} words to learn</span><div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div></div>` +
+          body = `<div class="row between"><span class="small muted">${ws.length} words to learn${st.allLv ? ' · all levels' : ''}</span><div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div></div>` +
             (ws.length ? (st.compact ? `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('')) + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>');
         }
@@ -335,8 +335,8 @@
               ${secs.length ? `<select class="in" data-onchange="secsel" aria-label="Section"><option value="all">All sections</option>${secs.map(x => `<option value="${x}" ${st.sec === x ? 'selected' : ''}>Section ${x}</option>`).join('')}</select>` : ''}
               <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
               <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
-              <select class="in" data-onchange="fltlv" aria-label="Level" style="margin-left:auto">${DW.LEVELS.map(l => `<option value="${l}" ${st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
-              <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:260px">${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
+              <select class="in" data-onchange="fltlv" aria-label="Level" style="margin-left:auto">${DW.LEVELS.map(l => `<option value="${l}" ${!st.allLv && st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${st.allLv ? 'selected' : ''}>All levels</option></select>
+              <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:260px" ${st.allLv ? 'disabled' : ''}>${st.allLv ? '<option>All chapters</option>' : ''}${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
               <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 220px;min-width:220px;font-size:16px">
               <span class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span>
             </div>
@@ -349,11 +349,11 @@
       const set = patch => { Object.assign(st, patch); save(); draw(); };
       let qTimer;
       DW.bind(el, {
-        lv: b => set({ lv: b.dataset.v, ch: '1', sec: 'all', shown: PAGE }),
+        lv: b => set({ allLv: false, lv: b.dataset.v, ch: '1', sec: 'all', shown: PAGE }),
         ch: s => set({ ch: s.value, sec: 'all', shown: PAGE }),
         banddone: b => DW.bandDone(b, draw),
         colmini: () => { DW.toggleColMini(); draw(); },
-        chsel: b => { set({ ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
+        chsel: b => { set({ allLv: false, ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
         clearf: () => set({ type: 'All', src: 'all', q: '', onlyStill: false, shown: PAGE }),
         secsel: s => set({ sec: s.value, shown: PAGE }),
         typesel: s => set({ type: s.value, shown: PAGE }),
@@ -370,8 +370,8 @@
         wlv: s => set({ wlv: s.value, wch: 'all' }),
         wch: s => set({ wch: s.value }),
         wby: b => set({ wby: b.dataset.v }),
-        fltlv: s => set({ lv: s.value, ch: '1', sec: 'all', shown: PAGE, wlv: s.value, wch: '1', pr: null }),
-        fltch: s => set({ ch: s.value, sec: 'all', shown: PAGE, wlv: st.lv, wch: s.value, pr: null }),
+        fltlv: s => s.value === 'all' ? set({ allLv: true, sec: 'all', shown: PAGE, wlv: 'all', wch: 'all', pr: null }) : set({ allLv: false, lv: s.value, ch: '1', sec: 'all', shown: PAGE, wlv: s.value, wch: '1', pr: null }),
+        fltch: s => set({ allLv: false, ch: s.value, sec: 'all', shown: PAGE, wlv: st.lv, wch: s.value, pr: null }),
         wtype: b => set({ wtype: b.dataset.v }),
         lmode: b => set({ lmode: b.dataset.v }),
         wjump: (b, e) => { e.preventDefault(); const t = el.querySelector(`[data-grp="${CSS.escape(b.dataset.v)}"]`); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
