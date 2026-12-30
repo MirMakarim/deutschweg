@@ -36,7 +36,7 @@
 </div></div></div>
         <div class="row" style="gap:6px">${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
       </div>
-      <div style="padding:18px 22px 20px;display:flex;flex-direction:column;gap:16px">
+      <div class="tbody" style="padding:18px 22px 20px;display:flex;flex-direction:column;gap:16px">
       ${DW.ruleView(t.en)}
       <div class="row" style="gap:6px"><span class="small muted" style="font-weight:700">Listen:</span>
         <button class="btn sm ghost" data-say="${DW.esc(t.en)}" data-lang="en">🔊 English</button>
@@ -152,6 +152,7 @@
     return `
       <div class="sticky-bar vbar"><div class="row">
         ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'Grammatik Aktiv']], 'Which book')}
+        ${st.tab === 'learn' || ov ? seg('gcomp', st.gcomp ? '1' : '0', [['0', '▤ Full'], ['1', '▭ Compact']], 'Compact shows only the rules') : ''}
         ${!ga && !ov && tabs ? seg('tab', st.tab, tabs, 'What to do') : ''}
         ${st._subseg || ''}
         ${!ga && ov ? seg('gby', st.gby === 'kind' ? 'kind' : 'chapter', [['chapter', 'by chapter'], ['kind', 'by kind']], 'How to group the topics') : ''}
@@ -255,11 +256,11 @@
     render(el, params) {
       const cur = DW.current(), ui = DW.store.get('grammarUI', {});
       let jump = null; if (params.tab && params.tab.includes('#')) { [params.tab, jump] = params.tab.split('#'); }
-      const st = { lv: params.lv || (params.src ? ui.lv : '') || ui.lv || cur.lv, ch: params.ch === 'all' || params.lv === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', src: params.src === 'ga' ? 'ga' : 'nw', kind: ui.kind || 'all', n: +(params.n || ui.n || 0), tab: params.tab || ui.tab || 'learn', sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
+      const st = { lv: params.lv || (params.src ? ui.lv : '') || ui.lv || cur.lv, ch: params.ch === 'all' || params.lv === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', gcomp: !!ui.gcomp, src: params.src === 'ga' ? 'ga' : 'nw', kind: ui.kind || 'all', n: +(params.n || ui.n || 0), tab: params.tab || ui.tab || 'learn', sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
       if (st.src === 'ga' && (st.lv === 'GA' || !st.lv)) st.lv = 'A1';
       if (st.lv === 'GA' && !st.n) st.n = 1;
       if (st.lv !== 'GA') st.n = 0;
-      const save = () => DW.store.set('grammarUI', { lv: st.lv === 'GA' ? ui.lv : st.lv, n: st.n, tab: st.tab, sub: st.sub, gby: st.gby, kind: st.kind });
+      const save = () => DW.store.set('grammarUI', { lv: st.lv === 'GA' ? ui.lv : st.lv, n: st.n, tab: st.tab, sub: st.sub, gby: st.gby, kind: st.kind, gcomp: st.gcomp });
       function draw() {
         save();
         const g = st.lv === 'GA' ? DW.data.ga[st.n - 1] : null;
@@ -267,6 +268,7 @@
         const head = DW.colHead(g ? { book: 'Grammatik Aktiv', kind: 'Level ' + g.lv, num: st.n, name: (T()['ga' + st.n] || {}).t } : ov ? { book: st.src === 'ga' ? 'Grammatik Aktiv' : 'Netzwerk neu', kind: 'Grammar', num: '', name: 'Overview' } : { book: 'Netzwerk neu ' + st.lv, kind: 'Grammar', num: st.ch, name: DW.chapterTitle(st.lv, st.ch) });
         const sideSt = Object.assign({}, st, { lv: st.src === 'ga' ? 'GA' : st.lv === 'all' ? 'A1' : st.lv });
         el.innerHTML = DW.withCol(head, DW.colMini() ? '' : sidebar(sideSt), st.lv === 'GA' ? gaMain(st) : ov ? allMain(st) : chapterMain(st));
+        el.classList.toggle('gcompact', !!st.gcomp);
       }
       const qsFor = id => {
         if (id.startsWith('ga-')) return T()['ga' + id.slice(3)].q;
@@ -285,6 +287,7 @@
         gsrc: b => DW.go('grammar', b.dataset.v === 'ga' ? { src: 'ga', lv: DW.LEVELS.includes(st.lv) || st.lv === 'all' ? st.lv : 'A1', ch: st.lv === 'all' ? 'all' : st.ch } : { lv: DW.LEVELS.includes(st.lv) ? st.lv : cur.lv, ch: st.lv === 'all' ? 'all' : st.ch }),
         gkind: s => { st.kind = s.value; draw(); },
         gkindc: b => { st.kind = b.dataset.v; draw(); },
+        gcomp: b => { st.gcomp = b.dataset.v === '1'; draw(); },
         gch: s => DW.go('grammar', Object.assign(st.src === 'ga' ? { src: 'ga' } : {}, { lv: st.lv, ch: s.value })),
         gq: i => { st.gq = i.value; const q = i.value.trim().toLowerCase(); el.querySelectorAll('section.topic').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; }); },
         sub: b => { st.sub = b.dataset.v; draw(); },

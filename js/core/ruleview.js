@@ -10,14 +10,16 @@ DW.ruleView = (text) => {
   // split into points: sentences, and long ";" lists into their parts
   let pts = text.split(/(?<=[^0-9][.!?])\s+(?=[A-ZÄÖÜ"„(])/).flatMap(p => p.split(/;\s+/)).map(p => p.trim()).filter(Boolean);
   const say = s => s.replace(/[…]/g, '').replace(/\s*\/\s*/g, ', ').trim();
+  const deco = h => h.replace(/(^|[\s(,/])(-[a-zäöüß]{1,5}-?)(?=[\s,.;:)/]|$)/g, '$1<b class="rend">$2</b>').replace(/ → /g, ' <span class="rarr">→</span> ');
   const mark = s => {
-    // keep the text safe, then add highlights
-    let h = esc(s);
-    h = h.replace(/\(([^()]{1,80})\)/g, (m, x) => { const en = /\b(the|for|from|to|after|before|since|ago|and|of|is|are|you|with|planned|still|when|which|this|that|it|one|only)\b/i.test(x) && !/[äöüß]/.test(x);
-      return `<span class="rx${en ? ' en' : ''}" data-say="${esc(say(x.replace(/&[a-z]+;/g, '')))}"${en ? ' data-lang="en"' : ''} title="${en ? 'English meaning' : 'German example'} — click to listen">${x}</span>`; });
-    h = h.replace(/(^|[\s(,/])(-[a-zäöüß]{1,5}-?)(?=[\s,.;:)/]|$)/g, '$1<b class="rend">$2</b>');
-    h = h.replace(/ → /g, ' <span class="rarr">→</span> ');
-    return h;
+    // examples in brackets → pills (kept aside so the other highlights never touch their attributes)
+    const keep = [];
+    let h = esc(s).replace(/\(([^()]{1,80})\)/g, (m, x) => {
+      const raw = x.replace(/&[a-z]+;/g, ''), en = /\b(the|for|from|to|after|before|since|ago|and|of|is|are|you|with|planned|still|when|which|this|that|it|one|only)\b/i.test(raw) && !/[äöüß]/.test(raw);
+      keep.push(`<span class="rx${en ? ' en' : ''}" data-say="${esc(say(raw))}"${en ? ' data-lang="en"' : ''} title="${en ? 'English meaning' : 'German example'} — click to listen">${deco(x)}</span>`);
+      return '\u0001' + (keep.length - 1) + '\u0001';
+    });
+    return deco(h).replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
   };
   const point = p => {
     // "Label: a, b, c, d" → label + chips

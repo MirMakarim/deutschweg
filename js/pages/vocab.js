@@ -360,7 +360,7 @@
         const chCounts = {}; lvWords.forEach(w => { chCounts[w.ch] = chCounts[w.ch] || [0, 0]; chCounts[w.ch][0]++; if (st.learned[w.id]) chCounts[w.ch][1]++; });
         const secs = st.ch === 'all' ? [] : [...new Set(lvWords.filter(w => String(w.ch) === st.ch && w.sec).map(w => w.sec))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
         const nLearned = Object.keys(st.learned).filter(k => k.startsWith(st.lv)).length, nStill = Object.keys(st.still).filter(k => k.startsWith(st.lv)).length;
-        const tabs = [['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['list', 'Word lists', 'all words by type'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
+        const tabs = [['list', 'Word lists', 'all words by type'], ['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
         let body = '';
         st._vctl = ''; let typeRow = '';
         if (st.view === 'list') { body = wordLists(st); if (body.startsWith('<div class="card vfbar">') && body.includes('vf-row2')) { const e = body.indexOf('</div></div>') + 12; typeRow = body.slice(0, e); body = body.slice(e); } st._vctl = `${true ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }

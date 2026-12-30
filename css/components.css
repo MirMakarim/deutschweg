@@ -509,6 +509,11 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .rarr { color: var(--acc, var(--violet)); font-weight: 800; }
 .rv-hint { padding-left: 4px; }
 .rx.en { background: #E0F2FE; color: #075985; font-style: normal; }
+/* Grammar · Compact: only the rule of each topic, no tables, examples or extras */
+.gcompact .topic .tbody > :not(.rv) { display: none !important; }
+.gcompact .topic .rv-hint { display: none; }
+.gcompact .topic .tlinks { display: none; }
+.gcompact .topic .tbody { padding-top: 12px !important; padding-bottom: 14px !important; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
