@@ -298,6 +298,16 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .vb-ic { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font-size: 15px; cursor: pointer; text-decoration: none; }
 .vb-ic:hover { background: rgba(255,255,255,.16); text-decoration: none; }
 .vb-ic.on { background: var(--ok); border-color: var(--ok); }
+/* logout button beside the menu toggle */
+.side .brand .lgout { margin-left: auto; margin-right: 6px; }
+.side .brand .lgout:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
+.mini .side .brand { flex-direction: column; gap: 8px; }
+.mini .side .brand .lgout { margin: 0; }
+/* chapter column + head box: their own colour, set apart from the page and the header */
+.colside > .card, .colhead { background: color-mix(in srgb, var(--violet) 15%, var(--card)); border-color: color-mix(in srgb, var(--violet) 40%, var(--line)); }
+.colhead .ch-nav { background: transparent; }
+.colside .clist a { background: var(--card); }
+.colside .clist a.on { background: var(--lilac); }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

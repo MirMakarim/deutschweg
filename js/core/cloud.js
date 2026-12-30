@@ -228,6 +228,7 @@ DW.cloud = (() => {
       };
     }
   });
-  return { boot, sb, push };
+  async function logout() { try { await push(); } catch (e) { } await sb.auth.signOut(); location.reload(); }
+  return { boot, sb, push, logout };
 })();
 DW.cloud.boot();
