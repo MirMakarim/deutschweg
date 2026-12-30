@@ -91,3 +91,8 @@ table.t td { padding: 9px 12px; border-top: 1px solid var(--line); }
 .side .brand .fstg { width: 34px; height: 34px; min-width: 34px; flex: 0 0 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50% !important; border: 0; background: color-mix(in srgb, var(--violet) 14%, var(--card)); color: var(--violet); box-shadow: 0 1px 3px rgba(0,0,0,.12); cursor: pointer; transition: background .15s, transform .15s; }
 .side .brand .fstg:hover { background: var(--violet); color: #fff; transform: scale(1.06); }
 .isfs .side .brand .fstg { background: var(--violet); color: #fff; }
+/* menu icons: each section has its own coloured icon */
+.side .ic.svg { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: var(--ic); background: color-mix(in srgb, var(--ic) 13%, transparent); }
+.side a.on .ic.svg { background: var(--ic); color: #fff; }
+.side a:hover .ic.svg { background: color-mix(in srgb, var(--ic) 22%, transparent); }
+.side a.on:hover .ic.svg { background: var(--ic); }

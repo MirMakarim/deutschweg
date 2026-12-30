@@ -228,15 +228,49 @@
     const lk = DW.store.get('learned', {});
     const chOpts = wlv === 'all' ? [] : (DW.data.chapters[wlv] || []).map((t, i) => [String(i + 1), 'Kapitel ' + (i + 1) + ' · ' + t]).concat((DW.data.vocab[wlv] || []).some(w => !w.ch) ? [['0', 'Goethe extra words']] : []);
     // the kinds inside a chapter group, e.g. "12 regular · 5 irregular"
+    const subGroups = list => {
+      if (by !== 'chapter' || !['Verb', 'Adjective', 'Noun', 'Preposition', 'Conjunction'].includes(wt)) return `<div class="vgrid">${list.map(w => tile(w, false, many && by !== 'chapter')).join('')}</div>`;
+      const sg = {}; list.forEach(w => { const k = groupOf(w, 'chapter'); (sg[k] = sg[k] || []).push(w); });
+      const ord = k => (i => i < 0 ? 99 : i)(GORDER.indexOf(k));
+      return Object.keys(sg).sort((a, b) => ord(a) - ord(b) || a.localeCompare(b)).map(k => `<div class="vsub"><div class="vsub-h" style="color:${tcol(wt)}">${DW.esc(k)} <span>${sg[k].length}</span></div><div class="vgrid">${sg[k].map(w => tile(w, false, false)).join('')}</div></div>`).join('');
+    };
     const sub = list => { if (by !== 'chapter' || !['Verb', 'Adjective', 'Noun', 'Preposition'].includes(wt)) return ''; const c = {}; list.forEach(w => { const k = groupOf(w, 'chapter').split(' (')[0].replace(' · ', ' '); c[k] = (c[k] || 0) + 1; }); return Object.keys(c).map(k => `${c[k]} ${DW.esc(k.toLowerCase())}`).join(' · '); };
     return `<div class="card vfbar">
         <div class="vf-row2"><span class="typechip tc-all" title="All words · known / total">All <b>${pool.filter(w => lk[w.id]).length}/${pool.length}</b></span>${types.map(t => { const nm = { 'Question word': 'Questions', Conjunction: 'Conj.', Preposition: 'Prep.' }[t] || t + (t.endsWith('s') ? '' : 's'); return `<button class="typechip ${t === wt ? 'on' : ''}" data-act="wtype" data-v="${t}" title="${t} · known / total" style="border-color:${tcol(t)};${t === wt ? `background:${tcol(t)};color:#fff` : `background:${tbg(t)};color:var(--ink)`}">${nm} <b>${pool.filter(w => w.t === t && lk[w.id]).length}/${counts[t]}</b></button>`; }).join('')}</div></div>
       ${keys.map(k => `<section class="card" style="padding:14px 16px" data-grp="${DW.esc(k)}"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${tcol(wt)}">${DW.esc(k)}</h3><span class="row small muted" style="gap:8px">${sub(g[k])}<span class="tag" style="background:${tbg(wt)};color:${tcol(wt)}">${g[k].length}</span></span></div>
-        <div class="vgrid">${g[k].map(w => tile(w, false, many && by !== 'chapter')).join('')}</div></section>`).join('')}`;
+        ${subGroups(g[k])}</section>`).join('')}${needToKnow(wt)}`;
   }
-  function wordLists(st) {
-    return (st.lmode || 'all') === 'all' ? allWords(st) : studyLists(st);
+  /* ---------- "Need to know" extras under each word type ---------- */
+  const NTK_EXTRA = {
+    Noun: { name: 'Which article? Endings that tell you', c: '#2563EB', items: [
+      ['-ung', 'die', 'always feminine', '', 'die Zeitung, die Wohnung'], ['-heit / -keit', 'die', 'always feminine', '', 'die Freiheit, die Möglichkeit'],
+      ['-schaft', 'die', 'feminine', '', 'die Freundschaft, die Mannschaft'], ['-ion / -tät', 'die', 'feminine', '', 'die Information, die Universität'],
+      ['-ie / -ik / -ur', 'die', 'feminine', '', 'die Familie, die Musik, die Kultur'], ['-chen / -lein', 'das', 'always neuter (small things)', '', 'das Mädchen, das Brötchen'],
+      ['-ment / -um', 'das', 'neuter', '', 'das Dokument, das Museum'], ['verb as a noun', 'das', 'neuter', '', 'das Essen, das Schwimmen'],
+      ['-er (person who does it)', 'der', 'masculine', '', 'der Lehrer, der Fahrer'], ['-ismus / -ling', 'der', 'masculine', '', 'der Tourismus, der Frühling'],
+      ['days, months, seasons', 'der', 'masculine', '', 'der Montag, der Mai, der Sommer'], ['every plural', 'die', 'plural article', '', 'die Kinder, die Bücher']] },
+    Pronoun: { name: 'Personal pronouns in three cases', c: '#4F46E5', items: [
+      ['ich', 'I', 'Akk. mich · Dat. mir', '', 'Kannst du mir helfen?'], ['du', 'you (friend)', 'Akk. dich · Dat. dir', '', 'Ich rufe dich an.'],
+      ['er', 'he', 'Akk. ihn · Dat. ihm', '', 'Ich gebe ihm das Buch.'], ['sie', 'she', 'Akk. sie · Dat. ihr', '', 'Das gefällt ihr.'],
+      ['es', 'it', 'Akk. es · Dat. ihm', '', 'Ich kaufe es.'], ['wir', 'we', 'Akk. uns · Dat. uns', '', 'Besuch uns mal!'],
+      ['ihr', 'you (group)', 'Akk. euch · Dat. euch', '', 'Ich helfe euch.'], ['sie / Sie', 'they / you (polite)', 'Akk. sie/Sie · Dat. ihnen/Ihnen', '', 'Wie geht es Ihnen?']] },
+    Number: { name: 'How numbers work', c: '#0F766E', items: [
+      ['13–19', 'dreizehn … neunzehn', 'number + zehn (sechzehn, siebzehn)', '', 'Ich bin siebzehn.'], ['21–99', 'einundzwanzig', 'one + und + ten — said backwards', '', 'Er ist vierunddreißig.'],
+      ['tens', 'zwanzig, dreißig, vierzig', '-zig, but dreißig with ß', '', 'Das kostet dreißig Euro.'], ['100 / 1000', 'hundert, tausend', '(ein)hundertzwanzig = 120', '', 'Das sind tausend Meter.'],
+      ['1st–19th', 'der erste, zweite, dritte', '+ -te; erste, dritte, siebte, achte are special', '', 'Heute ist der dritte Mai.'], ['20th +', 'der zwanzigste', '+ -ste', '', 'am zwanzigsten Juni'],
+      ['years', 'neunzehnhundertneunzig', '1990 = 19 hundred 90; 2026 = zweitausendsechsundzwanzig', '', 'Ich bin 1990 geboren.'], ['clock', 'halb drei = 2:30', 'halb = half TO the next hour', '', 'Es ist halb drei.']] }
+  };
+  const NTK_LIST = { Verb: 'Irregular verbs', Adjective: 'Adjectives', Preposition: 'Prepositions', 'Question word': 'W-words', Conjunction: 'Conjunctions', Adverb: 'Time words' };
+  function needToKnow(t) {
+    const L = NTK_EXTRA[t] || (NTK_LIST[t] && Object.assign({ name: NTK_LIST[t] }, DW.data.lists[NTK_LIST[t]]));
+    if (!L || !L.items) return '';
+    const card = x => `<div class="ntk-i" style="border-top-color:${L.c}"><div class="row between"><b>${DW.esc(x[0])}</b><button class="btn icon ghost sm" data-say="${DW.esc(x[0].replace(/[?\/–-]/g, ' ') + '. ' + (x[4] || ''))}" aria-label="Listen">🔊</button></div><div>${DW.esc(x[1])}</div>${x[2] ? `<div class="ntk-f" style="color:${L.c}">${DW.esc(x[2])}</div>` : ''}${x[3] ? `<div class="small muted">↔ ${DW.esc(x[3])}</div>` : ''}${x[4] ? `<div class="small muted">${DW.esc(x[4])}</div>` : ''}</div>`;
+    let body;
+    if (t === 'Preposition') { const gr = {}; L.items.forEach(x => { const k = x[2].replace(/wo\? Dativ · wohin\? Akkusativ/, 'Two-way (Wechselpräpositionen)'); (gr[k] = gr[k] || []).push(x); }); body = Object.keys(gr).map(k => `<div class="vsub"><div class="vsub-h" style="color:${L.c}">${DW.esc(k)} <span>${gr[k].length}</span></div><div class="ntk-g">${gr[k].map(card).join('')}</div></div>`).join(''); }
+    else body = `<div class="ntk-g">${L.items.map(card).join('')}</div>`;
+    return `<section class="card ntk" data-grp="need"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${L.c}">⭐ Need to know · ${DW.esc(L.name)}</h3><span class="tag" style="background:color-mix(in srgb, ${L.c} 14%, var(--card));color:${L.c}">${L.items.length}</span></div>${body}</section>`;
   }
+  function wordLists(st) { return allWords(st); }
   function studyLists(st) {
     const L = DW.data.lists[st.list];
     const tabs = `<div class="row" style="gap:8px">${Object.keys(DW.data.lists).map(k => `<button class="chip ${k === st.list ? 'on' : ''}" data-act="list" data-v="${k}">${k}</button>`).join('')}</div>`;
@@ -323,7 +357,7 @@
         const tabs = [['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['list', 'Word lists', 'all words by type'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
         let body = '';
         st._vctl = ''; let typeRow = '';
-        if (st.view === 'list') { body = wordLists(st); if (body.startsWith('<div class="card vfbar">') && body.includes('vf-row2')) { const e = body.indexOf('</div></div>') + 12; typeRow = body.slice(0, e); body = body.slice(e); } st._vctl = `<div class="seg"><button class="${(st.lmode || 'all') === 'all' ? 'on' : ''}" data-act="lmode" data-v="all">All words</button><button class="${st.lmode === 'study' ? 'on' : ''}" data-act="lmode" data-v="study">Study lists</button></div>${(st.lmode || 'all') === 'all' ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }
+        if (st.view === 'list') { body = wordLists(st); if (body.startsWith('<div class="card vfbar">') && body.includes('vf-row2')) { const e = body.indexOf('</div></div>') + 12; typeRow = body.slice(0, e); body = body.slice(e); } st._vctl = `${true ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }
         else if (st.view === 'prac') body = DW.vpractice.view(st, pool => filtered(pool));
         else if (st.view === 'write') body = writeView(st, filtered('all'));
         else if (st.view === 'rev') {

@@ -134,34 +134,45 @@
   }
 
 
-  /* filter box at the top of a Netzwerk grammar page */
+  /* filter box at the top of every grammar page (same pattern as Vocabulary) */
+  const KINDS = [['Verbs', ['verb', 'rules-verb', 'modal', 'imp', 'konj', 'passiv', 'vprep']], ['Nouns & articles', ['noun', 'art']], ['Pronouns', ['pron', 'refl', 'rel']],
+    ['Adjectives & comparison', ['adj', 'comp']], ['Prepositions', ['prep']], ['Sentences & conjunctions', ['sent', 'conn']]];
+  const kindOf = t => { const m = (t && t.mt || [])[0]; const k = KINDS.find(x => x[1].includes(m)); return k ? k[0] : 'Other'; };
+  const overview = st => st.src === 'ga' || st.ch === 'all' || st.lv === 'all';
   function gbar(st, tabs) {
-    const { lv, ch } = st;
+    const { lv, ch } = st, ga = st.src === 'ga', ov = overview(st);
+    const seg = (act, cur, opts, title) => `<div class="seg" title="${title}">${opts.map(o => `<button class="${cur === o[0] ? 'on' : ''}" data-act="${act}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
     return `
       <div class="sticky-bar vbar"><div class="row">
-        <div class="seg" role="tablist">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
-        ${st._subseg || ''}${st.ch === 'all' ? `<div class="seg" title="How to group the topics"><button class="${st.gby !== 'kind' ? 'on' : ''}" data-act="gby" data-v="chapter">by chapter</button><button class="${st.gby === 'kind' ? 'on' : ''}" data-act="gby" data-v="kind">by kind</button></div>` : ''}
-        <select class="in" data-onchange="glv" aria-label="Level" style="width:82px">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="GA">GA</option></select>
-        <select class="in" data-onchange="gch" aria-label="Chapter" style="max-width:230px"><option value="all" ${ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>
-        ${st.tab === 'learn' || ch === 'all' ? `<input class="in" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics" style="flex:0 1 150px;min-width:110px;width:150px">` : ''}
+        ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'Grammatik Aktiv']], 'Which book')}
+        ${!ga && !ov && tabs ? seg('tab', st.tab, tabs, 'What to do') : ''}
+        ${st._subseg || ''}
+        ${!ga && ov ? seg('gby', st.gby === 'kind' ? 'kind' : 'chapter', [['chapter', 'by chapter'], ['kind', 'by kind']], 'How to group the topics') : ''}
+        <select class="in" data-onchange="glv" aria-label="Level" style="width:auto">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${lv === 'all' ? 'selected' : ''}>All levels</option></select>
+        ${!ga && lv !== 'all' ? `<select class="in" data-onchange="gch" aria-label="Chapter" style="max-width:230px"><option value="all" ${ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>` : ''}
+        ${ov ? `<select class="in" data-onchange="gkind" aria-label="Kind of grammar" style="width:auto"><option value="all">All kinds</option>${KINDS.map(k => k[0]).concat('Other').map(k => `<option ${st.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>` : ''}
+        ${st.tab === 'learn' || ov ? `<input class="in" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics" style="flex:0 1 150px;min-width:110px;width:150px">` : ''}
         <span data-trslot class="trslot"></span>
       </div></div>`;
   }
 
-  /* ---------- all chapters of a level: every topic in order, grouped by chapter or by kind ---------- */
-  const KINDS = [['Verbs', ['verb', 'rules-verb', 'modal', 'imp', 'konj', 'passiv', 'vprep']], ['Nouns & articles', ['noun', 'art']], ['Pronouns', ['pron', 'refl', 'rel']],
-    ['Adjectives & comparison', ['adj', 'comp']], ['Prepositions', ['prep']], ['Sentences & conjunctions', ['sent', 'conn']]];
-  const kindOf = t => { const m = (t.mt || [])[0]; const k = KINDS.find(x => x[1].includes(m)); return k ? k[0] : 'Other'; };
+  /* ---------- overview: Grammatik Aktiv in book order, or Netzwerk topics by chapter / by kind ---------- */
   function allMain(st) {
-    const { lv } = st, n = (DW.data.chapters[lv] || []).length, seen = new Set(), items = [];
-    for (let c = 1; c <= n; c++) chapterTopics(lv, c).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); items.push(Object.assign({ ch: c }, x)); } });
+    const lvs = st.lv === 'all' ? DW.LEVELS : [st.lv], ga = st.src === 'ga', seen = new Set();
+    let items = [];
+    if (ga) items = DW.data.ga.filter(g => lvs.includes(g.lv) && T()['ga' + g.n]).map(g => ({ id: 'ga' + g.n, names: null, t: T()['ga' + g.n], lvl: g.lv, n: g.n }));
+    else lvs.forEach(l => { const n = (DW.data.chapters[l] || []).length; for (let c = 1; c <= n; c++) chapterTopics(l, c).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); items.push(Object.assign({ ch: c, lvl: l }, x)); } }); });
+    const total = items.length;
+    if (st.kind && st.kind !== 'all') items = items.filter(x => kindOf(x.t) === st.kind);
     const groups = [];
-    if (st.gby === 'kind') KINDS.map(k => k[0]).concat('Other').forEach(k => { const l = items.filter(x => kindOf(x.t) === k); if (l.length) groups.push([k, l]); });
-    else for (let c = 1; c <= n; c++) { const l = items.filter(x => x.ch === c); if (l.length) groups.push([`Kapitel ${c} · ${DW.chapterTitle(lv, c)}`, l]); }
+    if (ga) lvs.forEach(l => { const g = items.filter(x => x.lvl === l); if (g.length) groups.push([`${l} · Grammatik Aktiv ${g[0].n}–${g[g.length - 1].n}`, g]); });
+    else if (st.gby === 'kind') KINDS.map(k => k[0]).concat('Other').forEach(k => { const g = items.filter(x => kindOf(x.t) === k); if (g.length) groups.push([k, g]); });
+    else lvs.forEach(l => { for (let c = 1; c <= 12; c++) { const g = items.filter(x => x.lvl === l && x.ch === c); if (g.length) groups.push([`${l} · Kapitel ${c} · ${DW.chapterTitle(l, c)}`, g]); } });
     let i = 0;
-    const body = st.tab !== 'learn' ? '<div class="card empty">Choose one chapter for Grammatik Aktiv and Exercises — “All chapters” shows the explanations (Learn).</div>'
-      : groups.map(([h, l]) => `<h3 class="gsec">${DW.esc(h)} <span class="small muted">${l.length} topic${l.length > 1 ? 's' : ''}</span></h3>` + l.map(x => topicCard(x.id, x.names, lv, ++i)).join('')).join('');
-    return DW.html`<section class="band vband" data-slim="1"><h1>${lv} · All chapters</h1><span class="vb-count">${items.length} grammar topics</span></section>
+    const body = groups.length ? groups.map(([h, g]) => `<h3 class="gsec">${DW.esc(h)} <span class="small muted">${g.length} topic${g.length > 1 ? 's' : ''}</span></h3>` + g.map(x => topicCard(x.id, x.names, x.lvl, ga ? x.n : ++i)).join('')).join('')
+      : '<div class="card empty">No topics of this kind here.</div>';
+    const title = ga ? `Grammatik Aktiv · ${st.lv === 'all' ? 'all levels' : st.lv}` : `${st.lv === 'all' ? 'All levels' : st.lv} · All chapters`;
+    return DW.html`<section class="band vband" data-slim="1"><h1>${title}</h1><span class="vb-count">${items.length === total ? total : items.length + ' of ' + total} topics</span></section>
       ${gbar(st, [['learn', '① Learn'], ['ga', '② Grammatik Aktiv'], ['ex', '③ Exercises']])}
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
   }
@@ -228,15 +239,18 @@
     render(el, params) {
       const cur = DW.current(), ui = DW.store.get('grammarUI', {});
       let jump = null; if (params.tab && params.tab.includes('#')) { [params.tab, jump] = params.tab.split('#'); }
-      const st = { lv: params.lv || ui.lv || cur.lv, ch: params.ch === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', n: +(params.n || ui.n || 0), tab: params.tab || ui.tab || 'learn', sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
+      const st = { lv: params.lv || (params.src ? ui.lv : '') || ui.lv || cur.lv, ch: params.ch === 'all' || params.lv === 'all' ? 'all' : +(params.ch || cur.ch), gby: ui.gby || 'chapter', src: params.src === 'ga' ? 'ga' : 'nw', kind: ui.kind || 'all', n: +(params.n || ui.n || 0), tab: params.tab || ui.tab || 'learn', sub: params.sub || ui.sub || 'KB', blk: 0, rk: 0, ans: {}, checked: {}, open: {} };
+      if (st.src === 'ga' && (st.lv === 'GA' || !st.lv)) st.lv = 'A1';
       if (st.lv === 'GA' && !st.n) st.n = 1;
       if (st.lv !== 'GA') st.n = 0;
-      const save = () => DW.store.set('grammarUI', { lv: st.lv, n: st.n, tab: st.tab, sub: st.sub, gby: st.gby });
+      const save = () => DW.store.set('grammarUI', { lv: st.lv === 'GA' ? ui.lv : st.lv, n: st.n, tab: st.tab, sub: st.sub, gby: st.gby, kind: st.kind });
       function draw() {
         save();
         const g = st.lv === 'GA' ? DW.data.ga[st.n - 1] : null;
-        const head = DW.colHead(g ? { book: 'Grammatik Aktiv', kind: 'Level ' + g.lv, num: st.n, name: (T()['ga' + st.n] || {}).t } : { book: 'Netzwerk neu ' + st.lv, kind: 'Grammar', num: st.ch === 'all' ? '' : st.ch, name: st.ch === 'all' ? 'All chapters' : DW.chapterTitle(st.lv, st.ch) });
-        el.innerHTML = DW.withCol(head, DW.colMini() ? '' : sidebar(st), st.lv === 'GA' ? gaMain(st) : st.ch === 'all' ? allMain(st) : chapterMain(st));
+        const ov = st.lv !== 'GA' && overview(st);
+        const head = DW.colHead(g ? { book: 'Grammatik Aktiv', kind: 'Level ' + g.lv, num: st.n, name: (T()['ga' + st.n] || {}).t } : ov ? { book: st.src === 'ga' ? 'Grammatik Aktiv' : 'Netzwerk neu', kind: 'Grammar', num: '', name: 'Overview' } : { book: 'Netzwerk neu ' + st.lv, kind: 'Grammar', num: st.ch, name: DW.chapterTitle(st.lv, st.ch) });
+        const sideSt = Object.assign({}, st, { lv: st.src === 'ga' ? 'GA' : st.lv === 'all' ? 'A1' : st.lv });
+        el.innerHTML = DW.withCol(head, DW.colMini() ? '' : sidebar(sideSt), st.lv === 'GA' ? gaMain(st) : ov ? allMain(st) : chapterMain(st));
       }
       const qsFor = id => {
         if (id.startsWith('ga-')) return T()['ga' + id.slice(3)].q;
@@ -251,7 +265,9 @@
       }), {
         lv: b => DW.go('grammar', b.dataset.v === 'GA' ? { lv: 'GA', n: st.n || 1 } : { lv: b.dataset.v, ch: b.dataset.v === cur.lv ? cur.ch : 1 }),
         tab: b => { st.tab = b.dataset.v; draw(); },
-        glv: s => DW.go('grammar', s.value === 'GA' ? { lv: 'GA', n: st.n || 1 } : { lv: s.value, ch: s.value === cur.lv ? cur.ch : 1 }),
+        glv: s => DW.go('grammar', st.src === 'ga' ? { src: 'ga', lv: s.value } : s.value === 'all' ? { lv: 'all', ch: 'all' } : st.ch === 'all' ? { lv: s.value, ch: 'all' } : { lv: s.value, ch: s.value === cur.lv ? cur.ch : 1 }),
+        gsrc: b => DW.go('grammar', b.dataset.v === 'ga' ? { src: 'ga', lv: DW.LEVELS.includes(st.lv) || st.lv === 'all' ? st.lv : 'A1' } : { lv: DW.LEVELS.includes(st.lv) ? st.lv : cur.lv, ch: st.lv === 'all' ? 'all' : cur.ch }),
+        gkind: s => { st.kind = s.value; draw(); },
         gch: s => DW.go('grammar', { lv: st.lv, ch: s.value }),
         gq: i => { st.gq = i.value; const q = i.value.trim().toLowerCase(); el.querySelectorAll('section.topic').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; }); },
         sub: b => { st.sub = b.dataset.v; draw(); },

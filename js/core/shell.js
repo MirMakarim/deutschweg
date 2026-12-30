@@ -1,3 +1,15 @@
+DW.ICONS = {
+  home: ['#2563EB', '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
+  plan: ['#0E7490', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>'],
+  grammar: ['#7C3AED', '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/><path d="M9 8h6M9 11h4"/>'],
+  vocab: ['#BE185D', '<path d="M4 18l4-12 4 12"/><path d="M5.5 14h5"/><path d="M15 10h4a2 2 0 010 4h-4v-8h3a2 2 0 010 4"/>'],
+  skills: ['#B45309', '<path d="M4 13a8 8 0 0116 0"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/>'],
+  cheats: ['#047857', '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>'],
+  notes: ['#C2410C', '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'],
+  answers: ['#15803D', '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'],
+  settings: ['#475569', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'],
+  account: ['#0284C7', '<path d="M7 18a5 5 0 01-.5-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/><path d="M12 16v-5M9.5 13.5L12 11l2.5 2.5"/>']
+};
 /* full screen: hides the browser's address bar, tabs and bookmarks (Esc or the same button to leave) */
 DW.fs = (() => {
   const d = document, el = d.documentElement;
@@ -29,7 +41,7 @@ DW.shell = {
     const cur = DW.current();
     side.innerHTML = DW.html`
       <div class="brand"><span class="bn">Deutsch<b>Weg</b></span>${DW.fs.ok ? `<button class="tg fstg" data-act="fullscreen" title="Full screen — hides the browser bars (Esc to leave)" aria-label="Full screen"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}<button class="tg coltg" data-act="toggle" title="Collapse or expand menu" aria-label="Collapse or expand menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}"><span class="ic" aria-hidden="true">${m[2]}</span><span class="lb">${m[1]}</span></a>`)}
+      ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}">${DW.ICONS[m[0]] ? `<span class="ic svg" aria-hidden="true" style="--ic:${DW.ICONS[m[0]][0]}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DW.ICONS[m[0]][1]}</svg></span>` : `<span class="ic" aria-hidden="true">${m[2]}</span>`}<span class="lb">${m[1]}</span></a>`)}
       <div class="foot">${this.foot()}</div>`;
     if (DW.store.get('mini', false)) document.body.classList.add('mini');
     if (DW.translate) DW.translate.render();

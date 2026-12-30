@@ -476,6 +476,15 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .gsec { margin: 8px 2px -4px; font-size: 18px; color: var(--ink); display: flex; gap: 10px; align-items: baseline; }
 .vbar select[data-onchange=gch] { max-width: 230px !important; flex: 0 1 230px !important; }
 .zoned .scrollzone { border-radius: 16px; }
+/* Word lists: kinds inside a chapter, and "Need to know" */
+.vsub + .vsub { margin-top: 12px; }
+.vsub-h { font-weight: 700; font-size: 14px; margin: 4px 0 8px; display: flex; gap: 8px; align-items: center; }
+.vsub-h span { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.ntk { border: 1.5px dashed var(--line); }
+.ntk-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.ntk-i { border: 1px solid var(--line); border-top: 4px solid; border-radius: 12px; padding: 10px 12px; background: var(--card); display: flex; flex-direction: column; gap: 3px; }
+.ntk-i b { font-size: 17px; }
+.ntk-f { font-weight: 600; font-size: 14px; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
