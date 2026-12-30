@@ -39,7 +39,16 @@
     size();
     const y = DW._zoneTop ? 0 : (mem[key] || 0); DW._zoneTop = false;
     if (y) z.scrollTop = y;
-    z.addEventListener('scroll', () => { z._y = z.scrollTop; }, { passive: true });
+    // Grammar and Vocabulary: the chapter header slides away while you scroll down, and comes back at the top
+    const hidePage = /^#\/(grammar|vocab)\b/.test(location.hash);
+    root.classList.remove('hdr-off');
+    z.addEventListener('scroll', () => {
+      z._y = z.scrollTop;
+      if (!hidePage) return;
+      const off = root.classList.contains('hdr-off');
+      if (!off && z.scrollTop > 80) { root.classList.add('hdr-off'); setTimeout(size, 230); }
+      else if (off && z.scrollTop < 8) { root.classList.remove('hdr-off'); setTimeout(size, 230); }
+    }, { passive: true });
   }
   DW.zoneTop = () => { DW._zoneTop = true; if (zone) zone.scrollTop = 0; window.scrollTo(0, 0); };
   const start = () => {
