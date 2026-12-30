@@ -92,7 +92,7 @@
     ['+ Genitiv (B1)', C.gen, 'wegen · trotz · während · statt · innerhalb · außerhalb', 'wegen des Regens']];
 
   DW.prepVisual = () => {
-    const panel = (w, en, ex, svg, c, tag, lv = 'A1') => `<figure class="pv-p" style="--c:${c}" data-say="${esc(ex)}" title="Click to listen: ${esc(ex)}">
+    const panel = (w, en, ex, svg, c, tag, lv = 'A1') => `<figure class="pv-p" style="--c:${c}" data-ex="${esc(ex)}" tabindex="0" role="button" title="Click to see it big and hear the example">
       <svg viewBox="0 0 120 100" role="img" aria-label="${esc(w)}: ${esc(en)}">${arrowDef(c)}${svg}</svg>
       <figcaption><span class="pv-top"><b>${esc(w)}</b><span class="pv-lv">${lv}</span></span>${tag ? `<span class="pv-tag">${tag}</span>` : ''}<span class="pv-en">${esc(en)}</span><span class="pv-ex">${esc(ex)}</span></figcaption></figure>`;
     return `<section class="card ntk prepv" data-grp="need"><div class="row between" style="margin-bottom:4px"><h3 style="margin:0;color:${C.two}">⭐ Prepositions in pictures</h3><span class="small muted">Click a picture to hear the example</span></div>
@@ -106,4 +106,21 @@
       ${timeLine()}
     </section>`;
   };
+
+  /* click a picture: see it big, hear the example (Esc or click outside to close) */
+  function zoom(fig) {
+    const c = getComputedStyle(fig).getPropertyValue('--c'), ex = fig.dataset.ex, cap = fig.querySelector('figcaption').innerHTML;
+    const o = document.createElement('div'); o.className = 'prepzoom'; o.style.setProperty('--c', c);
+    o.innerHTML = `<div class="pz-box" role="dialog" aria-modal="true" aria-label="Preposition picture"><button class="pz-x" aria-label="Close">✕</button>
+      <div class="pz-svg">${fig.querySelector('svg').outerHTML}</div><div class="pz-cap">${cap}</div>
+      <button class="btn primary pz-say" data-say="${esc(ex)}">🔊 ${esc(ex)}</button></div>`;
+    const close = () => { o.remove(); removeEventListener('keydown', key); fig.focus(); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    o.addEventListener('click', e => { if (e.target === o || e.target.closest('.pz-x')) close(); });
+    addEventListener('keydown', key);
+    document.body.appendChild(o); o.querySelector('.pz-x').focus();
+    if (DW.say) DW.say(ex); else o.querySelector('.pz-say').click();
+  }
+  document.addEventListener('click', e => { const f = e.target.closest('.pv-p'); if (f && !e.target.closest('.prepzoom')) zoom(f); });
+  document.addEventListener('keydown', e => { const f = e.target.closest && e.target.closest('.pv-p'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zoom(f); } });
 })();

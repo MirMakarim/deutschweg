@@ -657,6 +657,15 @@ body.locked .shell { display: none; }
 @media (max-width: 760px) { .pvbar { gap: 6px; padding: 6px 8px; } .pvname { display: none; } .pvbody { padding: 6px; } .pvbar a { display: none; } .gbox { padding: 20px; } }
 .pv-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .pv-lv { font-size: 10.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; }
+/* preposition picture, big */
+.prepzoom { position: fixed; inset: 0; z-index: 9000; background: rgba(15,23,42,.55); display: grid; place-items: center; padding: 20px; }
+.pz-box { position: relative; background: var(--card); border-radius: 18px; border-top: 8px solid var(--c); padding: 18px 22px 20px; width: min(560px, 94vw); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.pz-svg svg { width: 100%; height: auto; display: block; border-radius: 12px; background: color-mix(in srgb, var(--c) 6%, #fff); }
+.pz-cap { display: flex; flex-direction: column; gap: 4px; }
+.pz-cap .pv-top b { font-size: 30px; color: var(--c); } .pz-cap .pv-lv { font-size: 13px; }
+.pz-cap .pv-tag { font-size: 13px; padding: 1px 8px; } .pz-cap .pv-en { font-size: 16px; } .pz-cap .pv-ex { font-size: 17px; }
+.pz-x { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 16px; }
+.pz-say { align-self: flex-start; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
