@@ -322,8 +322,8 @@
         const nLearned = Object.keys(st.learned).filter(k => k.startsWith(st.lv)).length, nStill = Object.keys(st.still).filter(k => k.startsWith(st.lv)).length;
         const tabs = [['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['list', 'Word lists', 'all words by type'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
         let body = '';
-        st._vctl = '';
-        if (st.view === 'list') { body = wordLists(st); st._vctl = `<div class="seg"><button class="${(st.lmode || 'all') === 'all' ? 'on' : ''}" data-act="lmode" data-v="all">All words</button><button class="${st.lmode === 'study' ? 'on' : ''}" data-act="lmode" data-v="study">Study lists</button></div>${(st.lmode || 'all') === 'all' ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }
+        st._vctl = ''; let typeRow = '';
+        if (st.view === 'list') { body = wordLists(st); if (body.startsWith('<div class="card vfbar">') && body.includes('vf-row2')) { const e = body.indexOf('</div></div>') + 12; typeRow = body.slice(0, e); body = body.slice(e); } st._vctl = `<div class="seg"><button class="${(st.lmode || 'all') === 'all' ? 'on' : ''}" data-act="lmode" data-v="all">All words</button><button class="${st.lmode === 'study' ? 'on' : ''}" data-act="lmode" data-v="study">Study lists</button></div>${(st.lmode || 'all') === 'all' ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }
         else if (st.view === 'prac') body = DW.vpractice.view(st, pool => filtered(pool));
         else if (st.view === 'write') body = writeView(st, filtered('all'));
         else if (st.view === 'rev') {
@@ -385,6 +385,7 @@
               <span data-trslot class="trslot"></span>
             </div>
           </div>
+          ${typeRow}
           <div role="tablist" class="vtabs">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
 
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>

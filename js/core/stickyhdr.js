@@ -24,7 +24,7 @@
     if (zone) mem[key] = zone._y || 0;
     zone = null;
     if (home || small()) { root.classList.remove('zoned'); return; }
-    const anchor = view.querySelector('.vfbar:has(.vf-row2)') || view.querySelector('.sticky-bar') || view.querySelector('.colhdr') || view.querySelector('.page > section.band');
+    const anchor = view.querySelector(':scope .page .vfbar:has(.vf-row2):not(.scrollzone *)') || view.querySelector('.sticky-bar') || view.querySelector('.colhdr') || view.querySelector('.page > section.band');
     if (!anchor || !anchor.parentElement) { root.classList.remove('zoned'); return; }
     const z = document.createElement('div'); z.className = 'scrollzone';
     let n = anchor.nextSibling; const move = [];
