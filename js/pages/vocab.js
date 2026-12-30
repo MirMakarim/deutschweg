@@ -403,7 +403,7 @@
         rlv: s => set({ rlv: s.value, rch: 'all', shown: PAGE }),
         rch: s => set({ rch: s.value, shown: PAGE }),
         colmini: () => { DW.toggleColMini(); draw(); },
-        chsel: b => { set({ allLv: false, ch: b.dataset.v, sec: 'all', shown: PAGE }); window.scrollTo(0, 0); },
+        chsel: b => { set({ allLv: false, ch: b.dataset.v, sec: 'all', shown: PAGE }); DW.zoneTop && DW.zoneTop(); window.scrollTo(0, 0); },
         clearf: () => set({ type: 'All', src: 'all', q: '', onlyStill: false, shown: PAGE }),
         secsel: s => set({ sec: s.value, shown: PAGE }),
         typesel: s => set({ type: s.value, shown: PAGE }),

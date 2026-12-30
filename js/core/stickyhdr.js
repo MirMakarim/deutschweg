@@ -1,34 +1,53 @@
 /* ============================================================
-   FIXED HEADERS — while you scroll, the page header stays at the top,
-   the filter box stays right under it, and on Grammar the header of the
-   topic you are reading stays under the filter box (slimmed down),
-   until the next topic takes its place.
+   SEPARATE HEADER · FILTER · CONTENT (laptop and wider)
+   The page header and the filter box stay where they are; only the
+   content below them scrolls, inside its own area. Nothing slides
+   under the filter box any more. On Grammar the header of the topic
+   you are reading stays at the top of that content area.
+   On phones the whole page scrolls as usual.
    ============================================================ */
 (() => {
-  const root = document.documentElement;
-  let raf = 0;
-  function measure() {
-    raf = 0;
+  const root = document.documentElement, mem = {};
+  let zone = null, key = '';
+  const small = () => innerWidth <= 760;
+  function size() {
+    if (!zone || !zone.isConnected) return;
+    const top = zone.getBoundingClientRect().top + window.scrollY;
+    zone.style.height = Math.max(240, innerHeight - top - 14) + 'px';
+    const side = document.querySelector('#view .colside');
+    if (side) side.style.maxHeight = Math.max(240, innerHeight - side.getBoundingClientRect().top - window.scrollY - 14) + 'px';
+  }
+  function setup() {
     const view = document.getElementById('view'); if (!view) return;
     const home = /^#\/?(home)?(\?|$)/.test(location.hash || '#/home');
-    const small = innerWidth <= 760, hdr = home || small ? null : view.querySelector('.colhdr') || view.querySelector('.page > section.band, section.band');
-    view.querySelectorAll('.stickhdr').forEach(x => { if (x !== hdr) x.classList.remove('stickhdr'); });
-    if (hdr) hdr.classList.add('stickhdr');
-    const top0 = parseFloat(getComputedStyle(root).getPropertyValue('--top0')) || 0;
-    const hh = hdr ? hdr.getBoundingClientRect().height + 8 : 0;
-    const bar = view.querySelector('.sticky-bar');
-    const bh = bar && !small ? bar.getBoundingClientRect().height + 1 : 0;
-    // only write when the size really changed — writing on every scroll made the page flicker
-    const H = Math.round(hh) + 'px', B = Math.round(bh) + 'px';
-    if (root.style.getPropertyValue('--hdr-h') !== H) root.style.setProperty('--hdr-h', H);
-    if (root.style.getPropertyValue('--bar-h') !== B) root.style.setProperty('--bar-h', B);
+    if (zone && zone.isConnected) return;            // already done for this render
+    if (zone) mem[key] = zone._y || 0;
+    zone = null;
+    if (home || small()) { root.classList.remove('zoned'); return; }
+    const anchor = view.querySelector('.sticky-bar') || view.querySelector('.colhdr') || view.querySelector('.page > section.band');
+    if (!anchor || !anchor.parentElement) { root.classList.remove('zoned'); return; }
+    const z = document.createElement('div'); z.className = 'scrollzone';
+    let n = anchor.nextSibling; const move = [];
+    while (n) { move.push(n); n = n.nextSibling; }
+    if (anchor.classList.contains('colhdr')) {      // chapter pages without a filter box: content = the body next to the column
+      const rest = view.querySelector('.colrest'); if (!rest) return;
+      [...rest.childNodes].forEach(c => z.appendChild(c)); rest.appendChild(z);
+    } else { move.forEach(c => z.appendChild(c)); anchor.after(z); }
+    zone = z; key = location.hash.split('?')[0] + '|' + location.hash;
+    root.classList.add('zoned');
+    window.scrollTo(0, 0);
+    size();
+    const y = DW._zoneTop ? 0 : (mem[key] || 0); DW._zoneTop = false;
+    if (y) z.scrollTop = y;
+    z.addEventListener('scroll', () => { z._y = z.scrollTop; }, { passive: true });
   }
-  const ask = () => { if (!raf) raf = requestAnimationFrame(measure); };
+  DW.zoneTop = () => { DW._zoneTop = true; if (zone) zone.scrollTop = 0; window.scrollTo(0, 0); };
   const start = () => {
     const v = document.getElementById('view'); if (!v) return setTimeout(start, 50);
-    new MutationObserver(ask).observe(v, { childList: true, subtree: true });
-        addEventListener('resize', ask);
-    ask();
+    new MutationObserver(() => { if (!zone || !zone.isConnected) setup(); else size(); }).observe(v, { childList: true, subtree: true });
+    addEventListener('resize', () => { if (zone) { zone.style.height = ''; } zone = null; setup(); });
+    addEventListener('hashchange', () => { DW._zoneTop = true; });
+    setup();
   };
   start();
 })();

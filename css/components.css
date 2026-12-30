@@ -453,6 +453,15 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .topic-head.stuck { padding: 10px 16px; box-shadow: none; }
 .topic-head.stuck .tlinks, .topic-head.stuck .small, .topic-head.stuck .kicker { display: revert; }
 .topic-head.stuck h2 { font-size: 21px !important; }
+/* ---- header · filter · content as separate areas ---- */
+.zoned .scrollzone { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; padding: 2px 4px 24px 2px; scrollbar-gutter: stable; }
+.zoned .scrollzone .topic-head { top: 0 !important; }
+.zoned .stickhdr, .zoned .sticky-bar { position: relative !important; top: auto !important; box-shadow: none !important; }
+.zoned .sticky-bar.vbar { margin-bottom: 0; }
+.zoned .colside { top: 0 !important; }
+.zoned body { overflow: hidden; }
+.zoned .scrollzone { padding-top: 0; }
+.zoned .scrollzone .topic-head { top: -1px !important; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
