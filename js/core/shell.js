@@ -43,8 +43,12 @@ DW.shell = {
   /* bottom of the menu: signed-in account, current chapter, streak */
   foot() {
     const c = DW.current(), u = DW.user;
-    return (u ? `<a class="acct" href="#/account" title="Signed in as ${DW.esc(u.email)} · open Account">☁ <span>${DW.esc(u.email)}</span>${u.owner ? ' <span class="tag">owner</span>' : ''}</a>` : '')
-      + `Now: <b>${c.lv} · Kapitel ${c.ch}</b><br>Streak: ${DW.streak()} days`
+    // signed-in user as a round badge with initials + a short name; the full email shows on hover
+    const local = u ? u.email.split('@')[0] : '', parts = local.split(/[._\-+0-9]+/).filter(Boolean);
+    const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : local.slice(0, 2)).toUpperCase();
+    const short = parts.length ? parts[0][0].toUpperCase() + parts[0].slice(1) : local;
+    return (u ? `<a class="acct" href="#/account" title="${DW.esc(u.email)} · open Account"><span class="avatar" aria-hidden="true">${DW.esc(initials)}</span><span class="acct-t"><span class="acct-n">${DW.esc(short)}</span><span class="acct-r">${u.owner ? 'Owner' : 'Learner'} · signed in</span></span></a>` : '')
+      + `<span class="foot-info">Now: <b>${c.lv} · Kapitel ${c.ch}</b><br>Streak: ${DW.streak()} days</span>`
       + (DW.cloud ? `<button class="btn sm lgout" data-act="logout">⎋ Log out</button>` : '');
   },
   back(route = 'home', label = 'Back to dashboard') {
