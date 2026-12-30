@@ -139,7 +139,7 @@
     const tops = chapterTopics(lv, ch), info = (DW.data.chapinfo[lv] || {})[ch] || {};
     const gaList = [...new Set(tops.map(x => x.t.ga).filter(Boolean).concat(info.ga || []))].sort((a, b) => a - b);
     const tabs = [['learn', '① Learn'], ['ga', '② Grammatik Aktiv'], ['ex', '③ Exercises']];
-    let body = '';
+    let body = ''; st._subseg = '';
     if (st.tab === 'learn') {
       const L = DW.data.links;
       body = tops.map((x, i) => topicCard(x.id, x.names, lv, i + 1)).join('') + `<section class="grid g2">
@@ -167,10 +167,18 @@
             ? `<h3>Review quiz ${st.rk + 1}</h3><div class="small muted">6 questions from earlier chapters + 4 from this one. <button class="btn sm ghost" data-act="rnew">New set</button></div>${DW.quiz.view('R' + st.rk, reviewQuiz(lv, ch, X.earlier, st.rk), st)}`
             : `<h3>Block ${st.blk + 1} · ${DW.esc(B.t)}</h3>${DW.quiz.view('x' + st.blk, B.q, st)}`}</div>`;
       }
-      body = `<div class="tabs2" role="tablist">${subs.map(s => `<button class="${st.sub === s[0] ? 'on' : ''}" data-act="sub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>${sub}`;
+      st._subseg = `<div class="seg" title="Which exercises">${subs.map(s => `<button class="${st.sub === s[0] ? 'on' : ''}" data-act="sub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>`;
+      body = sub;
     }
     return DW.html`${DW.chapterBand(lv, ch, 'grammar')}
-      <div class="tabs2 stick" role="tablist" style="font-size:16px">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <div class="sticky-bar vbar"><div class="row">
+        <div class="seg" role="tablist">${tabs.map(t => `<button role="tab" class="${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+        ${st._subseg}
+        <select class="in" data-onchange="glv" aria-label="Level" style="width:82px">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="GA">GA</option></select>
+        <select class="in" data-onchange="gch" aria-label="Chapter" style="max-width:210px">${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>
+        ${st.tab === 'learn' ? `<input class="in" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics" style="flex:1 1 150px;min-width:130px">` : ''}
+        <span data-trslot class="trslot"></span>
+      </div></div>
       <div style="display:flex;flex-direction:column;gap:16px">${body}</div>`;
   }
 
@@ -216,6 +224,9 @@
       }), {
         lv: b => DW.go('grammar', b.dataset.v === 'GA' ? { lv: 'GA', n: st.n || 1 } : { lv: b.dataset.v, ch: b.dataset.v === cur.lv ? cur.ch : 1 }),
         tab: b => { st.tab = b.dataset.v; draw(); },
+        glv: s => DW.go('grammar', s.value === 'GA' ? { lv: 'GA', n: st.n || 1 } : { lv: s.value, ch: s.value === cur.lv ? cur.ch : 1 }),
+        gch: s => DW.go('grammar', { lv: st.lv, ch: s.value }),
+        gq: i => { st.gq = i.value; const q = i.value.trim().toLowerCase(); el.querySelectorAll('section.topic').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; }); },
         sub: b => { st.sub = b.dataset.v; draw(); },
         blk: b => { st.blk = b.dataset.i === 'R' ? 'R' : +b.dataset.i; draw(); },
         rnew: () => { st.rk++; draw(); },

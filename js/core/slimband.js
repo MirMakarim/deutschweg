@@ -41,7 +41,7 @@
       const wrap = bk.parentElement; bk.remove();
       if (wrap && wrap !== page && !wrap.textContent.trim() && !wrap.querySelector('button,select,a,input')) wrap.remove();
     }
-    const keepChip = chip && !tools.some(t => t.querySelector && t.querySelector('select,.seg'));
+    const keepChip = chip && !tools.some(t => t.querySelector && t.querySelector('select,.seg')) && !/^(Skills practice|Netzwerk neu · Lösungen)$/.test(kt);
     b.append(...[bb, h1, keepChip ? chip : null, right, pop].filter(Boolean));
   }
   const run = () => {

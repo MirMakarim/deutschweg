@@ -59,11 +59,14 @@
         const items = makeBlock(st.tab, st.lv, st.ch, st.b);
         el.innerHTML = DW.html`<div class="page">
           ${DW.shell.back()}
-          <section class="band row between"><div><div class="kicker">Skills practice</div><h1 style="margin-top:4px">Read · Write · Listen · Speak</h1><div class="sub small">Book exercises sorted by skill, plus 10 app blocks per skill (Extra).</div></div>
-            <div class="row"><div class="seg" style="background:rgba(255,255,255,.1);border-color:transparent">${DW.LEVELS.map(l => `<button class="${l === st.lv ? 'on' : ''}" data-act="lv" data-v="${l}" style="${l === st.lv ? 'background:#fff;color:var(--wine)' : 'color:#fff'}">${l}</button>`)}</div>
-            <label class="field" style="color:var(--lilac)">Chapter<select data-onchange="ch"><option value="all">Mixed (all chapters)</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>K${i + 1} · ${DW.esc(t)}</option>`)}</select></label></div></section>
+          <section class="band"><div class="kicker">Skills practice</div><h1>Read · Write · Listen · Speak</h1><div class="sub small">Book exercises sorted by skill, plus 10 app blocks per skill (Extra).</div></section>
+          <div class="sticky-bar vbar"><div class="row">
+            <div class="seg" title="Where the exercises come from">${[['KB', 'Kursbuch'], ['UB', 'Übungsbuch'], ['GA', 'Grammatik Aktiv'], ['X', 'Extra (app)']].map(s => `<button class="${st.src === s[0] ? 'on' : ''}" data-act="src" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>
+            <select class="in" data-onchange="slv" aria-label="Level" style="width:82px">${DW.LEVELS.map(l => `<option ${l === st.lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
+            <select class="in" data-onchange="ch" aria-label="Chapter" style="max-width:220px"><option value="all">Mixed (all chapters)</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`)}</select>
+            <span data-trslot class="trslot"></span>
+          </div></div>
           <div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${TABS.map(t => `<button class="tabbtn ${st.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}<a class="tabbtn" href="#/flash" style="display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--ink)">Flashcards ↗<span class="small" style="font-weight:500">vocab review</span></a></div>
-          <div class="tabs2">${[['KB', 'Kursbuch'], ['UB', 'Übungsbuch'], ['GA', 'Grammatik Aktiv'], ['X', 'Extra (app)']].map(s => `<button class="${st.src === s[0] ? 'on' : ''}" data-act="src" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>
           ${st.src === 'KB' || st.src === 'UB' ? (st.ch === 'all' ? '<div class="card empty">Choose a chapter to see the book exercises.</div>' : DW.bookList(st.lv, +st.ch, st.src, st, st.tab)) : st.src === 'GA' ? gaPart() : DW.html`
           <div class="grid" style="grid-template-columns:repeat(10,minmax(0,1fr));gap:6px">${[...Array(10)].map((_, b) => `<button class="tick ${sb[key(b)] ? 'on' : ''}" style="${b === st.b ? 'outline:2px solid var(--wine)' : ''}" data-act="blk" data-i="${b}">${sb[key(b)] ? '✓' : ''} ${b + 1}</button>`)}</div>
           <section class="card" style="display:flex;flex-direction:column;gap:4px">
@@ -99,6 +102,7 @@
         src: b => { st.src = b.dataset.v; draw(); },
         tab: b => { st.tab = b.dataset.v; st.b = 0; st.ans = {}; st.shown = {}; st.self = {}; st.heard = {}; draw(); },
         lv: b => { st.lv = b.dataset.v; st.ch = 'all'; st.ans = {}; st.shown = {}; draw(); },
+        slv: s => { st.lv = s.value; st.ch = 'all'; st.ans = {}; st.shown = {}; draw(); },
         ch: s => { st.ch = s.value; st.b = 0; st.ans = {}; st.shown = {}; draw(); },
         blk: b => { st.b = +b.dataset.i; st.ans = {}; st.shown = {}; st.self = {}; st.heard = {}; draw(); },
         pick: b => { st.ans[b.dataset.i] = b.dataset.v; draw(); },
