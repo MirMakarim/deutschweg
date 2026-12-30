@@ -211,7 +211,7 @@
   }
   const GORDER = ['der · masculine', 'die · feminine', 'das · neuter', 'Regular verbs', 'Irregular verbs', 'Modal verbs', 'Regular (schnell → schneller)', 'With umlaut (alt → älter)', 'Irregular comparison (gut → besser)', 'Akkusativ', 'Dativ', 'Two-way (Wechselpräpositionen)', 'Genitiv'];
   function allWords(st) {
-    const wlv = st.wlv || st.lv, wch = st.wch || 'all', by = st.wby || 'kind';
+    const wlv = st.allLv ? 'all' : st.lv, wch = st.allLv ? 'all' : (st.ch || 'all'), by = st.wby || 'kind';
     const lvs = wlv === 'all' ? DW.LEVELS : [wlv];
     const pool = [].concat(...lvs.map(l => DW.data.vocab[l] || [])).filter(w => (wch === 'all' || String(w.ch) === wch) &&
       (st.src === 'all' || w.src.includes(st.src)) && (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase())));
@@ -229,19 +229,13 @@
     const chOpts = wlv === 'all' ? [] : (DW.data.chapters[wlv] || []).map((t, i) => [String(i + 1), 'Kapitel ' + (i + 1) + ' · ' + t]).concat((DW.data.vocab[wlv] || []).some(w => !w.ch) ? [['0', 'Goethe extra words']] : []);
     // the kinds inside a chapter group, e.g. "12 regular · 5 irregular"
     const sub = list => { if (by !== 'chapter' || !['Verb', 'Adjective', 'Noun', 'Preposition'].includes(wt)) return ''; const c = {}; list.forEach(w => { const k = groupOf(w, 'chapter').split(' (')[0].replace(' · ', ' '); c[k] = (c[k] || 0) + 1; }); return Object.keys(c).map(k => `${c[k]} ${DW.esc(k.toLowerCase())}`).join(' · '); };
-    return `<div class="card vfbar">${st._lsub || ''}
-        <select class="in" data-onchange="wlv" aria-label="Level for the word list">${[['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['all', 'All levels']].map(o => `<option value="${o[0]}" ${wlv === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
-        <select class="in" data-onchange="wch" aria-label="Chapter for the word list" ${wlv === 'all' ? 'disabled' : ''} style="max-width:240px"><option value="all">All chapters</option>${chOpts.map(o => `<option value="${o[0]}" ${wch === o[0] ? 'selected' : ''}>${DW.esc(o[1])}</option>`).join('')}</select>
-        <div class="seg" title="Group the words"><button class="${by === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${by === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>
-        <span class="small muted" style="margin-left:auto">${pool.length} words · ${pool.filter(w => lk[w.id]).length} known</span>
-        <div class="vf-row2">${types.map(t => `<button class="typechip ${t === wt ? 'on' : ''}" data-act="wtype" data-v="${t}" style="border-color:${tcol(t)};${t === wt ? `background:${tcol(t)};color:#fff` : `background:${tbg(t)};color:var(--ink)`}">${t}${t === 'Question word' ? 's' : t.endsWith('s') ? '' : 's'} <b>${counts[t]}</b></button>`).join('')}</div></div>
+    return `<div class="card vfbar">
+        <div class="vf-row2"><span class="small muted vf-count">${pool.length} words · ${pool.filter(w => lk[w.id]).length} known</span>${types.map(t => `<button class="typechip ${t === wt ? 'on' : ''}" data-act="wtype" data-v="${t}" style="border-color:${tcol(t)};${t === wt ? `background:${tcol(t)};color:#fff` : `background:${tbg(t)};color:var(--ink)`}">${t}${t === 'Question word' ? 's' : t.endsWith('s') ? '' : 's'} <b>${counts[t]}</b></button>`).join('')}</div></div>
       ${keys.map(k => `<section class="card" style="padding:14px 16px" data-grp="${DW.esc(k)}"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${tcol(wt)}">${DW.esc(k)}</h3><span class="row small muted" style="gap:8px">${sub(g[k])}<span class="tag" style="background:${tbg(wt)};color:${tcol(wt)}">${g[k].length}</span></span></div>
         <div class="vgrid">${g[k].map(w => tile(w, false, many && by !== 'chapter')).join('')}</div></section>`).join('')}`;
   }
   function wordLists(st) {
-    const sub = `<div class="seg"><button class="${(st.lmode || 'all') === 'all' ? 'on' : ''}" data-act="lmode" data-v="all">All words</button><button class="${st.lmode === 'study' ? 'on' : ''}" data-act="lmode" data-v="study">Study lists</button></div>`;
-    if ((st.lmode || 'all') === 'all') { st._lsub = sub; return allWords(st); }
-    return `<div class="card vfbar">${sub}</div>` + studyLists(st);
+    return (st.lmode || 'all') === 'all' ? allWords(st) : studyLists(st);
   }
   function studyLists(st) {
     const L = DW.data.lists[st.list];
@@ -328,29 +322,27 @@
         const nLearned = Object.keys(st.learned).filter(k => k.startsWith(st.lv)).length, nStill = Object.keys(st.still).filter(k => k.startsWith(st.lv)).length;
         const tabs = [['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['list', 'Word lists', 'all words by type'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
         let body = '';
-        if (st.view === 'list') body = wordLists(st);
+        st._vctl = '';
+        if (st.view === 'list') { body = wordLists(st); st._vctl = `<div class="seg"><button class="${(st.lmode || 'all') === 'all' ? 'on' : ''}" data-act="lmode" data-v="all">All words</button><button class="${st.lmode === 'study' ? 'on' : ''}" data-act="lmode" data-v="study">Study lists</button></div>${(st.lmode || 'all') === 'all' ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }
         else if (st.view === 'prac') body = DW.vpractice.view(st, pool => filtered(pool));
         else if (st.view === 'write') body = writeView(st, filtered('all'));
         else if (st.view === 'rev') {
-          const rlv = st.rlv || st.lv, rch = rlv === 'all' ? 'all' : (st.rch || 'all'), rshow = st.rshow || 'known';
+          const rlv = st.allLv ? 'all' : st.lv, rch = st.allLv ? 'all' : st.ch, rshow = st.rshow || 'known';
           const L = st.learned, S = st.still;
           let ws = [].concat(...(rlv === 'all' ? DW.LEVELS : [rlv]).map(l => DW.data.vocab[l] || [])).filter(w => (rch === 'all' || String(w.ch) === rch) &&
             (st.src === 'all' || w.src.includes(st.src)) && (st.type === 'All' || w.t === st.type) && (!st.onlyStill || S[w.id]) &&
             (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase())));
           const nKnown = ws.filter(w => L[w.id]).length, nAllR = ws.length;
           if (rshow === 'known') ws = ws.filter(w => L[w.id]);
-          const chOpts = rlv === 'all' ? [] : (DW.data.chapters[rlv] || []).map((t, i) => `<option value="${i + 1}" ${rch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('') + ((DW.data.vocab[rlv] || []).some(w => !w.ch) ? `<option value="0" ${rch === '0' ? 'selected' : ''}>Goethe extra words</option>` : '');
-          body = `<div class="card vfbar"><div class="seg"><button class="${rshow === 'known' ? 'on' : ''}" data-act="rshow" data-v="known">✓ Known words · ${nKnown}</button><button class="${rshow === 'all' ? 'on' : ''}" data-act="rshow" data-v="all">All words · ${nAllR}</button></div>
-              <select class="in" data-onchange="rlv" aria-label="Level">${DW.LEVELS.map(l => `<option value="${l}" ${rlv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${rlv === 'all' ? 'selected' : ''}>All levels</option></select>
-              <select class="in" data-onchange="rch" aria-label="Chapter" ${rlv === 'all' ? 'disabled' : ''}><option value="all">All chapters</option>${chOpts}</select>
-              <div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div>
-              <span class="small muted" style="margin-left:auto">tap a word for details · ↩ back to Memorize · ✓ mark known</span></div>` +
+                    st._vctl = `<div class="seg"><button class="${rshow === 'known' ? 'on' : ''}" data-act="rshow" data-v="known">✓ Known · ${nKnown}</button><button class="${rshow === 'all' ? 'on' : ''}" data-act="rshow" data-v="all">All words · ${nAllR}</button></div><div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div>`;
+          body = "" +
             (ws.length ? (st.rview === 'map' ? reviewMap(ws) : st.rview === 'list' ? reviewList(ws, L) : `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show more (${ws.length - st.shown} left)</button>` : ''))
               : rshow === 'known' && nAllR ? `<div class="card empty">No known words in this selection yet. <button class="btn sm primary" data-act="rshow" data-v="all">Show all words</button></div>`
               : '<div class="card empty">No words match the filters. <button class="btn sm primary" data-act="clearf">Clear filters</button></div>');
         } else {
           const ws = filtered('mem');
-          body = `<div class="row between"><span class="small muted">${ws.length} words to learn${st.allLv ? ' · all levels' : ''} &nbsp;·&nbsp; <b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span><div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div></div>` +
+          st._vctl = `<div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div><span class="small muted">${ws.length} to learn · <b class="der">der</b> <b class="die">die</b> <b class="das">das</b></span>`;
+          body = "" +
             (ws.length ? (st.compact ? `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('')) + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>');
         }
@@ -377,7 +369,8 @@
               <span class="vb-right">${!allCh && (tops.length || info.line) ? `<button class="vb-info" data-act="vbinfo" aria-expanded="${!!st.vbinfo}">ⓘ What's in this chapter</button>` : ''}${tools}</span>
               ${st.vbinfo && !allCh ? `<div class="vb-pop">${info.line ? `<div>${DW.esc(info.line)}</div>` : ''}${tops.length ? `<div class="row" style="gap:6px;margin-top:6px">${tops.map(n => `<span class="bandtopic">${DW.esc(n)}</span>`).join('')}</div>` : ''}</div>` : ''}</section>`;
           })()}
-          <div class="sticky-bar">
+          <div class="sticky-bar vbar">
+            ${st._vctl ? `<div class="row vctl">${st._vctl}</div>` : ''}
             <div class="row">
               <select class="in" data-onchange="src" aria-label="Source">${[['all', 'All sources'], ['Goethe', 'In Goethe list'], ['Netzwerk', 'Netzwerk']].map(o => `<option value="${o[0]}" ${st.src === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
               <select class="in" data-onchange="sort" aria-label="Sort">${[['n', 'Book order'], ['sec', 'By section (1a, 1b…)'], ['az', 'A to Z'], ['type', 'Word type']].map(o => `<option value="${o[0]}" ${st.sort === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
