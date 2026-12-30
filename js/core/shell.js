@@ -1,3 +1,13 @@
+/* full screen: hides the browser's address bar, tabs and bookmarks (Esc or the same button to leave) */
+DW.fs = (() => {
+  const d = document, el = d.documentElement;
+  const ok = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const toggle = () => on() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  const mark = () => d.body && d.body.classList.toggle('isfs', on());
+  d.addEventListener('fullscreenchange', mark); d.addEventListener('webkitfullscreenchange', mark);
+  return { ok, on, toggle };
+})();
 /* ============================================================
    SHELL — left menu (collapsible) + back button helper.
    To add a menu item: add a line to MENU below.
@@ -18,7 +28,7 @@ DW.shell = {
     const side = document.getElementById('side');
     const cur = DW.current();
     side.innerHTML = DW.html`
-      <div class="brand"><span class="bn">Deutsch<b>Weg</b></span><button class="tg coltg" data-act="toggle" title="Collapse or expand menu" aria-label="Collapse or expand menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="brand"><span class="bn">Deutsch<b>Weg</b></span>${DW.fs.ok ? `<button class="tg fstg" data-act="fullscreen" title="Full screen — hides the browser bars (Esc to leave)" aria-label="Full screen"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}<button class="tg coltg" data-act="toggle" title="Collapse or expand menu" aria-label="Collapse or expand menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}"><span class="ic" aria-hidden="true">${m[2]}</span><span class="lb">${m[1]}</span></a>`)}
       <div class="foot">${this.foot()}</div>`;
     if (DW.store.get('mini', false)) document.body.classList.add('mini');
@@ -32,7 +42,7 @@ DW.shell = {
       top.querySelector('#mnav').onclick = () => document.body.classList.toggle('navopen');
       scrim.onclick = close; window.addEventListener('hashchange', close);
     }
-    DW.bind(side, { logout: async () => { if (DW.cloud && DW.cloud.logout) DW.cloud.logout(); }, toggle: () => { if (DW.isMobile()) return document.body.classList.remove('navopen'); document.body.classList.toggle('mini'); DW.store.set('mini', document.body.classList.contains('mini')); } });
+    DW.bind(side, { fullscreen: () => DW.fs.toggle(), logout: async () => { if (DW.cloud && DW.cloud.logout) DW.cloud.logout(); }, toggle: () => { if (DW.isMobile()) return document.body.classList.remove('navopen'); document.body.classList.toggle('mini'); DW.store.set('mini', document.body.classList.contains('mini')); } });
   },
   highlight(name) {
     const map = { flash: 'skills', write: 'vocab' };

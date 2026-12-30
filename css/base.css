@@ -80,3 +80,10 @@ table.t td { padding: 9px 12px; border-top: 1px solid var(--line); }
 .der { color: var(--der); } .die { color: var(--die); } .das { color: var(--das); }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 10px 18px; border-radius: 12px; z-index: 50; }
 @media (max-width: 900px) { .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .main { padding: 20px; } }
+.side .brand .fstg { margin-left: auto; margin-right: 6px; }
+.isfs .side .brand .fstg { background: var(--violet); color: #fff; border-color: var(--violet); }
+.mini .side .brand { flex-direction: column; gap: 8px; }
+.mini .side .brand .fstg { margin: 0; }
+.mini .side .fstg, .mini .side .fstg:hover { transform: none; }
+.side .brand .bn { margin-right: auto; }
+.side .brand .fstg { margin: 0 6px 0 8px; border-radius: 50%; }
