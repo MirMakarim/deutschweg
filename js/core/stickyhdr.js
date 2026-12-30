@@ -50,6 +50,15 @@
       else if (off && z.scrollTop < 8) { root.classList.remove('hdr-off'); setTimeout(size, 230); }
     }, { passive: true });
   }
+  // nothing outside the content area may scroll (scrollIntoView, find-in-page, focus): put it back at once
+  addEventListener('scroll', e => {
+    if (!root.classList.contains('zoned')) return;
+    const t = e.target;
+    if (t === document || t === document.documentElement || t === document.body) { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); return; }
+    if (!(t instanceof Element) || t === zone || (zone && zone.contains(t)) || t.closest('.colside')) return;
+    const o = getComputedStyle(t).overflowY;
+    if (o !== 'auto' && o !== 'scroll' && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; }
+  }, true);
   DW.zoneTop = () => { DW._zoneTop = true; if (zone) zone.scrollTop = 0; window.scrollTo(0, 0); };
   const start = () => {
     const v = document.getElementById('view'); if (!v) return setTimeout(start, 50);
