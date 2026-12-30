@@ -304,7 +304,6 @@
       const cur = DW.current();
       const st = Object.assign({ lv: cur.lv, ch: String(cur.ch), sec: 'all', src: 'all', type: 'All', sort: 'n', q: '', view: 'mem', list: 'Adjectives', still: false, rview: 'list', wi: 0, wmode: 'word', score: 0 },
         DW.store.get('vocabUI', {}), params.view ? { view: params.view } : {}, params.lv ? { lv: params.lv, ch: params.ch || '1', sec: 'all' } : {}, { open: {}, shown: PAGE, ans: '', checked: false, onlyStill: false });
-      if (st.ch === 'all') st.ch = '1';   // the 'All chapters' entry was removed
       const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview, compact: st.compact, allLv: st.allLv, wlv: st.wlv, wch: st.wch, wby: st.wby, wtype: st.wtype, lmode: st.lmode, pmode: st.pmode, pscope: st.pscope });
 
       function filtered(mode) {
@@ -345,7 +344,9 @@
             (ws.length ? (st.compact ? `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('')) + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>');
         }
-        const head = DW.colHead({ book: st.ch === '0' ? 'Goethe list' : 'Netzwerk neu ' + st.lv, kind: 'Vocabulary', num: st.ch === '0' ? 'G' : st.ch, name: st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
+        const allCh = st.ch === 'all' || st.allLv;
+        const head = DW.colHead({ book: st.allLv ? 'All levels' : st.ch === '0' ? 'Goethe list' : 'Netzwerk neu ' + st.lv, kind: 'Vocabulary', num: allCh ? '∑' : st.ch === '0' ? 'G' : st.ch, name: allCh ? 'All chapters' : st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
+        const nAll = st.allLv ? DW.LEVELS.reduce((n, l) => n + (DW.data.vocab[l] || []).length, 0) : lvWords.length;
         const side = `
           <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
             <div class="row between"><b style="font-weight:500;font-size:17px">Chapters</b><span class="row" style="gap:8px"><span class="small muted">${nLearned} known</span></span></div>
@@ -356,7 +357,8 @@
               ${chCounts[0] ? `<a href="javascript:void 0" data-act="chsel" data-v="0" class="${st.ch === '0' ? 'on' : ''}"><span class="cbadge" style="background:var(--lilac);color:var(--ink);border:1px solid var(--line)">G</span><span><span style="display:block;font-weight:600;font-size:14px">Goethe extra words</span><span class="small muted">${chCounts[0][0]} words not in Netzwerk</span></span></a>` : ''}
             </div></div>`;
         el.innerHTML = DW.withCol(head, side, DW.html`
-          ${DW.chapterBand(st.lv, +st.ch, 'vocab', `<span class="tag" style="background:rgba(255,255,255,.24);color:#fff">${(chCounts[+st.ch] || [0, 0])[0]} words · ${(chCounts[+st.ch] || [0, 0])[1]} known</span>`)}
+          ${allCh ? `<section class="band"><div class="kicker">${st.allLv ? 'A1 · A2 · B1' : st.lv} · all chapters</div><h1 style="margin-top:4px">${st.allLv ? 'All levels' : 'All ' + st.lv + ' chapters'}</h1>
+            <div class="sub small">Netzwerk neu glossary + Goethe word list · ${nAll} words</div></section>` : DW.chapterBand(st.lv, +st.ch, 'vocab', `<span class="tag" style="background:rgba(255,255,255,.24);color:#fff">${(chCounts[+st.ch] || [0, 0])[0]} words · ${(chCounts[+st.ch] || [0, 0])[1]} known</span>`)}
           <div class="sticky-bar">
             <div class="row">
               <select class="in" data-onchange="src" aria-label="Source">${[['all', 'All sources'], ['Goethe', 'In Goethe list'], ['Netzwerk', 'Netzwerk']].map(o => `<option value="${o[0]}" ${st.src === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
@@ -365,7 +367,7 @@
               <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
               <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
               <select class="in" data-onchange="fltlv" aria-label="Level" style="margin-left:auto">${DW.LEVELS.map(l => `<option value="${l}" ${!st.allLv && st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${st.allLv ? 'selected' : ''}>All levels</option></select>
-              <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:260px" ${st.allLv ? 'disabled' : ''}>${st.allLv ? '<option>All chapters</option>' : ''}${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
+              <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:260px" ${st.allLv ? 'disabled' : ''}><option value="all" ${st.allLv || st.ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
               <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 220px;min-width:220px;font-size:16px">
               <span class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span>
             </div>
