@@ -22,6 +22,7 @@ DW.shell = {
       ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}"><span class="ic" aria-hidden="true">${m[2]}</span><span class="lb">${m[1]}</span></a>`)}
       <div class="foot">${this.foot()}</div>`;
     if (DW.store.get('mini', false)) document.body.classList.add('mini');
+    if (DW.translate) DW.translate.render();
     if (!document.getElementById('mtop')) {
       const top = document.createElement('header'); top.id = 'mtop'; top.className = 'mtop';
       top.innerHTML = '<button class="btn icon ghost" id="mnav" aria-label="Open menu">☰</button><span class="bn">Deutsch<b>Weg</b></span><span class="mtitle"></span>';

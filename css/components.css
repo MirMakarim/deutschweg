@@ -260,6 +260,19 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .vf-arrow { align-self: center; font-size: 22px; color: var(--muted); }
 .wm-cmp { font-size: 16px; color: var(--t-adj); } .wm-cmp b { font-weight: 700; }
 .vt-cmp.big { font-size: 14px; font-weight: 700; }
+/* translate box at the top of every page */
+.tbar { display: flex; justify-content: flex-end; margin: -6px 0 12px; position: relative; z-index: 40; }
+.tr-box { position: relative; display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; width: min(460px, 100%); }
+.tr-box:focus-within { border-color: var(--violet); box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 18%, transparent); }
+.tr-dir { border: 0; background: var(--soft); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.tr-in { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 15px; padding: 6px 4px; outline: none; color: var(--ink); }
+.tr-out { position: absolute; top: calc(100% + 6px); right: 0; width: min(520px, 92vw); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.tr-head { display: flex; align-items: center; gap: 6px; font-size: 17px; } .tr-head .tr-x { margin-left: auto; }
+.tr-l { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--violet); margin-bottom: 2px; }
+.tr-r { font-size: 17px; }
+.tr-hit { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid var(--line); }
+.tr-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
+@media (max-width: 760px) { .tbar { margin: 0 0 10px; } .tr-box { width: 100%; } .tr-out { left: 0; right: 0; width: auto; } }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
