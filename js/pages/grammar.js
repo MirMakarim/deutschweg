@@ -37,7 +37,7 @@
         <div class="row" style="gap:6px">${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
       </div>
       <div style="padding:18px 22px 20px;display:flex;flex-direction:column;gap:16px">
-      <div class="rule" style="line-height:1.65;font-size:17px">${DW.esc(t.en)}</div>
+      ${DW.ruleView(t.en)}
       <div class="row" style="gap:6px"><span class="small muted" style="font-weight:700">Listen:</span>
         <button class="btn sm ghost" data-say="${DW.esc(t.en)}" data-lang="en">🔊 English</button>
         <button class="btn sm ghost" data-say="${DW.esc(t.ex.map(e => e[0]).join(' '))}">🔊 Deutsch (examples)</button>

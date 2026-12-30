@@ -492,6 +492,23 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 @media (max-width: 760px) {
   .vbar select[aria-label="Chapter"], .vbar input.in[type=search] { max-width: none !important; flex-basis: 100% !important; }
 }
+/* grammar explanation: key idea + numbered steps, clickable examples */
+.rv { display: flex; flex-direction: column; gap: 10px; }
+.rv-lead { display: flex; gap: 12px; align-items: flex-start; font-size: 17.5px; line-height: 1.6; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--acc, var(--violet)) 9%, var(--card)); border-left: 5px solid var(--acc, var(--violet)); }
+.rv-ic { font-size: 20px; line-height: 1.4; }
+.rv-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rv-step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 16.5px; line-height: 1.6; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.rv-step:hover { border-color: color-mix(in srgb, var(--acc, var(--violet)) 50%, var(--line)); box-shadow: 0 4px 12px rgba(0,0,0,.06); transform: translateX(2px); }
+.rv-n { flex: 0 0 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--acc, var(--violet)); margin-top: 1px; }
+.rl { font-weight: 700; color: var(--acc, var(--violet)); margin-right: 4px; }
+.rchips { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
+.rchip { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--acc, var(--violet)) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--acc, var(--violet)) 30%, var(--line)); font-weight: 600; cursor: pointer; }
+.rx { padding: 1px 8px; border-radius: 8px; background: #FEF3C7; color: #78350F; font-style: italic; cursor: pointer; white-space: normal; }
+.rchip:hover, .rx:hover { filter: brightness(.94); text-decoration: underline; }
+.rend { color: #B91C1C; background: #FEE2E2; padding: 0 5px; border-radius: 6px; font-weight: 700; }
+.rarr { color: var(--acc, var(--violet)); font-weight: 800; }
+.rv-hint { padding-left: 4px; }
+.rx.en { background: #E0F2FE; color: #075985; font-style: normal; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
