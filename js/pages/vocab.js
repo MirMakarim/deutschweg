@@ -289,6 +289,7 @@
   };
   const NTK_LIST = { Verb: 'Irregular verbs', Adjective: 'Adjectives', Preposition: 'Prepositions', 'Question word': 'W-words', Conjunction: 'Conjunctions', Adverb: 'Time words' };
   function needToKnow(t) {
+    if (t === 'Preposition' && DW.prepVisual) return DW.prepVisual();
     const L = NTK_EXTRA[t] || (NTK_LIST[t] && Object.assign({ name: NTK_LIST[t] }, DW.data.lists[NTK_LIST[t]]));
     if (L && L.groups) {
       const n = L.groups.reduce((a, g) => a + g[2].length, 0);

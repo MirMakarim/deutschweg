@@ -221,19 +221,41 @@
           <div class="row" style="gap:6px"><button class="btn sm ${open ? 'soft' : 'ghost'}" data-act="rvopen" data-id="${id}">${open ? 'Hide rule' : '📖 Read rule'}</button>${nq ? `<button class="btn sm ${test ? 'soft' : ''}" data-act="rvtest" data-id="${id}">${test ? 'Hide test' : '✏️ Test me · ' + nq}</button>` : ''}<button class="btn sm ghost" data-act="gmem" data-id="${id}" title="Not sure any more — send it back to learning">↩ Not yet</button></div></div>
           ${open ? topicCard(id, null, null, 0) : ''}${test ? DW.quiz.view('T-' + id, topicQs(id, 'mix'), st) : ''}</section>`; }).join('')}`;
   }
+  // Practice pool: Netzwerk topics + the Grammatik Aktiv chapters for the same chapters, both books together
+  function chaptersOf(st) {
+    const lvs = st.lv === 'all' ? DW.LEVELS : DW.LEVELS.includes(st.lv) ? [st.lv] : ['A1'], out = [];
+    lvs.forEach(l => { if (st.ch !== 'all' && st.lv !== 'all') out.push([l, +st.ch]); else for (let c = 1; c <= (DW.data.chapters[l] || []).length; c++) out.push([l, c]); });
+    return out;
+  }
+  function unionIds(st) {
+    const chs = chaptersOf(st), keys = new Set(chs.map(([l, c]) => l + '-' + c)), ids = new Set();
+    chs.forEach(([l, c]) => chapterTopics(l, c).forEach(x => ids.add(x.id)));
+    DW.data.ga.forEach(g => { if (!T()['ga' + g.n]) return; if (g.nw.some(k => keys.has(k)) || (st.ch === 'all' || st.lv === 'all') && chs.some(([l]) => l === g.lv)) ids.add('ga' + g.n); });
+    let list = [...ids];
+    if (st.kind && st.kind !== 'all') list = list.filter(id => kindOf(T()[id]) === st.kind);
+    return list;
+  }
+  const XC = new Map();
+  function extraQs(st) {   // the app's Extra blocks: articles, plurals, verb forms, words
+    return [].concat(...chaptersOf(st).map(([l, c]) => { const k = l + '-' + c;
+      if (!XC.has(k)) XC.set(k, [].concat(...extraBlocks(l, c).blocks.filter(b => !/^Grammar mix|^Mixed test/.test(b.t)).map(b => b.q)));
+      return XC.get(k); }));
+  }
   function pracBody(st) {
-    const scope = st.pscope || 'sel', kind = st.pkind || 'mix', mem = memOf();
-    const ids = scope === 'mem' ? Object.keys(mem).filter(id => T()[id]) : scopeTopics(st).map(x => x.id);
-    const pool = [].concat(...ids.map(id => topicQs(id, kind)));
+    const scope = st.pscope === 'mem' ? 'mem' : 'all', kind = st.pkind || 'mix', mem = memOf();
+    const memIds = Object.keys(mem).filter(id => T()[id]), ids = scope === 'mem' ? memIds : unionIds(st);
+    let pool = kind === 'extra' ? [] : [].concat(...ids.map(id => topicQs(id, kind)));
+    if (scope === 'all' && (kind === 'mix' || kind === 'extra')) { const xq = extraQs(st); pool = pool.concat(kind === 'mix' ? DW.quiz.shuffle(xq, 5).slice(0, Math.max(10, Math.round(pool.length / 3))) : xq); }
     const qs = DW.quiz.shuffle(pool, (st.pk || 0) * 17 + ids.length + kind.length).slice(0, 10);
     st._pq = qs;
-    const K = [['mix', '🎲 Mixed'], ['fill', '✏️ Fill the gap'], ['mc', '🔘 Choose the form'], ['wo', '🔀 Word order']];
+    const K = [['mix', '🎲 Mixed'], ['fill', '✏️ Fill the gap'], ['mc', '🔘 Choose the form'], ['wo', '🔀 Word order'], ['extra', '📚 Words & forms']];
+    const where = st.lv === 'all' ? 'all levels' : st.ch === 'all' ? st.lv + ' · all chapters' : `${st.lv} · Kapitel ${st.ch}`;
     return `<div class="row between" style="gap:8px">
-        <div class="seg"><button class="${scope === 'sel' ? 'on' : ''}" data-act="pscope" data-v="sel">This selection · ${scopeTopics(st).length} topics</button><button class="${scope === 'mem' ? 'on' : ''}" data-act="pscope" data-v="mem">Memorised · ${Object.keys(mem).filter(id => T()[id]).length}</button></div>
-        <div class="seg">${K.map(k => `<button class="${kind === k[0] ? 'on' : ''}" data-act="pkind" data-v="${k[0]}">${k[1]}</button>`).join('')}</div></div>
-      <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h3>🧩 ${K.find(k => k[0] === kind)[1].slice(3)} · ${qs.length} questions <span class="small muted">from ${pool.length} in ${ids.length} topic${ids.length === 1 ? '' : 's'}</span></h3><button class="btn sm primary" data-act="pnew">New set</button></div>
-        ${qs.length ? DW.quiz.view('Q' + (st.pk || 0) + kind + scope, qs, st) : `<div class="card empty">No questions of this type here.${kind !== 'mix' ? ' <button class="btn sm primary" data-act="pkind" data-v="mix">Try Mixed</button>' : ''}${scope === 'mem' && !ids.length ? ' Mark some topics as memorised first.' : ''}</div>`}
-        <div class="small muted">Choose the level, chapter, book and kind above — Practice uses those topics. “Choose the form” and “Word order” come from the Grammatik Aktiv sets.</div></section>`;
+        <div class="seg"><button class="${scope === 'all' ? 'on' : ''}" data-act="pscope" data-v="all" title="Netzwerk topics + the Grammatik Aktiv chapters for them + the app's Extra exercises">📚 Netzwerk + GA + Extra · ${where}</button><button class="${scope === 'mem' ? 'on' : ''}" data-act="pscope" data-v="mem">✓ Memorised · ${memIds.length}</button></div>
+        <div class="seg">${K.filter(k => scope === 'all' || k[0] !== 'extra').map(k => `<button class="${kind === k[0] ? 'on' : ''}" data-act="pkind" data-v="${k[0]}">${k[1]}</button>`).join('')}</div></div>
+      <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h3>🧩 ${K.find(k => k[0] === kind)[1].slice(3)} · ${qs.length} questions <span class="small muted">from ${pool.length} questions · ${ids.length} grammar topic${ids.length === 1 ? '' : 's'}${scope === 'all' ? ' (Netzwerk + Grammatik Aktiv) + Extra' : ''}</span></h3><button class="btn sm primary" data-act="pnew">New set</button></div>
+        ${qs.length ? DW.quiz.view('Q' + (st.pk || 0) + kind + scope, qs, st) : `<div class="card empty">${scope === 'mem' && !ids.length ? 'Nothing memorised yet — press ✓ Memorised? on a topic first.' : 'No questions of this type here.'}${kind !== 'mix' ? ' <button class="btn sm primary" data-act="pkind" data-v="mix">Try Mixed</button>' : ''}</div>`}
+        <div class="small muted">Pick level and chapter above. Kursbuch and Übungsbuch tasks are in your books (Topics → KB / ÜB, with answers) — here you get the app's own questions for the same chapter.</div></section>`;
   }
 
   /* ---------- overview: Grammatik Aktiv in book order, or Netzwerk topics by chapter / by kind ---------- */
@@ -381,7 +403,7 @@
         rqnew: () => { st.rk = (st.rk || 0) + 1; draw(); },
         rvopen: b => { st.open['rv-' + b.dataset.id] = !st.open['rv-' + b.dataset.id]; draw(); },
         rvtest: b => { st.open['rt-' + b.dataset.id] = !st.open['rt-' + b.dataset.id]; draw(); },
-        pscope: b => { st.pscope = b.dataset.v; st.pk++; draw(); },
+        pscope: b => { st.pscope = b.dataset.v; if (st.pscope === 'mem' && st.pkind === 'extra') st.pkind = 'mix'; st.pk++; draw(); },
         pkind: b => { st.pkind = b.dataset.v; st.pk++; draw(); },
         pnew: () => { st.pk++; draw(); },
         gch: s => DW.go('grammar', Object.assign(st.src === 'ga' ? { src: 'ga' } : {}, { lv: st.lv, ch: s.value })),
