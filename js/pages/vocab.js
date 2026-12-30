@@ -11,11 +11,26 @@
   const full = w => (w.a ? w.a + ' ' : '') + clean(w.w);
   const PAGE = 40;
 
+  /* adjective comparison: gut → besser → am besten. Book list first, then known irregular / umlaut words, then the rule */
+  const IRR = { gut: ['besser', 'am besten'], viel: ['mehr', 'am meisten'], gern: ['lieber', 'am liebsten'], gerne: ['lieber', 'am liebsten'], hoch: ['höher', 'am höchsten'], nah: ['näher', 'am nächsten'], groß: ['größer', 'am größten'], wenig: ['weniger', 'am wenigsten'], bald: ['eher', 'am ehesten'] };
+  const UML = new Set('alt arm dumm gesund grob hart jung kalt klug krank kurz lang scharf schwach stark warm nass schmal rot oft schwarz'.split(' '));
+  const NOCMP = /^(tot|schwanger|leer|voll|international|deutsch|englisch|ganz|halb|einzig|rosa|lila|orange|violett|beige|-.*|.*(isch|lich)ig)$/;
+  DW.compare = w => {
+    const a = clean(w.w).replace(/^sich /, '');
+    const L = DW.data.lists.Adjectives.items.find(x => x[0] === a);
+    if (L && L[2]) { const p = L[2].split('·').map(x => x.trim()); return { k: p[0], s: p[1], kind: IRR[a] ? 'irregular' : /[äöü]/.test(p[0]) && !/[äöü]/.test(a) ? 'umlaut' : 'regular' }; }
+    if (IRR[a]) return { k: IRR[a][0], s: IRR[a][1], kind: 'irregular' };
+    if (w.cmp && !/drmer/.test(w.cmp)) { const p = w.cmp.split(/,\s*/); return { k: p[0], s: p[1], kind: /[äöü]/.test(p[0]) && !/[äöü]/.test(a) ? 'umlaut' : 'regular' }; }
+    if (a.includes(' ') || NOCMP.test(a)) return null;
+    const um = UML.has(a), base = um ? a.replace(/au/, 'äu').replace(/[aou](?!.*[aou])/, c => ({ a: 'ä', o: 'ö', u: 'ü' })[c]) : a;
+    let k = /el$/.test(base) ? base.slice(0, -2) + 'ler' : /(eu|au)er$/.test(base) ? base.slice(0, -2) + 'rer' : /e$/.test(base) ? base + 'r' : base + 'er';
+    const sup = /e$/.test(base) || /isch$/.test(base) || (/end$/.test(base) && base.length > 5) ? base + 'sten' : /([dtsßxz]|sch)$/.test(base) ? base + 'esten' : base + 'sten';
+    return { k, s: 'am ' + sup, kind: um ? 'umlaut' : 'regular' };
+  };
   function formsLine(w) {
     if (w.t === 'Noun') return `<b>Plural:</b> ${DW.esc(w.pl || '–')}`;
     if (w.v) return `<b>er-form:</b> ${DW.esc(w.v[2])} · <b>Past:</b> ${DW.esc(w.v[3])} · <b>Perfekt:</b> ${w.v[5] === 'sein' ? 'ist' : 'hat'} ${DW.esc(w.v[4])}`;
-    if (w.cmp) return `<b>Comparison:</b> ${DW.esc(w.cmp)}`;
-    if (w.t === 'Adjective') return `<b>Comparison:</b> ${DW.esc(clean(w.w))}er · am ${DW.esc(clean(w.w))}${/[dtszß]$/.test(w.w) ? 'esten' : 'sten'}`;
+    if (w.t === 'Adjective' || w.cmp) { const c = DW.compare(w); return c ? `<b>Comparison:</b> ${DW.esc(clean(w.w))} → ${DW.esc(c.k)} → ${DW.esc(c.s)}` : ''; }
     return '';
   }
   function tip(w) {
@@ -118,8 +133,9 @@
         ${Object.keys(g).map(t => `<div class="branch"><div class="bl" style="color:${tcol(t)}">● ${t} (${g[t].length})</div>${g[t].map(w => `<span class="leaf" style="background:${tbg(t)}" data-say="${DW.esc(full(w))}" title="${DW.esc(w.en)}"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))} <span class="muted small">· ${DW.esc(w.en.split(',')[0])}</span></span>`).join('')}</div>`).join('')}</div>`; }).join('')}</div>`;
   }
   /* one small word tile (Review list, Word lists): tap = details, 🔊 = hear it, ↩ = back to Memorize */
-  function tile(w, kick) {
-    return `<div class="vtile" style="border-left:5px solid ${tcol(w.t)}"><button class="vt-main" data-act="detail" data-id="${w.id}" title="Open details"><b><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</b><span class="vt-en">${DW.esc(w.en)}</span></button>
+  function tile(w, kick, where) {
+    const c = w.t === 'Adjective' ? DW.compare(w) : null;
+    return `<div class="vtile" style="border-left:5px solid ${tcol(w.t)}"><button class="vt-main" data-act="detail" data-id="${w.id}" title="Open details"><b><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}${where ? ` <span class="vt-ch">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}</span>` : ''}</b><span class="vt-en">${DW.esc(w.en)}</span>${c ? `<span class="vt-cmp" style="color:${tcol(w.t)}">${DW.esc(c.k)} · ${DW.esc(c.s)}</span>` : w.v ? `<span class="vt-cmp" style="color:${tcol(w.t)}">${DW.esc(w.v[2])} · ${DW.esc(w.v[3])} · ${w.v[5] === 'sein' ? 'ist' : 'hat'} ${DW.esc(w.v[4])}</span>` : ''}</button>
       <button class="btn icon ghost sm" data-say="${DW.esc(full(w))}" aria-label="Say ${DW.esc(full(w))}">🔊</button>${kick ? `<button class="btn icon ghost sm" data-act="unlearn" data-id="${w.id}" title="Send back to Memorize" aria-label="Send ${DW.esc(full(w))} back to Memorize">↩</button>` : ''}</div>`;
   }
   function reviewList(ws, lv) {
@@ -142,31 +158,44 @@
     if (w.t === 'Noun') return w.a === 'der' ? 'der · masculine' : w.a === 'die' ? 'die · feminine' : w.a === 'das' ? 'das · neuter' : 'No article (names, countries, languages)';
     if (w.t === 'Verb') return verbKind(w);
     if (w.t === 'Preposition') return PREP[clean(w.w)] || 'Other prepositions';
+    if (w.t === 'Adjective') { const c = DW.compare(w); return !c ? 'No comparison (ganz, tot, colours …)' : c.kind === 'irregular' ? 'Irregular comparison (gut → besser)' : c.kind === 'umlaut' ? 'With umlaut (alt → älter)' : 'Regular (schnell → schneller)'; }
     if (w.t === 'Conjunction') return CONJ[clean(w.w)] ? 'Conjunctions · ' + CONJ[clean(w.w)] : 'Other conjunctions';
     return scope === 'level' ? (w.ch ? 'Kapitel ' + w.ch : 'Goethe extra') : (w.sec ? 'Section ' + w.sec : 'Chapter words');
   }
-  const GORDER = ['der · masculine', 'die · feminine', 'das · neuter', 'Regular verbs', 'Irregular verbs', 'Modal verbs', 'Akkusativ', 'Dativ', 'Two-way (Wechselpräpositionen)', 'Genitiv'];
-  function allWords(st, pool) {
-    const scope = st.wscope || 'chapter';
+  const GORDER = ['der · masculine', 'die · feminine', 'das · neuter', 'Regular verbs', 'Irregular verbs', 'Modal verbs', 'Regular (schnell → schneller)', 'With umlaut (alt → älter)', 'Irregular comparison (gut → besser)', 'Akkusativ', 'Dativ', 'Two-way (Wechselpräpositionen)', 'Genitiv'];
+  function allWords(st) {
+    const wlv = st.wlv || st.lv, wch = st.wch || 'all', by = st.wby || 'kind';
+    const lvs = wlv === 'all' ? DW.LEVELS : [wlv];
+    const pool = [].concat(...lvs.map(l => DW.data.vocab[l] || [])).filter(w => (wch === 'all' || String(w.ch) === wch) &&
+      (st.src === 'all' || w.src.includes(st.src)) && (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase())));
     const counts = {}; pool.forEach(w => counts[w.t] = (counts[w.t] || 0) + 1);
     const types = TYPES.filter(t => counts[t]);
     const wt = st.wtype && counts[st.wtype] ? st.wtype : types[0];
     const ws = pool.filter(w => w.t === wt);
-    const g = {}; ws.forEach(w => { const k = groupOf(w, scope); (g[k] = g[k] || []).push(w); });
-    const keys = Object.keys(g).sort((a, b) => { const ia = GORDER.indexOf(a), ib = GORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'de', { numeric: true }); });
+    const many = wlv === 'all' || wch === 'all';
+    const chKey = w => `${w.id.split('-')[0]} · ${w.ch ? 'Kapitel ' + w.ch + ' · ' + DW.chapterTitle(w.id.split('-')[0], w.ch) : 'Goethe extra'}`;
+    const g = {}; ws.forEach(w => { const k = by === 'chapter' ? chKey(w) : groupOf(w, many ? 'level' : 'chapter'); (g[k] = g[k] || []).push(w); });
+    const LVO = { A1: 0, A2: 1, B1: 2 }, chN = k => { const m = /^(A1|A2|B1) · (?:Kapitel (\d+)|Goethe)/.exec(k); return m ? LVO[m[1]] * 100 + (+m[2] || 99) : 999; };
+    const keys = Object.keys(g).sort((a, b) => by === 'chapter' ? chN(a) - chN(b) : ((i => i < 0 ? 99 : i)(GORDER.indexOf(a)) - (i => i < 0 ? 99 : i)(GORDER.indexOf(b)) || a.localeCompare(b, 'de', { numeric: true })));
     keys.forEach(k => g[k].sort((a, b) => clean(a.w).localeCompare(clean(b.w), 'de')));
     const lk = DW.store.get('learned', {});
+    const chOpts = wlv === 'all' ? [] : (DW.data.chapters[wlv] || []).map((t, i) => [String(i + 1), 'Kapitel ' + (i + 1) + ' · ' + t]).concat((DW.data.vocab[wlv] || []).some(w => !w.ch) ? [['0', 'Goethe extra words']] : []);
+    // the kinds inside a chapter group, e.g. "12 regular · 5 irregular"
+    const sub = list => { if (by !== 'chapter' || !['Verb', 'Adjective', 'Noun', 'Preposition'].includes(wt)) return ''; const c = {}; list.forEach(w => { const k = groupOf(w, 'chapter').split(' (')[0].replace(' · ', ' '); c[k] = (c[k] || 0) + 1; }); return Object.keys(c).map(k => `${c[k]} ${DW.esc(k.toLowerCase())}`).join(' · '); };
     return `<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
-      <div class="row" style="gap:10px"><div class="seg"><button class="${scope === 'chapter' ? 'on' : ''}" data-act="wscope" data-v="chapter">${st.ch === '0' ? 'Goethe extra words' : 'Kapitel ' + st.ch}</button><button class="${scope === 'level' ? 'on' : ''}" data-act="wscope" data-v="level">Whole ${st.lv}</button></div>
+      <div class="row" style="gap:10px">
+        <select class="in" data-onchange="wlv" aria-label="Level for the word list">${[['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['all', 'All levels']].map(o => `<option value="${o[0]}" ${wlv === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
+        <select class="in" data-onchange="wch" aria-label="Chapter for the word list" ${wlv === 'all' ? 'disabled' : ''}><option value="all">All chapters</option>${chOpts.map(o => `<option value="${o[0]}" ${wch === o[0] ? 'selected' : ''}>${DW.esc(o[1])}</option>`).join('')}</select>
+        <span class="small muted">Group</span><div class="seg"><button class="${by === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${by === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>
         <span class="small muted">${pool.length} words · ${pool.filter(w => lk[w.id]).length} known · tap a word for all details</span></div>
       <div class="row" style="gap:6px">${types.map(t => `<button class="typechip ${t === wt ? 'on' : ''}" data-act="wtype" data-v="${t}" style="border-color:${tcol(t)};${t === wt ? `background:${tcol(t)};color:#fff` : `background:${tbg(t)};color:var(--ink)`}">${t}${t === 'Question word' ? 's' : t.endsWith('s') ? '' : 's'} <b>${counts[t]}</b></button>`).join('')}</div>
-      ${keys.length > 1 ? `<div class="row small" style="gap:6px 14px">${keys.map(k => `<a href="#" data-act="wjump" data-v="${DW.esc(k)}">${DW.esc(k)} <b>${g[k].length}</b></a>`).join('')}</div>` : ''}</div>
-      ${keys.map(k => `<section class="card" style="padding:14px 16px" data-grp="${DW.esc(k)}"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${tcol(wt)}">${DW.esc(k)}</h3><span class="tag" style="background:${tbg(wt)};color:${tcol(wt)}">${g[k].length}</span></div>
-        <div class="vgrid">${g[k].map(w => tile(w, false)).join('')}</div></section>`).join('')}`;
+      ${keys.length > 1 ? `<div class="row small" style="gap:6px 14px">${keys.map(k => `<a href="#" data-act="wjump" data-v="${DW.esc(k)}">${DW.esc(by === 'chapter' ? k.split(' · ').slice(0, 2).join(' · ') : k)} <b>${g[k].length}</b></a>`).join('')}</div>` : ''}</div>
+      ${keys.map(k => `<section class="card" style="padding:14px 16px" data-grp="${DW.esc(k)}"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${tcol(wt)}">${DW.esc(k)}</h3><span class="row small muted" style="gap:8px">${sub(g[k])}<span class="tag" style="background:${tbg(wt)};color:${tcol(wt)}">${g[k].length}</span></span></div>
+        <div class="vgrid">${g[k].map(w => tile(w, false, many && by !== 'chapter')).join('')}</div></section>`).join('')}`;
   }
-  function wordLists(st, pool) {
+  function wordLists(st) {
     const sub = `<div class="seg"><button class="${(st.lmode || 'all') === 'all' ? 'on' : ''}" data-act="lmode" data-v="all">All words by type</button><button class="${st.lmode === 'study' ? 'on' : ''}" data-act="lmode" data-v="study">Study lists</button></div>`;
-    return sub + ((st.lmode || 'all') === 'all' ? allWords(st, pool) : studyLists(st));
+    return sub + ((st.lmode || 'all') === 'all' ? allWords(st) : studyLists(st));
   }
   function studyLists(st) {
     const L = DW.data.lists[st.list];
@@ -229,7 +258,7 @@
       const st = Object.assign({ lv: cur.lv, ch: String(cur.ch), sec: 'all', src: 'all', type: 'All', sort: 'n', q: '', view: 'mem', list: 'Adjectives', still: false, rview: 'list', wi: 0, wmode: 'word', score: 0 },
         DW.store.get('vocabUI', {}), params.view ? { view: params.view } : {}, params.lv ? { lv: params.lv, ch: params.ch || '1', sec: 'all' } : {}, { open: {}, shown: PAGE, ans: '', checked: false, onlyStill: false });
       if (st.ch === 'all') st.ch = '1';   // the 'All chapters' entry was removed
-      const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview, compact: st.compact, wscope: st.wscope, wtype: st.wtype, lmode: st.lmode, pmode: st.pmode, pscope: st.pscope });
+      const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview, compact: st.compact, wlv: st.wlv, wch: st.wch, wby: st.wby, wtype: st.wtype, lmode: st.lmode, pmode: st.pmode, pscope: st.pscope });
 
       function filtered(mode) {
         const learned = DW.store.get('learned', {}), still = DW.store.get('still', {});
@@ -254,7 +283,7 @@
         const nLearned = Object.keys(st.learned).filter(k => k.startsWith(st.lv)).length, nStill = Object.keys(st.still).filter(k => k.startsWith(st.lv)).length;
         const tabs = [['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['list', 'Word lists', 'all words by type'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
         let body = '';
-        if (st.view === 'list') body = wordLists(st, filtered(st.wscope === 'level' ? 'lvl' : 'all'));
+        if (st.view === 'list') body = wordLists(st);
         else if (st.view === 'prac') body = DW.vpractice.view(st, pool => filtered(pool));
         else if (st.view === 'write') body = writeView(st, filtered('all'));
         else if (st.view === 'rev') {
@@ -288,7 +317,9 @@
               ${secs.length ? `<select class="in" data-onchange="secsel" aria-label="Section"><option value="all">All sections</option>${secs.map(x => `<option value="${x}" ${st.sec === x ? 'selected' : ''}>Section ${x}</option>`).join('')}</select>` : ''}
               <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
               <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
-              <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="margin-left:auto;flex:1 1 260px;min-width:220px;font-size:16px">
+              <select class="in" data-onchange="fltlv" aria-label="Level" style="margin-left:auto">${DW.LEVELS.map(l => `<option value="${l}" ${st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+              <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:260px">${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
+              <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 220px;min-width:220px;font-size:16px">
               <span class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span>
             </div>
           </div>
@@ -318,7 +349,11 @@
         detail: b => { st.modal = b.dataset.id; draw(); },
         mclose: (b, e) => { if (e.target.closest('[data-stop]') && !e.target.closest('button[data-act="mclose"]')) return; st.modal = null; draw(); },
         unlearn: b => { DW.store.update('learned', l => { delete l[b.dataset.id]; return l; }, {}); const w = DW.wordById(b.dataset.id); DW.toast('Back in Memorize: ' + (w ? full(w) : '')); draw(); },
-        wscope: b => set({ wscope: b.dataset.v }),
+        wlv: s => set({ wlv: s.value, wch: 'all' }),
+        wch: s => set({ wch: s.value }),
+        wby: b => set({ wby: b.dataset.v }),
+        fltlv: s => set({ lv: s.value, ch: '1', sec: 'all', shown: PAGE, wlv: s.value, wch: '1', pr: null }),
+        fltch: s => set({ ch: s.value, sec: 'all', shown: PAGE, wlv: st.lv, wch: s.value, pr: null }),
         wtype: b => set({ wtype: b.dataset.v }),
         lmode: b => set({ lmode: b.dataset.v }),
         wjump: (b, e) => { e.preventDefault(); const t = el.querySelector(`[data-grp="${CSS.escape(b.dataset.v)}"]`); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
