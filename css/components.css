@@ -655,6 +655,8 @@ body.locked .shell { display: none; }
 .pvpage canvas { display: block; }
 .pvload { color: #ddd; text-align: center; margin-top: 30vh; font-size: 16px; }
 @media (max-width: 760px) { .pvbar { gap: 6px; padding: 6px 8px; } .pvname { display: none; } .pvbody { padding: 6px; } .pvbar a { display: none; } .gbox { padding: 20px; } }
+.pv-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.pv-lv { font-size: 10.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

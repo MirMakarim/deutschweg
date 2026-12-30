@@ -49,6 +49,29 @@
     ['mit', 'with', 'Dat', C.dat, 'Ich fahre mit dem Bus.', c => ball(40, 70) + ball(66, 70) + `<path d="M49,70 h8" stroke="${c}" stroke-width="3"/><text x="53" y="52" font-size="16" text-anchor="middle" fill="${c}">+</text>` + ground],
     ['ohne', 'without', 'Akk', C.akk, 'Ich trinke Kaffee ohne Zucker.', c => ball(40, 70) + `<g opacity=".35">${ball(70, 70)}</g><path d="M58,58 L82,82 M82,58 L58,82" stroke="${c}" stroke-width="3"/>` + ground]
   ];
+  // everything else A1–B1: reason, contrast, extras
+  const person = (x, y, col = '#334155') => `<circle cx="${x}" cy="${y - 26}" r="6" fill="${col}"/><path d="M${x},${y - 20} v14 M${x},${y - 6} l-6,12 M${x},${y - 6} l6,12 M${x - 8},${y - 15} h16" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+  const cloud = (x, y) => `<path d="M${x - 18},${y} a8,8 0 0 1 4,-15 a11,11 0 0 1 21,-3 a9,9 0 0 1 11,18 z" fill="#CBD5E1" stroke="#64748B"/><path d="M${x - 10},${y + 5} l-3,8 M${x},${y + 5} l-3,8 M${x + 10},${y + 5} l-3,8" stroke="#3B82F6" stroke-width="2"/>`;
+  const ring = '<ellipse cx="60" cy="60" rx="38" ry="28" fill="#ECFDF5" stroke="#059669" stroke-width="2" stroke-dasharray="6 4"/>';
+  const OTHER = [
+    ['für', 'for', 'Akk', C.akk, 'A1', 'Das Geschenk ist für dich.', c => `<rect x="14" y="56" width="26" height="22" fill="#FDE68A" stroke="#92400E"/><path d="M14,62 h26 M27,56 v22" stroke="#DC2626" stroke-width="3"/>` + arr('M46,66 L80,66', c) + person(98, 92)],
+    ['wegen', 'because of', 'Gen', C.gen, 'B1', 'Wegen des Regens bleiben wir zu Hause.', c => cloud(34, 38) + `<path d="M74,96 V62 L94,46 L114,62 V96 Z" fill="#D1FAE5" stroke="#065F46"/>` + arr('M42,70 L70,78', c) + person(94, 94, '#065F46')],
+    ['trotz', 'despite, in spite of', 'Gen', C.gen, 'B1', 'Trotz des Regens gehen wir spazieren.', c => cloud(40, 30) + person(36, 94) + arr('M50,80 L110,80', c)],
+    ['statt', 'instead of', 'Gen', C.gen, 'B1', 'Statt Kaffee trinke ich Tee.', c => `<g opacity=".4">${ball(28, 66, 11)}</g><path d="M16,54 L40,78 M40,54 L16,78" stroke="#DC2626" stroke-width="3"/>` + arr('M46,66 L74,66', c) + `<circle cx="92" cy="66" r="11" fill="#6EE7B7" stroke="#065F46" stroke-width="1.5"/>`],
+    ['innerhalb', 'within, inside of', 'Gen', C.gen, 'B1', 'Innerhalb der Stadt fahre ich Rad.', () => ring + ball(60, 60)],
+    ['außerhalb', 'outside of', 'Gen', C.gen, 'A1', 'Wir wohnen außerhalb der Stadt.', () => ring.replace('cx="60"', 'cx="50"') + ball(104, 82)],
+    ['laut', 'according to', 'Dat/Gen', C.gen, 'B1', 'Laut Wetterbericht regnet es morgen.', c => `<rect x="12" y="22" width="60" height="34" rx="8" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M28,56 l-6,12 l16,-12" fill="#fff" stroke="${c}" stroke-width="2"/><text x="42" y="44" font-size="13" text-anchor="middle" fill="${c}" font-weight="700">„…“</text>` + cloud(92, 62)],
+    ['mithilfe', 'with the help of', 'Gen', C.gen, 'B1', 'Mithilfe einer App lerne ich Vokabeln.', c => person(36, 94) + `<rect x="66" y="48" width="26" height="40" rx="5" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="70" y="54" width="18" height="24" fill="#A7F3D0"/>` + arr('M64,64 L48,64', c)],
+    ['außer', 'except, apart from', 'Dat', C.dat, 'A2', 'Alle außer mir sind da.', () => ball(20, 70, 8) + ball(42, 70, 8) + ball(64, 70, 8) + `<g opacity=".35">${ball(94, 70, 8)}</g><path d="M84,60 L104,80 M104,60 L84,80" stroke="#DC2626" stroke-width="3"/>`],
+    ['entgegen', 'towards (coming the other way)', 'Dat', C.dat, 'B1', 'Er kommt mir entgegen.', c => person(20, 92) + person(100, 92) + arr('M34,64 L56,64', c) + arr('M86,76 L64,76', c)],
+    ['pro · je', 'per, each', 'Akk', C.akk, 'A1–A2', 'Das kostet 5 Euro pro Person.', c => person(30, 94) + person(64, 94) + `<circle cx="30" cy="40" r="9" fill="#FDE68A" stroke="#92400E"/><circle cx="64" cy="40" r="9" fill="#FDE68A" stroke="#92400E"/><text x="30" y="44" font-size="10" text-anchor="middle" fill="#92400E" font-weight="700">€</text><text x="64" y="44" font-size="10" text-anchor="middle" fill="#92400E" font-weight="700">€</text><text x="98" y="70" font-size="12" text-anchor="middle" fill="${c}" font-weight="700">×1</text>`],
+    ['per', 'by, via', 'Akk', C.akk, 'A2', 'Ich schicke die Rechnung per E-Mail.', c => `<rect x="12" y="50" width="38" height="26" fill="#fff" stroke="#334155" stroke-width="2"/><path d="M12,50 l19,14 l19,-14" fill="none" stroke="#334155" stroke-width="2"/>` + arr('M56,63 L84,63', c) + `<rect x="88" y="40" width="22" height="38" rx="4" fill="#E0E7FF" stroke="#334155" stroke-width="2"/>`],
+    ['inklusive · einschließlich', 'including', 'Gen', C.gen, 'A2–B1', 'Das Zimmer kostet 80 Euro inklusive Frühstück.', c => `<rect x="20" y="34" width="80" height="50" rx="8" fill="#ECFDF5" stroke="${c}" stroke-width="2"/>` + ball(46, 60) + `<text x="64" y="66" font-size="18" text-anchor="middle" fill="${c}" font-weight="700">+</text><circle cx="82" cy="60" r="9" fill="#A7F3D0" stroke="#065F46" stroke-width="1.5"/>`],
+    ['zuzüglich', 'plus (added on top)', 'Gen', C.gen, 'A2', 'Die Miete ist 600 Euro zuzüglich Nebenkosten.', c => `<rect x="12" y="38" width="50" height="46" rx="8" fill="#ECFDF5" stroke="${c}" stroke-width="2"/>` + ball(37, 61) + `<text x="74" y="67" font-size="20" text-anchor="middle" fill="${c}" font-weight="700">+</text><circle cx="98" cy="61" r="10" fill="#A7F3D0" stroke="#065F46" stroke-width="1.5"/>`],
+    ['contra', 'against (pro & contra)', '—', '#475569', 'B1', 'Was spricht pro und was contra?', () => `<path d="M60,30 V90 M30,44 H90" stroke="#475569" stroke-width="3"/><path d="M18,44 l12,20 h-24 z M102,44 l12,30 h-24 z" fill="none" stroke="#475569" stroke-width="2"/><text x="18" y="38" font-size="11" text-anchor="middle" fill="#059669" font-weight="700">pro</text><text x="102" y="38" font-size="11" text-anchor="middle" fill="#DC2626" font-weight="700">contra</text>`]
+  ];
+  const WAYLV = { entlang: 'B1' };
+
   // when? — points and stretches on a time line
   const timeLine = () => {
     const now = 300, y = 70, lab = (x, t, c, dy = 0) => `<text x="${x}" y="${y - 30 + dy}" font-size="12" text-anchor="middle" fill="${c}" font-weight="700">${t}</text>`;
@@ -61,7 +84,7 @@
       <path d="M440,${y + 8} H520" stroke="${C.gen}" stroke-width="6" stroke-linecap="round" opacity=".55"/>${lab(480, 'während', C.gen, 66)}<text x="480" y="${y + 50}" font-size="11" text-anchor="middle" fill="#64748B">during</text>
       <path d="M440,${y - 10} H570" stroke="${C.dat}" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#ah334155)"/>${lab(505, 'ab Montag', C.dat, -4)}
       </svg>
-      <div class="pv-tchips">${[['am', 'days, dates: am Montag, am 3. Mai', C.dat], ['im', 'months, seasons: im Juli, im Winter', C.dat], ['um', 'clock time: um 8 Uhr', C.akk], ['vor', '… ago / before: vor 2 Jahren, vor dem Essen', C.dat], ['nach', 'after: nach dem Essen', C.dat], ['seit', 'since / for (still true): seit 2020', C.dat], ['ab', 'from … on: ab Montag', C.dat], ['bis', 'until: bis Freitag', C.akk], ['während', 'during: während der Arbeit', C.gen], ['in', 'in (future): in zwei Wochen', C.dat]].map(([w, d, c]) => `<span class="pv-tchip" style="--c:${c}" data-say="${esc(d.split(': ')[1] || w)}"><b>${w}</b> ${esc(d)}</span>`).join('')}</div>`;
+      <div class="pv-tchips">${[['am', 'days, dates: am Montag, am 3. Mai', C.dat], ['im', 'months, seasons: im Juli, im Winter', C.dat], ['um', 'clock time: um 8 Uhr', C.akk], ['vor', '… ago / before: vor 2 Jahren, vor dem Essen', C.dat], ['nach', 'after: nach dem Essen', C.dat], ['seit', 'since / for (still true): seit 2020', C.dat], ['ab', 'from … on: ab Montag', C.dat], ['bis', 'until: bis Freitag', C.akk], ['während', 'during (B1): während der Arbeit', C.gen], ['in', 'in (future): in zwei Wochen', C.dat]].map(([w, d, c]) => `<span class="pv-tchip" style="--c:${c}" data-say="${esc(d.split(': ')[1] || w)}"><b>${w}</b> ${esc(d)}</span>`).join('')}</div>`;
   };
   const CASES = [['+ Akkusativ', C.akk, 'durch · für · gegen · ohne · um · bis · entlang', 'always Akk'],
     ['+ Dativ', C.dat, 'aus · bei · mit · nach · seit · von · zu · gegenüber · ab', 'always Dat'],
@@ -69,14 +92,16 @@
     ['+ Genitiv (B1)', C.gen, 'wegen · trotz · während · statt · innerhalb · außerhalb', 'wegen des Regens']];
 
   DW.prepVisual = () => {
-    const panel = (w, en, ex, svg, c, tag) => `<figure class="pv-p" style="--c:${c}" data-say="${esc(ex)}" title="Click to listen: ${esc(ex)}">
+    const panel = (w, en, ex, svg, c, tag, lv = 'A1') => `<figure class="pv-p" style="--c:${c}" data-say="${esc(ex)}" title="Click to listen: ${esc(ex)}">
       <svg viewBox="0 0 120 100" role="img" aria-label="${esc(w)}: ${esc(en)}">${arrowDef(c)}${svg}</svg>
-      <figcaption><b>${esc(w)}</b>${tag ? `<span class="pv-tag">${tag}</span>` : ''}<span class="pv-en">${esc(en)}</span><span class="pv-ex">${esc(ex)}</span></figcaption></figure>`;
+      <figcaption><span class="pv-top"><b>${esc(w)}</b><span class="pv-lv">${lv}</span></span>${tag ? `<span class="pv-tag">${tag}</span>` : ''}<span class="pv-en">${esc(en)}</span><span class="pv-ex">${esc(ex)}</span></figcaption></figure>`;
     return `<section class="card ntk prepv" data-grp="need"><div class="row between" style="margin-bottom:4px"><h3 style="margin:0;color:${C.two}">⭐ Prepositions in pictures</h3><span class="small muted">Click a picture to hear the example</span></div>
       <h4 class="pv-h" style="--c:${C.two}">Where? — the ball and the box <span>wo? + Dativ · wohin? + Akkusativ</span></h4>
       <div class="pv-grid">${WHERE.map(([w, en, ex, f]) => panel(w, en, ex, f(), C.two, '')).join('')}</div>
       <h4 class="pv-h" style="--c:${C.dat}">Which way? — movement and direction</h4>
-      <div class="pv-grid">${WAY.map(([w, en, cs, c, ex, f]) => panel(w, en, ex, f(c), c, cs)).join('')}</div>
+      <div class="pv-grid">${WAY.map(([w, en, cs, c, ex, f]) => panel(w, en, ex, f(c), c, cs, WAYLV[w] || 'A1')).join('')}</div>
+      <h4 class="pv-h" style="--c:${C.gen}">Reason, contrast and extras <span>für, wegen, trotz, statt … (mostly Genitiv at B1)</span></h4>
+      <div class="pv-grid">${OTHER.map(([w, en, cs, c, lv, ex, f]) => panel(w, en, ex, f(c), c, cs, lv)).join('')}</div>
       <h4 class="pv-h" style="--c:${C.akk}">When? — time</h4>
       ${timeLine()}
     </section>`;
