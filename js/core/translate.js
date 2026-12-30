@@ -36,17 +36,17 @@ DW.translate = (() => {
     db.onclick = () => { DW.store.set('trDir', dir() === 'de' ? 'en' : 'de'); db.textContent = dir() === 'de' ? 'DE → EN' : 'EN → DE'; inp.placeholder = dir() === 'de' ? 'Translate German… (paste a word or sentence)' : 'Translate English into German…'; go(); };
     const go = async () => {
       const q = inp.value.trim(), my = ++seq;
-      if (!q) { out.hidden = true; return; }
+      if (!q) { out.hidden = true; out.innerHTML = ''; return; }
       const d = dir(), hits = lookup(q, d), esc = DW.esc;
       const saySrc = d === 'de' ? q : '';
       out.hidden = false;
-      out.innerHTML = `<div class="tr-head"><b>${esc(q)}</b>${saySrc ? ` <button class="btn icon ghost sm" data-say="${esc(saySrc)}" aria-label="Listen">🔊</button>` : ''}<button class="btn icon ghost sm tr-x" aria-label="Close">✕</button></div>
+      out.innerHTML = `<div class="tr-head"><b>${esc(q)}</b>${saySrc ? ` <button class="btn icon ghost sm" data-say="${esc(saySrc)}" aria-label="Listen">🔊</button>` : ''}<button class="btn sm ghost tr-x" aria-label="Close translation">✕ Close</button></div>
         ${hits.length ? `<div class="tr-sec"><div class="tr-l">In your word list</div>${hits.map(w => `<div class="tr-hit"><b><span class="${w.a}">${esc(w.a)}</span> ${esc(w.w.replace(/\|/g, ''))}</b> <span class="tag">${w.t}</span> ${esc(w.en)} <span class="small muted">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}</span> <button class="btn icon ghost sm" data-say="${esc((w.a ? w.a + ' ' : '') + w.w.replace(/\|/g, ''))}" aria-label="Listen">🔊</button></div>`).join('')}</div>` : ''}
         <div class="tr-sec"><div class="tr-l">${d === 'de' ? 'English' : 'Deutsch'}</div><div class="tr-r" data-k="main">…</div></div>
         ${bn() ? `<div class="tr-sec"><div class="tr-l">বাংলা · Bangla</div><div class="tr-r" data-k="bn">…</div></div>` : ''}
         <div class="tr-foot"><label class="small"><input type="checkbox" class="tr-bn" ${bn() ? 'checked' : ''}> Show Bangla</label>
           <a class="small" target="_blank" rel="noopener" href="https://translate.google.com/?sl=${d}&tl=${d === 'de' ? 'en' : 'de'}&text=${encodeURIComponent(q)}">Google Translate ↗</a></div>`;
-      out.querySelector('.tr-x').onclick = () => { inp.value = ''; out.hidden = true; };
+      out.querySelector('.tr-x').onclick = e => { e.stopPropagation(); out.hidden = true; };
       out.querySelector('.tr-bn').onchange = e => { DW.store.set('trBn', e.target.checked); go(); };
       const put = (k, v) => { const c = out.querySelector(`[data-k="${k}"]`); if (c && my === seq) c.innerHTML = v; };
       try {
@@ -58,7 +58,16 @@ DW.translate = (() => {
     inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(go, 600); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); go(); } if (e.key === 'Escape') { out.hidden = true; } });
     inp.addEventListener('paste', () => { clearTimeout(t); t = setTimeout(go, 50); });
-    document.addEventListener('click', e => { if (!el.contains(e.target)) out.hidden = true; });
+    const box = el.querySelector('.tr-box');
+    document.addEventListener('click', e => { if (!box.contains(e.target)) out.hidden = true; });
+    // a page can offer a place for the box (data-trslot, e.g. next to the vocabulary search); otherwise it sits in the top bar
+    const place = () => {
+      const slot = document.querySelector('#view [data-trslot]');
+      if (slot) { if (box.parentNode !== slot) slot.appendChild(box); el.classList.add('empty'); }
+      else { if (box.parentNode !== el) el.appendChild(box); el.classList.remove('empty'); }
+    };
+    new MutationObserver(place).observe(document.getElementById('view'), { childList: true, subtree: true });
+    place();
     inp.addEventListener('focus', () => { if (inp.value.trim() && out.innerHTML) out.hidden = false; });
   }
   return { render, mt };
