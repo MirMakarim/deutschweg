@@ -346,8 +346,8 @@
         }
         const allCh = st.ch === 'all' || st.allLv;
         const vk = `${st.lv}-${st.ch}-v`, vdone = !!DW.store.get('chap', {})[vk];
-        const tools = allCh ? '' : `<a class="ch-btn" href="#/cheats?lv=${st.lv}&ch=${st.ch}" title="Chapter cheat sheet" aria-label="Chapter cheat sheet">≡</a><a class="ch-btn" href="#/grammar?lv=${st.lv}&ch=${st.ch}" title="Grammar of this chapter" aria-label="Grammar of this chapter">§</a><button class="ch-btn${vdone ? ' on' : ''}" data-act="banddone" data-k="${vk}" title="${vdone ? 'Vocabulary done — click to undo' : 'Mark vocabulary done'}" aria-label="${vdone ? 'Vocabulary done' : 'Mark vocabulary done'}">✓</button>`;
-        const head = DW.colHead({ tools, nonum: true, book: st.allLv ? 'All levels' : st.ch === '0' ? 'Goethe list' : 'Netzwerk neu ' + st.lv, kind: 'Vocabulary', num: allCh ? '∑' : st.ch === '0' ? 'G' : st.ch, name: allCh ? 'All chapters' : st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
+        const tools = allCh ? '' : `<a class="vb-ic" href="#/cheats?lv=${st.lv}&ch=${st.ch}" title="Chapter cheat sheet" aria-label="Chapter cheat sheet">📄</a><a class="vb-ic" href="#/grammar?lv=${st.lv}&ch=${st.ch}" title="Grammar of this chapter" aria-label="Grammar of this chapter">📘</a><button class="vb-ic${vdone ? ' on' : ''}" data-act="banddone" data-k="${vk}" title="${vdone ? 'Vocabulary done — click to undo' : 'Mark vocabulary done'}" aria-label="${vdone ? 'Vocabulary done' : 'Mark vocabulary done'}">✓</button>`;
+        const head = DW.colHead({ nonum: true, book: st.allLv ? 'All levels' : st.ch === '0' ? 'Goethe list' : 'Netzwerk neu ' + st.lv, kind: 'Vocabulary', num: allCh ? '∑' : st.ch === '0' ? 'G' : st.ch, name: allCh ? 'All chapters' : st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
         const nAll = st.allLv ? DW.LEVELS.reduce((n, l) => n + (DW.data.vocab[l] || []).length, 0) : lvWords.length;
         const side = `
           <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:none">
@@ -364,7 +364,7 @@
             const seen = new Set(), tops = allCh ? [] : ((DW.data.nwgram[st.lv] || {})[+st.ch] || []).map(x => x[0]).filter(n => n && !seen.has(n) && seen.add(n));
             const title = allCh ? (st.allLv ? 'All levels · all chapters' : st.lv + ' · all chapters') : `${st.lv} · ${+st.ch ? 'Kapitel ' + st.ch : 'Goethe extra'} · ${DW.chapterTitle(st.lv, +st.ch)}`;
             return `<section class="band vband"><h1>${DW.esc(title)}</h1><span class="vb-count">${allCh ? nAll + ' words' : c[0] + ' words · ' + c[1] + ' known'}</span>
-              ${!allCh && (tops.length || info.line) ? `<button class="vb-info" data-act="vbinfo" aria-expanded="${!!st.vbinfo}">ⓘ What's in this chapter</button>` : ''}
+              <span class="vb-right">${!allCh && (tops.length || info.line) ? `<button class="vb-info" data-act="vbinfo" aria-expanded="${!!st.vbinfo}">ⓘ What's in this chapter</button>` : ''}${tools}</span>
               ${st.vbinfo && !allCh ? `<div class="vb-pop">${info.line ? `<div>${DW.esc(info.line)}</div>` : ''}${tops.length ? `<div class="row" style="gap:6px;margin-top:6px">${tops.map(n => `<span class="bandtopic">${DW.esc(n)}</span>`).join('')}</div>` : ''}</div>` : ''}</section>`;
           })()}
           <div class="sticky-bar">

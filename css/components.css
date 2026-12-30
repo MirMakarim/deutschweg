@@ -293,6 +293,11 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .colhdr:has(.vband) .colhead .ch-info { display: none; }
 .colhdr:has(.vband) .colhead .ch-nav { border-left: 0; padding: 8px; }
 .colhead a.ch-btn { text-decoration: none; font-weight: 700; }
+.vb-right { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.vb-right .vb-info { margin-left: 0; }
+.vb-ic { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font-size: 15px; cursor: pointer; text-decoration: none; }
+.vb-ic:hover { background: rgba(255,255,255,.16); text-decoration: none; }
+.vb-ic.on { background: var(--ok); border-color: var(--ok); }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
