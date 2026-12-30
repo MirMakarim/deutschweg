@@ -8,7 +8,7 @@
 DW.ruleView = (text) => {
   const esc = DW.esc;
   // split into points: sentences, and long ";" lists into their parts
-  let pts = text.split(/(?<=[^0-9][.!?])\s+(?=[A-ZÄÖÜ"„(])/).flatMap(p => p.split(/;\s+/)).map(p => p.trim()).filter(Boolean);
+  let pts = text.split(/(?<=[^0-9][.!?])\s+(?=[A-ZÄÖÜ"„])/).flatMap(p => p.split(/;\s+/)).map(p => p.trim()).filter(Boolean);
   const say = s => s.replace(/[…]/g, '').replace(/\s*\/\s*/g, ', ').trim();
   const deco = h => h.replace(/(^|[\s(,/])(-[a-zäöüß]{1,5}-?)(?=[\s,.;:)/]|$)/g, '$1<b class="rend">$2</b>').replace(/ → /g, ' <span class="rarr">→</span> ');
   const mark = s => {

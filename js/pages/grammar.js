@@ -30,11 +30,11 @@
       <div class="topic-head row between" style="align-items:flex-start">
         <div style="flex:1 1 400px;display:flex;gap:14px;align-items:flex-start">${idx ? `<span class="topic-num">${idx}</span>` : ''}<div><div class="kicker" style="color:${acc}">${idx ? 'Topic ' + idx : 'Grammar'} · ${DW.esc(t.de)}</div><h2 style="margin-top:1px;font-size:21px">${DW.esc(t.t)}</h2>
           ${names && names.length ? `<div class="small" style="margin-top:2px">In the book: <b>${names.map(DW.esc).join('</b> · <b>')}</b></div>` : ''}
-          <div class="tlinks">        ${ga && names ? `<a class="btn sm primary" href="#/grammar?lv=GA&n=${ga.n}">→ ${related ? 'Related: ' : ''}Grammatik Aktiv ${ga.n} · ${DW.esc(T()['ga' + ga.n].t)}</a>` : ''}
-        ${ga ? `<a class="btn sm" href="${DW.books.ga(ga.pdf)}" target="_blank">📕 Grammatik Aktiv ${ga.n} in your book (p. ${ga.pdf + 2})</a><a class="btn sm ghost" href="${DW.books.ga(ga.loes)}" target="_blank">✔ GA answers</a>` : ''}
-        ${sh ? `<a class="btn sm ghost" href="#/notes?lv=${sh[0]}&s=${encodeURIComponent(sh[1])}" title="Open your notes, section “${DW.esc(sh[1])}”">📝 My Shakil notes · ${DW.esc(sh[1])}</a><a class="btn sm ghost" href="${DW.data.links.shakilVideo[sh[0]]}&t=${sh[2]}s" target="_blank">▶ Shakil video at ${mmss(sh[2])}</a>` : ''}
-</div></div></div>
-        <div class="row" style="gap:6px">${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
+</div></div>
+        <div class="th-right"><div class="row" style="gap:6px;justify-content:flex-end">${lvTag(t.lv)}${ahead ? `<span class="tag" style="background:#FEF3C7;color:#92400E" title="Netzwerk teaches this earlier than Grammatik Aktiv’s level">⚡ ahead of level</span>` : ''}${ga ? `<a class="tag" style="background:var(--lilac);color:var(--ink)" href="#/grammar?lv=GA&n=${ga.n}">GA ${ga.n}</a>` : ''}</div>
+<div class="tlinks tl-right">        ${ga && names ? `<a class="btn sm primary" href="#/grammar?lv=GA&n=${ga.n}" title="Open Grammatik Aktiv ${ga.n} in the app${related ? ' (related)' : ''}: ${DW.esc(T()['ga' + ga.n].t)}">→ GA ${ga.n}</a>` : ''}
+        ${ga ? `<a class="btn sm" href="${DW.books.ga(ga.pdf)}" target="_blank" title="Grammatik Aktiv ${ga.n} in your book">📕 p. ${ga.pdf + 2}</a><a class="btn sm ghost" href="${DW.books.ga(ga.loes)}" target="_blank" title="Grammatik Aktiv answers">✔ Answers</a>` : ''}
+        ${sh ? `<a class="btn sm ghost" href="#/notes?lv=${sh[0]}&s=${encodeURIComponent(sh[1])}" title="Open your notes, section “${DW.esc(sh[1])}”">📝 Notes</a><a class="btn sm ghost" href="${DW.data.links.shakilVideo[sh[0]]}&t=${sh[2]}s" target="_blank" title="Shakil video at ${mmss(sh[2])}">▶ ${mmss(sh[2])}</a>` : ''}</div></div>
       </div>
       <div class="tbody" style="padding:18px 22px 20px;display:flex;flex-direction:column;gap:16px">
       ${DW.ruleView(t.en)}
