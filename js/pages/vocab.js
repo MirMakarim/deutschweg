@@ -41,12 +41,13 @@
     return parts.join('. ');
   }
 
-  function wordCard(w, n, showDetails, st) {
+  function wordCard(w, n, showDetails, st, compact) {
     const learned = !!st.learned[w.id], still = !!st.still[w.id];
     const fl = formsLine(w), tp = tip(w);
+    if (compact) return miniCard(w, n, st);
     return DW.html`<article class="wcard" style="border-left:8px solid ${tcol(w.t)}">
       <div class="whead" style="background:linear-gradient(90deg, ${tbg(w.t)}, #fff 70%)">
-        <span class="num" style="background:${tcol(w.t)}">${n}</span>
+        ${n ? `<span class="num" style="background:${tcol(w.t)}">${n}</span>` : ''}
         ${w.img ? `<span class="wpic" aria-hidden="true">${w.img}</span>` : ''}
         <button class="wmain" data-act="open" data-id="${w.id}" aria-expanded="${showDetails}">
           <span class="wtitle"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</span>
@@ -78,6 +79,30 @@
       </div>` : ''}
     </article>`;
   }
+  /* compact card: word + type + meaning + basic forms; tap the word to open all details */
+  function miniCard(w, n, st) {
+    const learned = !!st.learned[w.id], still = !!st.still[w.id], fl = formsLine(w), rev = st.view === 'rev';
+    return `<article class="wmini" style="border-left:6px solid ${tcol(w.t)};background:linear-gradient(90deg, ${tbg(w.t)}, var(--card) 55%)">
+      <button class="wm-main" data-act="detail" data-id="${w.id}" title="Open all details">
+        <span class="wm-top">${n ? `<span class="num" style="background:${tcol(w.t)}">${n}</span>` : ''}${w.img ? `<span aria-hidden="true">${w.img}</span>` : ''}<b class="wm-word"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</b>
+          <span class="tag" style="background:${tbg(w.t)};color:${tcol(w.t)};font-weight:500;border:1px solid color-mix(in srgb, ${tcol(w.t)} 30%, transparent)">${w.t}</span></span>
+        <span class="wm-en">${DW.esc(w.en)}</span>
+        ${fl ? `<span class="wm-forms">${fl}</span>` : ''}
+        <span class="wm-meta">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}${w.sec ? ' · ' + w.sec : ''}</span>
+      </button>
+      <div class="wm-acts">
+        <button class="btn sm icon ghost" data-say="${DW.esc(full(w))}" title="Say the word" aria-label="Say ${DW.esc(full(w))}">🔊</button>
+        ${rev ? `<button class="btn sm ghost" data-act="unlearn" data-id="${w.id}" title="Send this word back to Memorize">↩ Memorize again</button>`
+          : `<button class="btn sm ${still ? 'soft' : 'ghost'}" data-act="still" data-id="${w.id}" title="Mark as still learning">⚑${still ? ' Still learning' : ''}</button><button class="btn sm ${learned ? 'primary' : 'ghost'}" data-act="learn" data-id="${w.id}">${learned ? '✓ Know it' : 'Know it'}</button>`}
+      </div></article>`;
+  }
+  /* full details of one word in a pop-up (used by Review, Word lists and Practice) */
+  function detailModal(st) {
+    const w = st.modal && DW.wordById(st.modal); if (!w) return '';
+    return `<div class="vmodal" data-act="mclose" role="dialog" aria-modal="true" aria-label="${DW.esc(full(w))}"><div class="vmbox" data-stop="1">
+      <div class="row between" style="margin-bottom:8px"><b class="small muted">Word details</b><button class="btn sm ghost" data-act="mclose" aria-label="Close">✕ Close</button></div>
+      ${wordCard(w, 0, true, st)}</div></div>`;
+  }
   function conjTable(w) {
     const rows = DW.conj.table(w.v);
     return DW.html`<div class="conj"><table class="t"><thead><tr style="background:var(--t-verb);"><th style="color:#fff">Person</th><th style="color:#fff">Präsens (now)</th><th style="color:#fff">Präteritum (was)</th><th style="color:#fff">Perfekt (spoken past)</th><th style="color:#fff">Futur I (will)</th><th><button class="btn sm" style="background:var(--card);color:var(--ink)" data-act="rules" data-id="${w.id}">▦ Which rules?</button></th></tr></thead>
@@ -92,14 +117,58 @@
       return `<div class="bubble"><div class="center">${lv} · K${ch} · ${DW.esc(DW.chapterTitle(lv, +ch))} <span style="opacity:.75">(${byCh[ch].length})</span></div>
         ${Object.keys(g).map(t => `<div class="branch"><div class="bl" style="color:${tcol(t)}">● ${t} (${g[t].length})</div>${g[t].map(w => `<span class="leaf" style="background:${tbg(t)}" data-say="${DW.esc(full(w))}" title="${DW.esc(w.en)}"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))} <span class="muted small">· ${DW.esc(w.en.split(',')[0])}</span></span>`).join('')}</div>`).join('')}</div>`; }).join('')}</div>`;
   }
+  /* one small word tile (Review list, Word lists): tap = details, 🔊 = hear it, ↩ = back to Memorize */
+  function tile(w, kick) {
+    return `<div class="vtile" style="border-left:5px solid ${tcol(w.t)}"><button class="vt-main" data-act="detail" data-id="${w.id}" title="Open details"><b><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</b><span class="vt-en">${DW.esc(w.en)}</span></button>
+      <button class="btn icon ghost sm" data-say="${DW.esc(full(w))}" aria-label="Say ${DW.esc(full(w))}">🔊</button>${kick ? `<button class="btn icon ghost sm" data-act="unlearn" data-id="${w.id}" title="Send back to Memorize" aria-label="Send ${DW.esc(full(w))} back to Memorize">↩</button>` : ''}</div>`;
+  }
   function reviewList(ws, lv) {
-    let last = null;
-    return `<div class="card" style="padding:8px 16px">${ws.map(w => { let h = ''; if (w.ch !== last) { last = w.ch; h = `<div class="kicker" style="margin:12px 0 4px;color:var(--wine)">${lv} · K${w.ch} · ${DW.esc(DW.chapterTitle(lv, w.ch))}</div>`; }
-      return h + `<div class="row" style="padding:5px 0;border-top:1px solid var(--line);gap:10px"><span style="width:6px;height:22px;border-radius:3px;background:${tcol(w.t)}"></span><span class="small muted" style="width:42px">${DW.esc(w.sec || '')}</span><b style="min-width:220px"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</b><span style="flex:1">${DW.esc(w.en)}</span><button class="btn icon ghost sm" data-say="${DW.esc(full(w))}">🔊</button></div>`; }).join('')}</div>`;
+    const byCh = {}; ws.forEach(w => (byCh[w.ch] = byCh[w.ch] || []).push(w));
+    return Object.keys(byCh).sort((a, b) => a - b).map(ch => `<section class="card" style="padding:14px 16px"><div class="kicker" style="color:var(--wine);margin-bottom:8px">${lv} · ${+ch ? 'K' + ch + ' · ' + DW.esc(DW.chapterTitle(lv, +ch)) : 'Goethe extra'} · ${byCh[ch].length}</div>
+      <div class="vgrid">${byCh[ch].map(w => tile(w, true)).join('')}</div></section>`).join('');
   }
 
-  /* ---------- Word lists ---------- */
-  function wordLists(st) {
+  /* ---------- Word lists: every word of a chapter or level, grouped by type ---------- */
+  const PREP = {}; (DW.data.lists.Prepositions.items || []).forEach(x => { PREP[x[0]] = /wo\?/.test(x[2]) ? 'Two-way (Wechselpräpositionen)' : x[2].replace(' (B1)', ''); });
+  const CONJ = {}; (DW.data.lists.Conjunctions.items || []).forEach(x => { CONJ[x[0]] = x[2]; });
+  function verbKind(w) {
+    if (!w.v) return 'Other verbs';
+    const base = w.v[0].replace(/^sich /, '');
+    if (/^(können|müssen|dürfen|sollen|wollen|mögen|möchten)$/.test(base)) return 'Modal verbs';
+    const prt = (w.v[3] || '').split(' ')[0], pp = w.v[4] || '';
+    return /te$/.test(prt) && /t$/.test(pp) ? 'Regular verbs' : 'Irregular verbs';
+  }
+  function groupOf(w, scope) {
+    if (w.t === 'Noun') return w.a === 'der' ? 'der · masculine' : w.a === 'die' ? 'die · feminine' : w.a === 'das' ? 'das · neuter' : 'No article (names, countries, languages)';
+    if (w.t === 'Verb') return verbKind(w);
+    if (w.t === 'Preposition') return PREP[clean(w.w)] || 'Other prepositions';
+    if (w.t === 'Conjunction') return CONJ[clean(w.w)] ? 'Conjunctions · ' + CONJ[clean(w.w)] : 'Other conjunctions';
+    return scope === 'level' ? (w.ch ? 'Kapitel ' + w.ch : 'Goethe extra') : (w.sec ? 'Section ' + w.sec : 'Chapter words');
+  }
+  const GORDER = ['der · masculine', 'die · feminine', 'das · neuter', 'Regular verbs', 'Irregular verbs', 'Modal verbs', 'Akkusativ', 'Dativ', 'Two-way (Wechselpräpositionen)', 'Genitiv'];
+  function allWords(st, pool) {
+    const scope = st.wscope || 'chapter';
+    const counts = {}; pool.forEach(w => counts[w.t] = (counts[w.t] || 0) + 1);
+    const types = TYPES.filter(t => counts[t]);
+    const wt = st.wtype && counts[st.wtype] ? st.wtype : types[0];
+    const ws = pool.filter(w => w.t === wt);
+    const g = {}; ws.forEach(w => { const k = groupOf(w, scope); (g[k] = g[k] || []).push(w); });
+    const keys = Object.keys(g).sort((a, b) => { const ia = GORDER.indexOf(a), ib = GORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'de', { numeric: true }); });
+    keys.forEach(k => g[k].sort((a, b) => clean(a.w).localeCompare(clean(b.w), 'de')));
+    const lk = DW.store.get('learned', {});
+    return `<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="gap:10px"><div class="seg"><button class="${scope === 'chapter' ? 'on' : ''}" data-act="wscope" data-v="chapter">${st.ch === '0' ? 'Goethe extra words' : 'Kapitel ' + st.ch}</button><button class="${scope === 'level' ? 'on' : ''}" data-act="wscope" data-v="level">Whole ${st.lv}</button></div>
+        <span class="small muted">${pool.length} words · ${pool.filter(w => lk[w.id]).length} known · tap a word for all details</span></div>
+      <div class="row" style="gap:6px">${types.map(t => `<button class="typechip ${t === wt ? 'on' : ''}" data-act="wtype" data-v="${t}" style="border-color:${tcol(t)};${t === wt ? `background:${tcol(t)};color:#fff` : `background:${tbg(t)};color:var(--ink)`}">${t}${t === 'Question word' ? 's' : t.endsWith('s') ? '' : 's'} <b>${counts[t]}</b></button>`).join('')}</div>
+      ${keys.length > 1 ? `<div class="row small" style="gap:6px 14px">${keys.map(k => `<a href="#" data-act="wjump" data-v="${DW.esc(k)}">${DW.esc(k)} <b>${g[k].length}</b></a>`).join('')}</div>` : ''}</div>
+      ${keys.map(k => `<section class="card" style="padding:14px 16px" data-grp="${DW.esc(k)}"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0;color:${tcol(wt)}">${DW.esc(k)}</h3><span class="tag" style="background:${tbg(wt)};color:${tcol(wt)}">${g[k].length}</span></div>
+        <div class="vgrid">${g[k].map(w => tile(w, false)).join('')}</div></section>`).join('')}`;
+  }
+  function wordLists(st, pool) {
+    const sub = `<div class="seg"><button class="${(st.lmode || 'all') === 'all' ? 'on' : ''}" data-act="lmode" data-v="all">All words by type</button><button class="${st.lmode === 'study' ? 'on' : ''}" data-act="lmode" data-v="study">Study lists</button></div>`;
+    return sub + ((st.lmode || 'all') === 'all' ? allWords(st, pool) : studyLists(st));
+  }
+  function studyLists(st) {
     const L = DW.data.lists[st.list];
     const tabs = `<div class="row" style="gap:8px">${Object.keys(DW.data.lists).map(k => `<button class="chip ${k === st.list ? 'on' : ''}" data-act="list" data-v="${k}">${k}</button>`).join('')}</div>`;
     const lk = DW.store.get('listLearned', {});
@@ -160,12 +229,12 @@
       const st = Object.assign({ lv: cur.lv, ch: String(cur.ch), sec: 'all', src: 'all', type: 'All', sort: 'n', q: '', view: 'mem', list: 'Adjectives', still: false, rview: 'list', wi: 0, wmode: 'word', score: 0 },
         DW.store.get('vocabUI', {}), params.view ? { view: params.view } : {}, params.lv ? { lv: params.lv, ch: params.ch || '1', sec: 'all' } : {}, { open: {}, shown: PAGE, ans: '', checked: false, onlyStill: false });
       if (st.ch === 'all') st.ch = '1';   // the 'All chapters' entry was removed
-      const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview });
+      const save = () => DW.store.set('vocabUI', { lv: st.lv, ch: st.ch, src: st.src, type: st.type, sort: st.sort, view: st.view, list: st.list, wmode: st.wmode, rview: st.rview, compact: st.compact, wscope: st.wscope, wtype: st.wtype, lmode: st.lmode, pmode: st.pmode, pscope: st.pscope });
 
       function filtered(mode) {
         const learned = DW.store.get('learned', {}), still = DW.store.get('still', {});
         let ws = (DW.data.vocab[st.lv] || []).filter(w =>
-          (mode === 'rev' || st.ch === 'all' || String(w.ch) === st.ch) && (mode === 'rev' || st.sec === 'all' || w.sec === st.sec) &&   // Review shows known words from every chapter of the level
+          (mode === 'rev' || mode === 'lvl' || st.ch === 'all' || String(w.ch) === st.ch) && (mode === 'rev' || mode === 'lvl' || st.sec === 'all' || w.sec === st.sec) &&   // Review and 'whole level' use every chapter of the level
 
           (st.src === 'all' || w.src.includes(st.src)) && (st.type === 'All' || w.t === st.type) &&
           (!st.onlyStill || still[w.id]) &&
@@ -183,20 +252,22 @@
         const chCounts = {}; lvWords.forEach(w => { chCounts[w.ch] = chCounts[w.ch] || [0, 0]; chCounts[w.ch][0]++; if (st.learned[w.id]) chCounts[w.ch][1]++; });
         const secs = st.ch === 'all' ? [] : [...new Set(lvWords.filter(w => String(w.ch) === st.ch && w.sec).map(w => w.sec))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
         const nLearned = Object.keys(st.learned).filter(k => k.startsWith(st.lv)).length, nStill = Object.keys(st.still).filter(k => k.startsWith(st.lv)).length;
-        const tabs = [['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['list', 'Word lists', 'adjectives, prepositions…'], ['write', 'Write', 'type the word']];
+        const tabs = [['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['list', 'Word lists', 'all words by type'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
         let body = '';
-        if (st.view === 'list') body = wordLists(st);
+        if (st.view === 'list') body = wordLists(st, filtered(st.wscope === 'level' ? 'lvl' : 'all'));
+        else if (st.view === 'prac') body = DW.vpractice.view(st, pool => filtered(pool));
         else if (st.view === 'write') body = writeView(st, filtered('all'));
         else if (st.view === 'rev') {
           const ws = filtered('rev');
-          body = `<div class="row between"><div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div><span class="small muted">${ws.length} known words · tap a word to hear it</span></div>` +
-            (ws.length ? (st.rview === 'map' ? reviewMap(ws, st.lv) : st.rview === 'list' ? reviewList(ws, st.lv) : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, !!st.open[w.id], st)).join('') + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show more (${ws.length - st.shown} left)</button>` : ''))
+          body = `<div class="row between"><div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div><span class="small muted">${ws.length} known words · tap a word for details · ↩ sends it back to Memorize</span></div>` +
+            (ws.length ? (st.rview === 'map' ? reviewMap(ws, st.lv) : st.rview === 'list' ? reviewList(ws, st.lv) : `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show more (${ws.length - st.shown} left)</button>` : ''))
               : nLearned ? `<div class="card empty">Your ${nLearned} known ${st.lv} words are hidden by the filters (word type, source, search or still learning). <button class="btn sm primary" data-act="clearf">Show all known words</button></div>`
               : '<div class="card empty">No known words here yet. Tap “Know it” in Memorize.</div>');
         } else {
           const ws = filtered('mem');
-          body = ws.length ? ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('') + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
-            : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>';
+          body = `<div class="row between"><span class="small muted">${ws.length} words to learn</span><div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div></div>` +
+            (ws.length ? (st.compact ? `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('')) + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
+            : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>');
         }
         const head = DW.colHead({ book: st.ch === '0' ? 'Goethe list' : 'Netzwerk neu ' + st.lv, kind: 'Vocabulary', num: st.ch === '0' ? 'G' : st.ch, name: st.ch === '0' ? 'Goethe extra words' : DW.chapterTitle(st.lv, +st.ch) });
         const side = `
@@ -221,9 +292,9 @@
               <span class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap"><b class="der">der</b> masculine <b class="die">die</b> feminine <b class="das">das</b> neuter</span>
             </div>
           </div>
-          <div role="tablist" class="grid g4">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
+          <div role="tablist" class="vtabs">${tabs.map(t => `<button role="tab" class="tabbtn ${st.view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`)}</div>
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
-        `);
+        `) + detailModal(st);
         const a = el.querySelector('#wans'); if (a && st.focus) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); st.focus = false; }
       }
       const set = patch => { Object.assign(st, patch); save(); draw(); };
@@ -243,6 +314,15 @@
         q: i => { st.q = i.value; clearTimeout(qTimer); qTimer = setTimeout(() => { draw(); const n = el.querySelector('input[type=search]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); },
         view: b => set({ view: b.dataset.v, shown: PAGE, wi: 0, ans: '', checked: false }),
         rview: b => set({ rview: b.dataset.v }),
+        compact: b => set({ compact: b.dataset.v === '1' }),
+        detail: b => { st.modal = b.dataset.id; draw(); },
+        mclose: (b, e) => { if (e.target.closest('[data-stop]') && !e.target.closest('button[data-act="mclose"]')) return; st.modal = null; draw(); },
+        unlearn: b => { DW.store.update('learned', l => { delete l[b.dataset.id]; return l; }, {}); const w = DW.wordById(b.dataset.id); DW.toast('Back in Memorize: ' + (w ? full(w) : '')); draw(); },
+        wscope: b => set({ wscope: b.dataset.v }),
+        wtype: b => set({ wtype: b.dataset.v }),
+        lmode: b => set({ lmode: b.dataset.v }),
+        wjump: (b, e) => { e.preventDefault(); const t = el.querySelector(`[data-grp="${CSS.escape(b.dataset.v)}"]`); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+        ...DW.vpractice.handlers(st, () => draw(), patch => set(patch)),
         list: b => set({ list: b.dataset.v }),
         adjmode: b => set({ adjMode: b.dataset.v, match: {}, fill: {}, fillChecked: false }),
         flip: b => { st.flipped = st.flipped || {}; st.flipped[b.dataset.id] = !st.flipped[b.dataset.id]; draw(); },
@@ -252,7 +332,7 @@
         fillans: i => { st.fill = st.fill || {}; st.fill[i.dataset.i] = i.value; },
         fillcheck: () => { st.fillChecked = true; draw(); },
         more: () => set({ shown: st.shown + PAGE }),
-        open: b => { if (st.view === 'rev') { st.open[b.dataset.id] = !st.open[b.dataset.id]; draw(); } },
+        open: b => { if (st.view !== 'mem' || st.compact) { st.modal = b.dataset.id; draw(); } },
         learn: b => { DW.store.update('learned', l => { if (l[b.dataset.id]) delete l[b.dataset.id]; else l[b.dataset.id] = Date.now(); return l; }, {}); DW.store.update('still', s => { delete s[b.dataset.id]; return s; }, {}); DW.markStudy(); draw(); },
         still: b => { DW.store.update('still', s => { if (s[b.dataset.id]) delete s[b.dataset.id]; else s[b.dataset.id] = 1; return s; }, {}); draw(); },
         copy: b => { (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.v) : Promise.reject()).then(() => DW.toast('Copied: ' + b.dataset.v), () => { const t = document.createElement('textarea'); t.value = b.dataset.v; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); DW.toast('Copied: ' + b.dataset.v); }); },
@@ -270,6 +350,7 @@
         if (!before && st._ok) { st.score++; draw(); }
         DW.markStudy();
       }
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.modal && location.hash.startsWith('#/vocab')) { st.modal = null; draw(); } });
       document.addEventListener('dw-voices', () => { if (location.hash.startsWith('#/vocab')) draw(); }, { once: true });
       draw();
     }
