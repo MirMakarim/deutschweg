@@ -18,20 +18,16 @@
     const hh = hdr ? hdr.getBoundingClientRect().height + 8 : 0;
     const bar = view.querySelector('.sticky-bar');
     const bh = bar && !small ? bar.getBoundingClientRect().height + 1 : 0;
-    root.style.setProperty('--hdr-h', hh + 'px');
-    root.style.setProperty('--bar-h', bh + 'px');
-    const off = top0 + hh + bh;
-    view.querySelectorAll('section.topic').forEach(sec => {
-      const r = sec.getBoundingClientRect(), head = sec.querySelector('.topic-head');
-      if (head) head.classList.toggle('stuck', r.top < off - 4 && r.bottom > off + 120);
-    });
+    // only write when the size really changed — writing on every scroll made the page flicker
+    const H = Math.round(hh) + 'px', B = Math.round(bh) + 'px';
+    if (root.style.getPropertyValue('--hdr-h') !== H) root.style.setProperty('--hdr-h', H);
+    if (root.style.getPropertyValue('--bar-h') !== B) root.style.setProperty('--bar-h', B);
   }
   const ask = () => { if (!raf) raf = requestAnimationFrame(measure); };
   const start = () => {
     const v = document.getElementById('view'); if (!v) return setTimeout(start, 50);
     new MutationObserver(ask).observe(v, { childList: true, subtree: true });
-    addEventListener('scroll', ask, { passive: true, capture: true });
-    addEventListener('resize', ask);
+        addEventListener('resize', ask);
     ask();
   };
   start();

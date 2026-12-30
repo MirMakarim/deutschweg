@@ -448,6 +448,11 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 @media (max-width: 760px) { .sticky-bar, .sticky-bar.vbar { position: static !important; } }
 .stickhdr { position: sticky !important; }
 .band.stickhdr { background: var(--band); box-shadow: 0 -12px 0 var(--canvas), 0 6px 0 var(--canvas); }
+/* topic header keeps its full content (links, GA buttons) while it is fixed under the filter box */
+.topic-head { transition: none !important; }
+.topic-head.stuck { padding: 10px 16px; box-shadow: none; }
+.topic-head.stuck .tlinks, .topic-head.stuck .small, .topic-head.stuck .kicker { display: revert; }
+.topic-head.stuck h2 { font-size: 21px !important; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
