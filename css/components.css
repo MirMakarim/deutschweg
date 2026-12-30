@@ -299,15 +299,18 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .vb-ic:hover { background: rgba(255,255,255,.16); text-decoration: none; }
 .vb-ic.on { background: var(--ok); border-color: var(--ok); }
 /* logout button beside the menu toggle */
-.side .brand .lgout { margin-left: auto; margin-right: 6px; }
-.side .brand .lgout:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
-.mini .side .brand { flex-direction: column; gap: 8px; }
-.mini .side .brand .lgout { margin: 0; }
+.side .foot .lgout { display: flex; width: 100%; justify-content: center; margin-top: 10px; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.side .foot .lgout:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
 /* chapter column + head box: their own colour, set apart from the page and the header */
 .colside > .card, .colhead { background: color-mix(in srgb, var(--violet) 15%, var(--card)); border-color: color-mix(in srgb, var(--violet) 40%, var(--line)); }
 .colhead .ch-nav { background: transparent; }
 .colside .clist a { background: var(--card); }
 .colside .clist a.on { background: var(--lilac); }
+/* one compact filter card (Word lists, Review): first row controls, second row word types */
+.vfbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; }
+.vfbar .in { min-height: 38px; }
+.vf-row2 { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.vt-known { color: var(--ok); }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

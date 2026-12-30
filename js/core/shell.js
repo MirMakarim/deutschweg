@@ -18,7 +18,7 @@ DW.shell = {
     const side = document.getElementById('side');
     const cur = DW.current();
     side.innerHTML = DW.html`
-      <div class="brand"><span class="bn">Deutsch<b>Weg</b></span>${DW.cloud ? `<button class="coltg lgout" data-act="logout" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}<button class="tg coltg" data-act="toggle" title="Collapse or expand menu" aria-label="Collapse or expand menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="brand"><span class="bn">Deutsch<b>Weg</b></span><button class="tg coltg" data-act="toggle" title="Collapse or expand menu" aria-label="Collapse or expand menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}"><span class="ic" aria-hidden="true">${m[2]}</span><span class="lb">${m[1]}</span></a>`)}
       <div class="foot">${this.foot()}</div>`;
     if (DW.store.get('mini', false)) document.body.classList.add('mini');
@@ -44,7 +44,8 @@ DW.shell = {
   foot() {
     const c = DW.current(), u = DW.user;
     return (u ? `<a class="acct" href="#/account" title="Signed in as ${DW.esc(u.email)} · open Account">☁ <span>${DW.esc(u.email)}</span>${u.owner ? ' <span class="tag">owner</span>' : ''}</a>` : '')
-      + `Now: <b>${c.lv} · Kapitel ${c.ch}</b><br>Streak: ${DW.streak()} days`;
+      + `Now: <b>${c.lv} · Kapitel ${c.ch}</b><br>Streak: ${DW.streak()} days`
+      + (DW.cloud ? `<button class="btn sm lgout" data-act="logout">⎋ Log out</button>` : '');
   },
   back(route = 'home', label = 'Back to dashboard') {
     const prev = DW.trail[DW.trail.length - 2];
