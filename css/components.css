@@ -485,6 +485,13 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .ntk-i { border: 1px solid var(--line); border-top: 4px solid; border-radius: 12px; padding: 10px 12px; background: var(--card); display: flex; flex-direction: column; gap: 3px; }
 .ntk-i b { font-size: 17px; }
 .ntk-f { font-weight: 600; font-size: 14px; }
+/* ---- same sizes everywhere in the filter boxes (Vocabulary, Grammar, Skills, Answers) ---- */
+.vbar select[aria-label="Chapter"] { flex: 1 1 200px !important; min-width: 170px !important; max-width: 280px !important; width: auto !important; }
+.vbar input.in[type=search] { flex: 1 1 180px !important; min-width: 150px !important; max-width: 280px !important; width: auto !important; }
+.vbar select[aria-label="Level"] { flex: 0 0 auto !important; width: auto !important; min-width: 80px; max-width: 130px; }
+@media (max-width: 760px) {
+  .vbar select[aria-label="Chapter"], .vbar input.in[type=search] { max-width: none !important; flex-basis: 100% !important; }
+}
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
