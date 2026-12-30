@@ -82,11 +82,14 @@ DW.shell = {
 
 /* phone or narrow screen? (the chapter column starts collapsed there) */
 DW.isMobile = () => window.matchMedia('(max-width: 760px)').matches;
-DW.colMini = () => DW.isMobile() ? DW.store.get('colMiniM', true) : DW.store.get('colMini', false);
-DW.toggleColMini = () => { const k = DW.isMobile() ? 'colMiniM' : 'colMini'; DW.store.set(k, !DW.colMini()); };
+/* chapter list: open on big screens, folded away by default on tablets and phones */
+DW.isTablet = () => !DW.isMobile() && (innerWidth <= 1100 || (matchMedia('(pointer: coarse)').matches && innerWidth <= 1400));
+const colKey = () => DW.isMobile() ? 'colMiniM' : DW.isTablet() ? 'colMiniT' : 'colMini';
+DW.colMini = () => DW.store.get(colKey(), colKey() !== 'colMini');
+DW.toggleColMini = () => { DW.store.set(colKey(), !DW.colMini()); };
 
 /* on a phone, picking a chapter folds the chapter list away again */
-document.addEventListener('click', e => { if (DW.isMobile() && e.target.closest('aside .clist a')) DW.store.set('colMiniM', true); }, true);
+document.addEventListener('click', e => { if ((DW.isMobile() || DW.isTablet()) && e.target.closest('aside .clist a')) DW.store.set(colKey(), true); }, true);
 
 /* Chapter column head: where you are (left) + back / hide-show (right).
    Expanded: sits on top of the chapter list. Collapsed: sits to the left of the page header. */
