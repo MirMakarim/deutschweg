@@ -20,7 +20,7 @@
   }
   const gaOf = n => DW.data.ga[n - 1];
 
-  const REL = { adjsein: 36, moegen: 5, vakk: 16, datum: 37, man: 1, werwenwem: 9, genname: 63, wasfuer: 19, indef: 15, obwohl: 42, konsekutiv: 41, brauchenzu: 6, nichtpos: 15, artpron: 18, kompnomen: 39 };
+  const REL = { moegen: 5, vakk: 16, datum: 37, man: 1, werwenwem: 9, genname: 63, wasfuer: 19, obwohl: 42, konsekutiv: 41, brauchenzu: 6, nichtpos: 15, artpron: 18, kompnomen: 39 };
   const gaNum = id => /^ga\d+$/.test(id) ? +id.slice(2) : (T()[id] || {}).ga || REL[id] || 0;
   // where a Grammatik Aktiv chapter is taught in Netzwerk: [[lv, ch, book topic name]]
   function nwFor(n) {
