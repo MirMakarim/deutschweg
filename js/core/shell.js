@@ -100,12 +100,10 @@ DW.chapterBand = (lv, ch, page, extra = '') => {
   const chap = DW.store.get('chap', {}), title = DW.chapterTitle(lv, ch), info = ((DW.data.chapinfo || {})[lv] || {})[ch] || {};
   const seen = new Set(), tops = ((DW.data.nwgram[lv] || {})[ch] || []).map(x => x[0]).filter(n => n && !seen.has(n) && seen.add(n));   // topic names as printed in the book
   const k = `${lv}-${ch}-${page === 'grammar' ? 'g' : 'v'}`, done = !!chap[k], other = page === 'grammar' ? ['vocab', 'Vocabulary'] : ['grammar', 'Grammar'];
-  const btn = 'background:var(--card);color:var(--ink)';
-  return `<section class="band"><div class="kicker">${lv} · ${ch ? 'Kapitel ' + ch + ' · ' : ''}${DW.esc(title)}</div>
-    <h1 style="margin-top:4px">${DW.esc(title)}</h1>
-    <div class="sub small">${DW.esc(info.line || (ch ? '' : 'Words from the Goethe list that are not in Netzwerk'))}</div>
-    ${tops.length || extra ? `<div class="row" style="gap:6px;margin-top:10px">${tops.map(n => `<span class="bandtopic">${DW.esc(n)}</span>`).join('')}${extra}</div>` : ''}
-    <div class="row" style="margin-top:12px;gap:8px">${ch ? `<a class="btn sm" style="${btn}" href="#/cheats?lv=${lv}&ch=${ch}">Chapter cheat sheet</a><a class="btn sm" style="${btn}" href="#/${other[0]}?lv=${lv}&ch=${ch}">${other[1]}</a>
-      <button class="btn sm" style="background:${done ? 'var(--ok)' : 'var(--card)'};color:${done ? '#fff' : 'var(--ink)'}" data-act="banddone" data-k="${k}">${done ? '✓ ' + (page === 'grammar' ? 'Grammar' : 'Vocabulary') + ' done' : 'Mark ' + (page === 'grammar' ? 'grammar' : 'vocabulary') + ' done'}</button>` : ''}</div></section>`;
+  const G = page === 'grammar', has = info.line || tops.length || extra;
+  const tools = ch ? `<a class="vb-ic" href="#/cheats?lv=${lv}&ch=${ch}" title="Chapter cheat sheet" aria-label="Chapter cheat sheet">📄</a><a class="vb-ic" href="#/${other[0]}?lv=${lv}&ch=${ch}" title="${other[1]} of this chapter" aria-label="${other[1]} of this chapter">${G ? 'Aa' : '📘'}</a><button class="vb-ic${done ? ' on' : ''}" data-act="banddone" data-k="${k}" title="${done ? (G ? 'Grammar' : 'Vocabulary') + ' done — click to undo' : 'Mark ' + (G ? 'grammar' : 'vocabulary') + ' done'}" aria-label="Mark done">✓</button>` : '';
+  return `<section class="band vband" data-slim="1"><h1>${lv} · ${ch ? 'Kapitel ' + ch + ' · ' : ''}${DW.esc(title)}</h1>
+    <span class="vb-right">${has ? `<button type="button" class="vb-info" onclick="var p=this.closest('.band').querySelector('.vb-pop');p.hidden=!p.hidden">ⓘ What's in this chapter</button>` : ''}${tools}</span>
+    ${has ? `<div class="vb-pop" hidden>${info.line ? `<div>${DW.esc(info.line)}</div>` : ''}${tops.length || extra ? `<div class="row" style="gap:6px;margin-top:6px">${tops.map(n => `<span class="bandtopic">${DW.esc(n)}</span>`).join('')}${extra}</div>` : ''}</div>` : ''}</section>`;
 };
 DW.bandDone = (b, redraw) => { DW.store.update('chap', c => { c[b.dataset.k] = c[b.dataset.k] ? 0 : 1; return c; }, {}); DW.markStudy(); redraw(); };

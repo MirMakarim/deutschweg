@@ -8,7 +8,7 @@ DW.page('settings', {
       const c = DW.current(), learned = Object.keys(DW.store.get('learned', {})).length;
       el.innerHTML = DW.html`<div class="page" style="max-width:1100px">
         ${DW.shell.back()}
-        <h1>Settings & backup</h1>
+        <section class="band"><h1>Settings & backup</h1></section>
         <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Design</h2>
           <div class="grid g3">${DW.THEMES.map(t => { const on = DW.store.get('theme', 'warm') === t.id; return `<button class="card" data-act="theme" data-v="${t.id}" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;border:${on ? '3px solid var(--wine)' : '1px solid var(--line)'}">
             <div style="display:flex;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--line)">${t.sw.map((c, i) => `<span style="flex:${i === 0 ? 2 : 1};background:${c}"></span>`).join('')}</div>

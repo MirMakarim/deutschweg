@@ -8,8 +8,8 @@ DW.page('notes', {
   render(el, p) {
     const lv = p.lv === 'A2' ? 'A2' : 'A1';
     const html = (DW.data.shakil || {})[lv] || '<p class="muted">Notes are not loaded.</p>';
-    el.innerHTML = `<div class="page"><div class="row between" style="margin-bottom:12px"><h1 style="margin:0">Deutsch mit Shakil · my notes</h1>
-      <div class="seg">${['A1', 'A2'].map(l => `<a class="btn sm ${l === lv ? 'primary' : 'ghost'}" href="#/notes?lv=${l}">${l}</a>`).join('')}</div></div>
+    el.innerHTML = `<div class="page"><section class="band" style="margin-bottom:12px"><h1>Deutsch mit Shakil · my notes</h1>
+      <div class="seg">${['A1', 'A2'].map(l => `<a class="btn sm ${l === lv ? 'primary' : 'ghost'}" href="#/notes?lv=${l}">${l}</a>`).join('')}</div></section>
       <div class="notes-wrap"><aside class="card notes-toc" id="ntoc"></aside><article class="card notes">${html}</article></div></div>`;
     const art = el.querySelector('.notes'), toc = el.querySelector('#ntoc');
     const hs = [...art.querySelectorAll('h3,h4')];

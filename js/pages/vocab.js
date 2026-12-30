@@ -371,14 +371,17 @@
           })()}
           <div class="sticky-bar vbar">
             <div class="row">
+              ${st._vctl || ''}
+              <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
+              <select class="in" data-onchange="fltlv" aria-label="Level" style="width:82px">${DW.LEVELS.map(l => `<option value="${l}" ${!st.allLv && st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${st.allLv ? 'selected' : ''}>All levels</option></select>
+              <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:210px" ${st.allLv ? 'disabled' : ''}><option value="all" ${st.allLv || st.ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
+              <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 170px;min-width:150px">
+              <details class="vmore" ${st.vmore ? 'open' : ''}><summary class="chip">⚙ Filters${(st.src !== 'all' ? 1 : 0) + (st.sort !== 'n' ? 1 : 0) + (st.sec && st.sec !== 'all' ? 1 : 0) + (st.onlyStill ? 1 : 0) ? ` · ${(st.src !== 'all' ? 1 : 0) + (st.sort !== 'n' ? 1 : 0) + (st.sec && st.sec !== 'all' ? 1 : 0) + (st.onlyStill ? 1 : 0)}` : ''}</summary><div class="vmore-pop">
               <select class="in" data-onchange="src" aria-label="Source">${[['all', 'All sources'], ['Goethe', 'In Goethe list'], ['Netzwerk', 'Netzwerk']].map(o => `<option value="${o[0]}" ${st.src === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
               <select class="in" data-onchange="sort" aria-label="Sort">${[['n', 'Book order'], ['sec', 'By section (1a, 1b…)'], ['az', 'A to Z'], ['type', 'Word type']].map(o => `<option value="${o[0]}" ${st.sort === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
               ${secs.length ? `<select class="in" data-onchange="secsel" aria-label="Section"><option value="all">All sections</option>${secs.map(x => `<option value="${x}" ${st.sec === x ? 'selected' : ''}>Section ${x}</option>`).join('')}</select>` : ''}
-              <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
-              <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>${st._vctl || ''}
-              <select class="in" data-onchange="fltlv" aria-label="Level" style="margin-left:auto">${DW.LEVELS.map(l => `<option value="${l}" ${!st.allLv && st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${st.allLv ? 'selected' : ''}>All levels</option></select>
-              <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:260px" ${st.allLv ? 'disabled' : ''}><option value="all" ${st.allLv || st.ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
-              <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 220px;min-width:220px;font-size:16px">
+              <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
+              </div></details>
               <span data-trslot class="trslot"></span>
             </div>
           </div>
@@ -386,6 +389,7 @@
 
           <div style="display:flex;flex-direction:column;gap:12px">${body}</div>
         `) + detailModal(st);
+        const vm = el.querySelector('details.vmore'); if (vm) vm.addEventListener('toggle', () => { st.vmore = vm.open; });
         const a = el.querySelector('#wans'); if (a && st.focus) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); st.focus = false; }
       }
       const set = patch => { Object.assign(st, patch); save(); draw(); };

@@ -62,10 +62,10 @@ DW.page('cheats', {
       </section>`;
     }
     el.innerHTML = DW.html`<div class="page">
-      <div class="row between noprint">${DW.shell.back()}<div class="row"><div class="seg">${DW.LEVELS.map(l => `<button class="${l === lv && !master ? 'on' : ''}" data-act="lv" data-v="${l}">${l}</button>`)}</div>
+      <div class="noprint">${DW.shell.back()}</div><section class="band noprint"><h1>Cheat sheets</h1><div class="row"><div class="seg">${DW.LEVELS.map(l => `<button class="${l === lv && !master ? 'on' : ''}" data-act="lv" data-v="${l}">${l}</button>`)}</div>
         <select class="in" data-onchange="ch"><option value="">Whole level</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>K${i + 1} · ${DW.esc(t)}</option>`)}</select>
         <a class="btn ${master ? 'primary' : 'ghost'}" href="#/cheats?master=1">Master table</a>
-        <button class="btn primary" data-act="print">Print / save PDF</button></div></div>
+        <button class="btn primary" data-act="print">Print / save PDF</button></div></section>
       ${body}</div>`;
     DW.bind(el, {
       lv: b => DW.go('cheats', { lv: b.dataset.v }),

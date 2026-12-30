@@ -177,11 +177,9 @@
   /* ---------- Grammatik Aktiv chapter page ---------- */
   function gaMain(st) {
     const g = gaOf(st.n), id = 'ga' + st.n, t = T()[id], d = DW.store.get('gadone', {})[st.n];
-    return DW.html`<section class="band"><div class="kicker">Grammatik Aktiv · Kapitel ${g.n} · ${g.lv}${g.extra ? ' · extra (not in Netzwerk)' : ''}</div>
-        <h1 style="margin-top:4px">${DW.esc(t.t)}</h1><div class="sub small">Book: “${DW.esc(g.h)}” — ${DW.esc(t.de)}</div>
-        <div class="row" style="margin-top:12px;gap:8px"><a class="btn sm" style="background:var(--card);color:var(--ink)" href="${DW.books.ga(g.pdf)}" target="_blank">📕 Open in book (p. ${g.pdf + 2})</a><a class="btn sm" style="background:var(--card);color:var(--ink)" href="${DW.books.ga(g.loes)}" target="_blank">✔ Answers (p. ${g.loes + 2})</a>
-          ${g.nw.map(r => { const [l, c] = r.split('-'); return `<a class="btn sm" style="background:var(--lilac)" href="#/grammar?lv=${l}&ch=${c}">Netzwerk ${l} K${c}</a>`; }).join('')}
-          <button class="btn sm" style="background:${d ? 'var(--ok)' : 'var(--card)'};color:${d ? '#fff' : 'var(--ink)'}" data-act="gadone">${d ? '✓ Done' : 'Mark done'}</button></div></section>
+    return DW.html`<section class="band vband" data-slim="1"><h1>${DW.esc(t.t)}</h1><span class="vb-count">GA ${g.n} · ${g.lv}${g.extra ? ' · extra' : ''}</span>
+        <span class="vb-right"><button type="button" class="vb-info" onclick="var p=this.closest('.band').querySelector('.vb-pop');p.hidden=!p.hidden">ⓘ Info</button><a class="vb-ic" href="${DW.books.ga(g.pdf)}" target="_blank" title="Open in book (p. ${g.pdf + 2})" aria-label="Open in book">📕</a><a class="vb-ic" href="${DW.books.ga(g.loes)}" target="_blank" title="Answers (p. ${g.loes + 2})" aria-label="Answers">✔</a><button class="vb-ic${d ? ' on' : ''}" data-act="gadone" title="${d ? 'Done — click to undo' : 'Mark done'}" aria-label="Mark done">✓</button></span>
+        <div class="vb-pop" hidden><div>Book: “${DW.esc(g.h)}” — ${DW.esc(t.de)}</div><div class="row" style="gap:6px;margin-top:6px">${g.nw.map(r => { const [l, c] = r.split('-'); return `<a class="bandtopic" style="text-decoration:none" href="#/grammar?lv=${l}&ch=${c}">Netzwerk ${l} K${c}</a>`; }).join('')}</div></div></section>
       ${topicCard(id, null, null, 0)}
       <section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row between"><h2>Practice</h2><span class="row" style="gap:6px"><a class="btn sm" href="${DW.books.ga(g.pdf + 1)}" target="_blank">📕 Book exercises (p. ${g.pdf + 3})</a><a class="btn sm ghost" href="${DW.books.ga(g.loes)}" target="_blank">✔ Book answers (p. ${g.loes + 2})</a></span></div>
         <div class="small muted">Do the book page first, then these three sets — they are my own exercises in the same style, checked here.</div>

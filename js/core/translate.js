@@ -27,13 +27,13 @@ DW.translate = (() => {
     const el = document.getElementById('tbar'); if (!el || el.dataset.ready) return;
     el.dataset.ready = 1;
     const dir = () => DW.store.get('trDir', 'de'), bn = () => DW.store.get('trBn', true);
-    el.innerHTML = `<div class="tr-box"><span aria-hidden="true">🌐</span>
+    el.innerHTML = `<span class="tr-wrap"><button type="button" class="tr-ico" title="Translate a word or sentence (German ⇄ English, Bangla)" aria-label="Translate">🌐 Translate</button><div class="tr-box">
       <button class="tr-dir" title="Switch direction">${dir() === 'de' ? 'DE → EN' : 'EN → DE'}</button>
-      <input type="search" class="tr-in" placeholder="${dir() === 'de' ? 'Translate German… (paste a word or sentence)' : 'Translate English into German…'}" aria-label="Translate" autocomplete="off">
-      <div class="tr-out" hidden></div></div>`;
+      <input type="search" class="tr-in" placeholder="${dir() === 'de' ? 'Translate German…' : 'Translate English into German…'}" aria-label="Translate" autocomplete="off">
+      <div class="tr-out" hidden></div></div></span>`;
     const inp = el.querySelector('.tr-in'), out = el.querySelector('.tr-out'), db = el.querySelector('.tr-dir');
     let t = null, seq = 0;
-    db.onclick = () => { DW.store.set('trDir', dir() === 'de' ? 'en' : 'de'); db.textContent = dir() === 'de' ? 'DE → EN' : 'EN → DE'; inp.placeholder = dir() === 'de' ? 'Translate German… (paste a word or sentence)' : 'Translate English into German…'; go(); };
+    db.onclick = () => { DW.store.set('trDir', dir() === 'de' ? 'en' : 'de'); db.textContent = dir() === 'de' ? 'DE → EN' : 'EN → DE'; inp.placeholder = dir() === 'de' ? 'Translate German…' : 'Translate English into German…'; go(); };
     const go = async () => {
       const q = inp.value.trim(), my = ++seq;
       if (!q) { out.hidden = true; out.innerHTML = ''; return; }
@@ -56,15 +56,16 @@ DW.translate = (() => {
       if (bn()) { try { put('bn', DW.esc(await mt(q, d === 'de' ? 'de|bn' : 'en|bn'))); } catch (e) { put('bn', '<span class="muted small">Not available right now.</span>'); } }
     };
     inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(go, 600); });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); go(); } if (e.key === 'Escape') { out.hidden = true; } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); go(); } if (e.key === 'Escape') { out.hidden = true; tb.classList.remove('open'); } });
     inp.addEventListener('paste', () => { clearTimeout(t); t = setTimeout(go, 50); });
-    const box = el.querySelector('.tr-box');
-    document.addEventListener('click', e => { if (!box.contains(e.target)) out.hidden = true; });
+    const box = el.querySelector('.tr-wrap'), tb = el.querySelector('.tr-box');
+    el.querySelector('.tr-ico').onclick = () => { const o = !tb.classList.contains('open'); tb.classList.toggle('open', o); if (o) inp.focus(); else out.hidden = true; };
+    document.addEventListener('click', e => { if (!box.contains(e.target)) { out.hidden = true; if (!inp.value.trim()) tb.classList.remove('open'); } });
     // a page can offer a place for the box (data-trslot, e.g. next to the vocabulary search); otherwise it sits in the top bar
     const place = () => {
       const slot = document.querySelector('#view [data-trslot]');
       if (slot) { if (box.parentNode !== slot) slot.appendChild(box); el.classList.add('empty'); }
-      else { if (box.parentNode !== el) el.appendChild(box); el.classList.remove('empty'); }
+      else { if (box.parentNode) box.remove(); el.classList.add('empty'); }   // only on pages that offer a place for it
     };
     new MutationObserver(place).observe(document.getElementById('view'), { childList: true, subtree: true });
     place();

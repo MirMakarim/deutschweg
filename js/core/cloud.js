@@ -166,7 +166,7 @@ DW.cloud = (() => {
   DW.page('account', {
     title: 'Account & upload',
     async render(el, p) {
-      el.innerHTML = `<div class="page"><h1>Account & upload</h1><div class="grid g2" id="acc" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"></div></div>`;
+      el.innerHTML = `<div class="page"><section class="band"><h1>Account & upload</h1></section><div class="grid g2" id="acc" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"></div></div>`;
       const box = el.querySelector('#acc');
       let html = `<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Your account</h2><div>Signed in as <b>${esc(user.email)}</b>${owner ? ' · owner' : ''}</div>
         <div class="small muted">Your progress saves to this account automatically and follows you to every device.</div>
