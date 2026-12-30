@@ -341,7 +341,7 @@
               : '<div class="card empty">No words match the filters. <button class="btn sm primary" data-act="clearf">Clear filters</button></div>');
         } else {
           const ws = filtered('mem');
-          st._vctl = `<div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div><span class="small muted">${ws.length} to learn · <b class="der">der</b> <b class="die">die</b> <b class="das">das</b></span>`;
+          st._vctl = `<div class="seg"><button class="${!st.compact ? 'on' : ''}" data-act="compact" data-v="0" title="Show examples and conjugation on every card">▤ Full cards</button><button class="${st.compact ? 'on' : ''}" data-act="compact" data-v="1" title="Only the word and its basic information">▭ Compact</button></div>`;
           body = "" +
             (ws.length ? (st.compact ? `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` : ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, true, st)).join('')) + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show ${Math.min(PAGE, ws.length - st.shown)} more (${ws.length - st.shown} left)</button>` : '')
             : '<div class="card empty">All words here are known. 🎉 Find them in Review.</div>');
@@ -370,13 +370,12 @@
               ${st.vbinfo && !allCh ? `<div class="vb-pop">${info.line ? `<div>${DW.esc(info.line)}</div>` : ''}${tops.length ? `<div class="row" style="gap:6px;margin-top:6px">${tops.map(n => `<span class="bandtopic">${DW.esc(n)}</span>`).join('')}</div>` : ''}</div>` : ''}</section>`;
           })()}
           <div class="sticky-bar vbar">
-            ${st._vctl ? `<div class="row vctl">${st._vctl}</div>` : ''}
             <div class="row">
               <select class="in" data-onchange="src" aria-label="Source">${[['all', 'All sources'], ['Goethe', 'In Goethe list'], ['Netzwerk', 'Netzwerk']].map(o => `<option value="${o[0]}" ${st.src === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
               <select class="in" data-onchange="sort" aria-label="Sort">${[['n', 'Book order'], ['sec', 'By section (1a, 1b…)'], ['az', 'A to Z'], ['type', 'Word type']].map(o => `<option value="${o[0]}" ${st.sort === o[0] ? 'selected' : ''}>${o[1]}</option>`)}</select>
               ${secs.length ? `<select class="in" data-onchange="secsel" aria-label="Section"><option value="all">All sections</option>${secs.map(x => `<option value="${x}" ${st.sec === x ? 'selected' : ''}>Section ${x}</option>`).join('')}</select>` : ''}
               <select class="in" data-onchange="typesel" aria-label="Word type" style="${st.type === 'All' ? '' : `background:color-mix(in srgb, ${tbg(st.type)} 60%, var(--card));border-color:color-mix(in srgb, ${tcol(st.type)} 45%, var(--line));color:var(--ink);font-weight:400`}">${['All'].concat(TYPES).map(t => `<option value="${t}" ${st.type === t ? 'selected' : ''} style="${t === 'All' ? 'background:var(--card);color:var(--ink)' : `background:${tbg(t)};color:var(--ink);font-weight:400`}">${t === 'All' ? 'All word types' : '● ' + t}</option>`).join('')}</select>
-              <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>
+              <button class="chip ${st.onlyStill ? 'on' : ''}" data-act="onlystill">⚑ Still learning only</button>${st._vctl || ''}
               <select class="in" data-onchange="fltlv" aria-label="Level" style="margin-left:auto">${DW.LEVELS.map(l => `<option value="${l}" ${!st.allLv && st.lv === l ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${st.allLv ? 'selected' : ''}>All levels</option></select>
               <select class="in" data-onchange="fltch" aria-label="Chapter" style="max-width:260px" ${st.allLv ? 'disabled' : ''}><option value="all" ${st.allLv || st.ch === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[st.lv] || []).map((t, i) => `<option value="${i + 1}" ${st.ch === String(i + 1) ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}${(DW.data.vocab[st.lv] || []).some(w => !w.ch) ? `<option value="0" ${st.ch === '0' ? 'selected' : ''}>Goethe extra words</option>` : ''}</select>
               <input class="in" type="search" placeholder="Search German or English…" value="${DW.esc(st.q)}" data-oninput="q" aria-label="Search words" style="flex:1 1 220px;min-width:220px;font-size:16px">

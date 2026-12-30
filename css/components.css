@@ -327,6 +327,7 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 .vbar .vctl { gap: 8px 10px; padding-bottom: 8px; border-bottom: 1px dashed color-mix(in srgb, var(--acc-3, var(--violet)) 35%, var(--line)); }
 .vbar .vctl .seg { background: var(--card); }
 .vf-count { margin-right: 6px; align-self: center; }
+.vbar .row .seg { background: var(--card); }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }
