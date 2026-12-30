@@ -155,11 +155,10 @@
     return `
       <div class="sticky-bar vbar"><div class="row">
         ${seg('gsrc', ga ? 'ga' : 'nw', [['nw', 'Netzwerk'], ['ga', 'Grammatik Aktiv']], 'Which book')}
-        ${seg('tab', ov ? 'learn' : st.tab, tabs, ov ? 'Choose one Netzwerk chapter to use these' : 'What to do', !ga && !ov)}
-        ${seg('sub', st.sub, [['KB', 'Kursbuch'], ['UB', 'Übungsb.'], ['GA', 'GA'], ['X', 'Extra']], 'Which exercises (Kursbuch, Übungsbuch, Grammatik Aktiv, Extra) — used on ② Exercises', ex)}
-      </div><div class="row">
-        ${seg('gcomp', st.gcomp ? '1' : '0', [['0', '▤ Full'], ['1', '▭ Compact']], 'Compact shows only the rules', learn)}
-        ${seg('gby', st.gby === 'kind' ? 'kind' : 'chapter', [['chapter', 'by chapter'], ['kind', 'by kind']], 'How to group — used with All chapters / All levels', !ga && ov)}
+        ${!ga && !ov ? `<div class="seg" title="Learn the rules, or practise with exercises from Kursbuch, Übungsbuch, Grammatik Aktiv or the app">${[['learn', '① Learn'], ['KB', '② Kursbuch'], ['UB', 'Übungsbuch'], ['GA', 'GA'], ['X', 'Extra']].map(o => `<button class="${(o[0] === 'learn' ? st.tab !== 'ex' : st.tab === 'ex' && st.sub === o[0]) ? 'on' : ''}" data-act="gtab" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`
+          : seg('gtab', 'learn', [['learn', '① Learn'], ['KB', '② Kursbuch'], ['UB', 'Übungsbuch'], ['GA', 'GA'], ['X', 'Extra']], 'Choose one Netzwerk chapter to use these', false)}
+        <button class="chip${st.gcomp ? ' on' : ''}${learn ? '' : ' gdim'}" data-act="gcomp" data-v="${st.gcomp ? '0' : '1'}" title="Compact shows only the rules"${dis(learn)}>${st.gcomp ? '▭ Compact' : '▤ Full'}</button>
+        <button class="chip${!ga && ov ? '' : ' gdim'}" data-act="gby" data-v="${st.gby === 'kind' ? 'chapter' : 'kind'}" title="Group the topics by chapter or by kind (with All chapters / All levels)"${dis(!ga && ov)}>${st.gby === 'kind' ? '◫ by kind' : '☰ by chapter'}</button>
         <select class="in" data-onchange="glv" aria-label="Level">${DW.LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}<option value="all" ${lv === 'all' ? 'selected' : ''}>All levels</option></select>
         <select class="in${lv === 'all' ? ' gdim' : ''}" data-onchange="gch" aria-label="Chapter"${dis(lv !== 'all')}><option value="all" ${ch === 'all' || lv === 'all' ? 'selected' : ''}>All chapters</option>${(DW.data.chapters[lv] || []).map((t, i) => `<option value="${i + 1}" ${ch === i + 1 ? 'selected' : ''}>Kapitel ${i + 1} · ${DW.esc(t)}</option>`).join('')}</select>
         <input class="in${learn ? '' : ' gdim'}" type="search" placeholder="Search topics…" value="${DW.esc(st.gq || '')}" data-oninput="gq" aria-label="Search topics"${dis(learn)}>
@@ -292,6 +291,7 @@
         gkind: s => { st.kind = s.value; draw(); },
         gkindc: b => { st.kind = b.dataset.v; draw(); },
         gcomp: b => { st.gcomp = b.dataset.v === '1'; draw(); },
+        gtab: b => { if (b.dataset.v === 'learn') st.tab = 'learn'; else { st.tab = 'ex'; st.sub = b.dataset.v; } draw(); },
         gch: s => DW.go('grammar', Object.assign(st.src === 'ga' ? { src: 'ga' } : {}, { lv: st.lv, ch: s.value })),
         gq: i => { st.gq = i.value; const q = i.value.trim().toLowerCase(); el.querySelectorAll('section.topic').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; }); },
         sub: b => { st.sub = b.dataset.v; draw(); },

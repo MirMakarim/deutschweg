@@ -256,13 +256,23 @@
 
   /* ---------- "Need to know" extras under each word type ---------- */
   const NTK_EXTRA = {
-    Noun: { name: 'Which article? Endings that tell you', c: '#2563EB', items: [
-      ['-ung', 'die', 'always feminine', '', 'die Zeitung, die Wohnung'], ['-heit / -keit', 'die', 'always feminine', '', 'die Freiheit, die Möglichkeit'],
-      ['-schaft', 'die', 'feminine', '', 'die Freundschaft, die Mannschaft'], ['-ion / -tät', 'die', 'feminine', '', 'die Information, die Universität'],
-      ['-ie / -ik / -ur', 'die', 'feminine', '', 'die Familie, die Musik, die Kultur'], ['-chen / -lein', 'das', 'always neuter (small things)', '', 'das Mädchen, das Brötchen'],
-      ['-ment / -um', 'das', 'neuter', '', 'das Dokument, das Museum'], ['verb as a noun', 'das', 'neuter', '', 'das Essen, das Schwimmen'],
-      ['-er (person who does it)', 'der', 'masculine', '', 'der Lehrer, der Fahrer'], ['-ismus / -ling', 'der', 'masculine', '', 'der Tourismus, der Frühling'],
-      ['days, months, seasons', 'der', 'masculine', '', 'der Montag, der Mai, der Sommer'], ['every plural', 'die', 'plural article', '', 'die Kinder, die Bücher']] },
+    Noun: { name: 'der, die or das? Tricks for the article', c: '#2563EB', groups: [
+      ['der · masculine', '#2563EB', [
+        ['male people & animals', 'der Mann, der Vater, der Hund'], ['days, months, seasons', 'der Montag, der Mai, der Sommer'],
+        ['weather, winds, directions', 'der Regen, der Wind, der Norden'], ['-er person who does it', 'der Lehrer, der Fahrer, der Bäcker'],
+        ['-ling, -ismus, -ist', 'der Frühling, der Tourismus, der Polizist'], ['-or, -ig, -ich, -ant', 'der Motor, der Honig, der Teppich, der Elefant'],
+        ['verb stem without ending', 'der Lauf, der Anruf, der Besuch'], ['cars & alcohol', 'der BMW, der Wein, der Whisky — but das Bier']]],
+      ['die · feminine', '#DC2626', [
+        ['female people & animals', 'die Frau, die Mutter, die Katze'], ['-ung, -heit, -keit, -schaft', 'die Zeitung, die Freiheit, die Möglichkeit, die Freundschaft'],
+        ['-ion, -tät, -ik, -ur', 'die Information, die Universität, die Musik, die Kultur'], ['-ie, -ei, -enz, -anz', 'die Familie, die Bäckerei, die Distanz'],
+        ['most words ending in -e (about 9 of 10)', 'die Lampe, die Straße, die Tasche — but der Junge, das Ende'], ['numbers as nouns', 'die Eins, die Zehn'],
+        ['most flowers & trees', 'die Rose, die Tulpe, die Eiche'], ['every plural', 'die Kinder, die Bücher, die Häuser']]],
+      ['das · neuter', '#16A34A', [
+        ['-chen, -lein (small things)', 'das Mädchen, das Brötchen, das Fräulein'], ['verb as a noun', 'das Essen, das Schwimmen, das Lesen'],
+        ['-ment, -um, -ma', 'das Dokument, das Museum, das Thema'], ['-o, -nis (most)', 'das Kino, das Auto, das Ergebnis'],
+        ['Ge- + word', 'das Gebäude, das Gespräch, das Gemüse'], ['young people & animals', 'das Kind, das Baby, das Kalb'],
+        ['colours & languages as nouns', 'das Rot, das Deutsch'], ['hotels, cafés, cinemas, metals', 'das Hotel, das Café, das Gold']]]],
+      tip: 'No rule is 100 % — always learn a noun together with its article (die Lampe, not just Lampe) and say it out loud.' },
     Pronoun: { name: 'Personal pronouns in three cases', c: '#4F46E5', items: [
       ['ich', 'I', 'Akk. mich · Dat. mir', '', 'Kannst du mir helfen?'], ['du', 'you (friend)', 'Akk. dich · Dat. dir', '', 'Ich rufe dich an.'],
       ['er', 'he', 'Akk. ihn · Dat. ihm', '', 'Ich gebe ihm das Buch.'], ['sie', 'she', 'Akk. sie · Dat. ihr', '', 'Das gefällt ihr.'],
@@ -277,6 +287,12 @@
   const NTK_LIST = { Verb: 'Irregular verbs', Adjective: 'Adjectives', Preposition: 'Prepositions', 'Question word': 'W-words', Conjunction: 'Conjunctions', Adverb: 'Time words' };
   function needToKnow(t) {
     const L = NTK_EXTRA[t] || (NTK_LIST[t] && Object.assign({ name: NTK_LIST[t] }, DW.data.lists[NTK_LIST[t]]));
+    if (L && L.groups) {
+      const n = L.groups.reduce((a, g) => a + g[2].length, 0);
+      return `<section class="card ntk" data-grp="need"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0;color:${L.c}">⭐ Need to know · ${DW.esc(L.name)}</h3><span class="tag" style="background:color-mix(in srgb, ${L.c} 14%, var(--card));color:${L.c}">${n}</span></div>
+        <div class="art-cols">${L.groups.map(([h, c, it]) => `<div class="art-col" style="--c:${c}"><div class="art-h">${DW.esc(h)}</div>${it.map(x => `<div class="art-i"><b>${DW.esc(x[0])}</b><span data-say="${DW.esc(x[1].split(' — ')[0])}" title="Click to listen">${DW.esc(x[1])}</span></div>`).join('')}</div>`).join('')}</div>
+        ${L.tip ? `<div class="art-tip">💡 ${DW.esc(L.tip)}</div>` : ''}</section>`;
+    }
     if (!L || !L.items) return '';
     const card = x => `<div class="ntk-i" style="border-top-color:${L.c}"><div class="row between"><b>${DW.esc(x[0])}</b><button class="btn icon ghost sm" data-say="${DW.esc(x[0].replace(/[?\/–-]/g, ' ') + '. ' + (x[4] || ''))}" aria-label="Listen">🔊</button></div><div>${DW.esc(x[1])}</div>${x[2] ? `<div class="ntk-f" style="color:${L.c}">${DW.esc(x[2])}</div>` : ''}${x[3] ? `<div class="small muted">↔ ${DW.esc(x[3])}</div>` : ''}${x[4] ? `<div class="small muted">${DW.esc(x[4])}</div>` : ''}</div>`;
     let body;
