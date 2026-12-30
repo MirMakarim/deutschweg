@@ -595,6 +595,17 @@ tr.mt-hi td { background: var(--hi); font-weight: 600; }
 }
 @media (max-width: 1100px), (pointer: coarse) and (max-width: 1400px) { .vtabs br { display: none; } }
 
+/* word list: memorised tick */
+.vtile .vt-b { width: 26px; height: 26px; min-width: 26px; font-size: 13px; padding: 0; }
+.vt-tick { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; padding: 0; cursor: pointer; display: grid; place-items: center; margin-right: 2px; }
+.vt-tick:hover { border-color: var(--ok, #16a34a); color: var(--ok, #16a34a); }
+.vt-tick.on { background: var(--ok, #16a34a); border-color: var(--ok, #16a34a); color: #fff; }
+.vtile.vt-done { background: color-mix(in srgb, var(--ok, #16a34a) 13%, var(--card)); border-color: color-mix(in srgb, var(--ok, #16a34a) 45%, var(--line)); }
+.vtile.vt-done .vt-main b { color: color-mix(in srgb, var(--ok, #16a34a) 70%, var(--ink)); }
+
+.vf-row2 .seg.ngrp { margin-left: auto; padding: 2px; flex-wrap: nowrap; }
+.vf-row2 .seg.ngrp button { min-height: 26px; padding: 0 8px; font-size: 12px; }
+
 /* web: sign-in gate */
 body.locked .shell { display: none; }
 .gate:empty { display: none; }
