@@ -31,7 +31,17 @@ DW.store = {
   KEY: 'deutschweg.v1',
   load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   get(path, def) { const s = this.load(); return s[path] === undefined ? def : s[path]; },
-  set(path, val) { const s = this.load(); s[path] = val; try { localStorage.setItem(this.KEY, JSON.stringify(s)); } catch (e) { DW.toast('Could not save'); } },
+  set(path, val) { const s = this.load();
+    // ticks removed from a list are remembered for 60 days, so another device can't bring them back when syncing
+    const isMap = v => v && typeof v === 'object' && !Array.isArray(v), old = s[path];
+    if (path[0] !== '_' && !/UI$/.test(path) && isMap(old) && isMap(val)) {
+      const del = s._del || {}, d = del[path] || {}, now = Date.now();
+      Object.keys(old).forEach(k => { if (!(k in val)) d[k] = now; });
+      Object.keys(val).forEach(k => { delete d[k]; });
+      if (Object.keys(d).length) del[path] = d; else delete del[path];
+      s._del = del;
+    }
+    s[path] = val; try { localStorage.setItem(this.KEY, JSON.stringify(s)); } catch (e) { DW.toast('Could not save'); } },
   update(path, fn, def) { this.set(path, fn(this.get(path, def))); },
   exportFile() {
     const blob = new Blob([JSON.stringify(this.load(), null, 1)], { type: 'application/json' });
@@ -112,4 +122,21 @@ document.documentElement.dataset.look = (t => t === 'warm' ? '' : t)(DW.store.ge
       location.replace(location.pathname + '?v=' + live + location.hash);
     }
   }).catch(() => {});
+})();
+
+/* ---------- spaced review: a known word or memorised rule comes back after 1, 3, 7, 14, 30, then 90 days ----------
+   store 'srs' = { id: { s: step, d: due time } } · grammar ids start with 'g:' */
+DW.srs = (() => {
+  const DAY = 864e5, GAP = [1, 3, 7, 14, 30, 90];
+  const all = () => DW.store.get('srs', {});
+  // no entry yet: due one day after it was ticked (start = tick time)
+  const info = (id, start) => all()[id] || { s: 0, d: (typeof start === 'number' && start > 1e12 ? start : Date.now()) + DAY };
+  const put = (id, v) => DW.store.update('srs', m => { if (v) m[id] = v; else delete m[id]; return m; }, {});
+  return {
+    info, isDue: (id, start) => info(id, start).d <= Date.now(),
+    pass(id, start) { const x = info(id, start), s = Math.min(x.s + 1, GAP.length - 1); put(id, { s, d: Date.now() + GAP[s] * DAY }); return GAP[s]; },
+    fail(id) { put(id, { s: 0, d: Date.now() + DAY }); return 1; },
+    remove: id => put(id, null),
+    label(id, start) { const x = info(id, start), d = Math.ceil((x.d - Date.now()) / DAY); return d <= 0 ? 'due now' : d === 1 ? 'due tomorrow' : 'due in ' + d + ' days'; }
+  };
 })();

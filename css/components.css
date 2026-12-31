@@ -686,6 +686,10 @@ body.locked .shell { display: none; }
 /* word popup: picture in the middle */
 .pv-detail { align-items: center; text-align: center; }
 .pv-detail .pv-one { width: 260px; text-align: left; }
+/* spaced review */
+.rv-due { color: #B45309; font-weight: 700; font-size: 12.5px; background: #FEF3C7; border-radius: 6px; padding: 1px 7px; }
+.rv-srs { gap: 8px; padding: 10px 4px 0; align-items: center; }
+.duegrid .duecard { padding: 10px 12px; gap: 2px; }
 
 /* web: sign-in gate */
 body.locked .shell { display: none; }

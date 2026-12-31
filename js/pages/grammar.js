@@ -102,7 +102,7 @@
     const tr = DW.books.nw(lv, book + 'tr', trP);
     const noPdf = ex.length && ex.every(x => x[1] == null);
     const nDone = ex.filter(x => done[`${lv}-${ch}-${book}-${x[0]}`]).length;
-    return DW.html`${book === 'KB' && DW.audio ? DW.audio.strip(lv, ch) : ''}${!ex.length ? `<div class="card empty">No ${skill ? SKC[skill][0].slice(3) + ' ' : ''}exercises found for this chapter in the ${book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} — most book tasks are tagged “Practice”.</div>` : ''}<div class="row between"><div class="small muted">${ex.length} exercises with answers · ${nDone} done · “Book p.” is the page number printed in your book · positions come from the scan and can be a page off — tap ✎ to fix one</div>
+    return DW.html`${book === 'KB' && DW.audio ? DW.audio.strip(lv, ch) : ''}${!ex.length ? `<div class="card empty">No ${skill ? SKC[skill][0].slice(3) + ' ' : ''}exercises found for this chapter in the ${book === 'KB' ? 'Kursbuch' : 'Übungsbuch'} — most book tasks are tagged “Practice”.</div>` : ''}<div class="row between"><div class="small muted">${ex.length} exercises · ${ex.filter(x => A[x[0]]).length} with answers in the book · ${nDone} done · “Book p.” is the page number printed in your book · positions come from the scan and can be a page off — tap ✎ to fix one</div>
       <div class="row" style="gap:6px">${tr ? `<a class="btn sm ghost" href="${tr}" target="_blank">🎧 Transcripts Kapitel ${ch}</a>` : ''}${lv !== 'A1' && DW.books.files[lv].VID ? `<a class="btn sm ghost" href="${DW.books.nw(lv, 'VID', ((DW.data.transcripts[lv] || {}).VID || {})[ch])}" target="_blank">🎬 Film transcript</a>` : ''}
       <a class="btn sm ghost" href="${DW.books.nw(lv, book + 'ans')}" target="_blank">✔ Answer PDF</a></div></div>
       ${noPdf ? `<div class="card" style="background:var(--warn-soft)">Your ${lv} Übungsbuch PDF only has chapters 1–6 (A2.1). The answers are still here; add the A2.2 PDF later and the page links will work.</div>` : ''}
@@ -112,7 +112,7 @@
             <b style="min-width:42px">${DW.esc(x[0])}</b>${skillTag(x[2])}<span class="small muted" style="flex:1">${DW.esc(x[3] || '')}</span>
             ${pg ? `<a class="btn sm" href="${DW.books.nw(lv, book, pg)}" target="_blank" title="PDF page ${pg}">📘 Book p. ${pg - DW.data.pageOffset[lv][book]}</a><button class="btn icon ghost sm" data-act="expage" data-k="${k}" data-v="${pg}" title="Wrong page? Correct it">✎</button>${st.editPg === k ? `<label class="row small" style="gap:6px">Printed page <input class="in" type="number" min="1" style="width:90px" value="${pg - DW.data.pageOffset[lv][book]}" data-onchange="expageset" data-k="${k}"></label>` : ''}` : ''}
             ${lv === 'A1' && book === 'KB' && pg ? `<a class="btn sm ghost" href="${DW.books.allango(pg - 1)}" target="_blank" title="Digital book on allango">allango</a>` : ''}
-            ${A[x[0]] ? `<button class="btn sm ${open ? 'soft' : 'ghost'}" data-act="exans" data-k="${k}">${open ? 'Hide answer' : 'Answer'}</button>` : ''}
+            ${A[x[0]] ? `<button class="btn sm ${open ? 'soft' : 'ghost'}" data-act="exans" data-k="${k}">${open ? 'Hide answer' : 'Answer'}</button>` : `<span class="small muted" title="The book's answer key has nothing for this one — it is an open task (speaking, writing or your own answer)">open task · no key</span>`}
             ${x[2] === 'listen' && tr ? `<a class="btn sm ghost" href="${tr}" target="_blank">Transcript</a>` : ''}</div>
           ${open && A[x[0]] ? `<pre class="ans" style="white-space:pre-wrap;margin:8px 0 0;font-family:inherit;background:var(--soft);border-radius:10px;padding:10px 12px">${DW.esc(A[x[0]])}</pre>` : ''}</div>`; }).join('')}</div>`;
   }
@@ -196,7 +196,7 @@
   const allTopicIds = () => Object.keys(T()).filter(id => T()[id] && T()[id].t);
   function modeTabs(st) {
     const n = Object.keys(memOf()).filter(id => T()[id]).length, m = st.mode || 'topics';
-    const tabs = [['topics', '📖 Topics', 'learn & exercises'], ['review', '🔁 Review', n + ' memorised'], ['prac', '🧩 Practice', 'quiz yourself']];
+    const tabs = [['topics', '📖 Topics', 'learn & exercises'], ['review', '🔁 Review', (d => d ? '⏰ ' + d + ' due · ' : '')(Object.keys(memOf()).filter(id => T()[id] && DW.srs.isDue('g:' + id, memOf()[id])).length) + n + ' memorised'], ['prac', '🧩 Practice', 'quiz yourself']];
     return `<div role="tablist" class="vtabs gtabs">${tabs.map(t => `<button role="tab" class="tabbtn ${m === t[0] ? 'on' : ''}" data-act="gmode" data-v="${t[0]}">${t[1]}<br><span class="small" style="font-weight:500">${t[2]}</span></button>`).join('')}</div>`;
   }
   // questions for one topic: fill the gap (all topics) + choose the form / word order (Grammatik Aktiv sets)
@@ -217,19 +217,23 @@
     if (!ids.length) return `<div class="card empty">Nothing memorised yet. Open a topic and press <b>✓ Memorised?</b> when you know the rule — a short summary of it comes here for review.</div>`;
     const nw = ids.filter(id => memSrc(id) === 'nw').sort((a, b) => { const x = (nwIdx()[a] || [['B1', 99]])[0], y = (nwIdx()[b] || [['B1', 99]])[0]; return LVI[x[0]] - LVI[y[0]] || x[1] - y[1]; });
     const ga = ids.filter(id => memSrc(id) === 'ga').sort((a, b) => gaNum(a) - gaNum(b));
-    const card = (id, book) => { const t = T()[id], open = st.open['rv-' + id], n = gaNum(id), where = nwIdx()[id] || [];
+    const dueFirst = l => l.filter(id => DW.srs.isDue('g:' + id, mem[id])).concat(l.filter(id => !DW.srs.isDue('g:' + id, mem[id])));
+    nw.splice(0, nw.length, ...dueFirst(nw)); ga.splice(0, ga.length, ...dueFirst(ga));
+    const nDue = ids.filter(id => DW.srs.isDue('g:' + id, mem[id])).length;
+    const card = (id, book) => { const t = T()[id], open = st.open['rv-' + id], n = gaNum(id), where = nwIdx()[id] || [], due = DW.srs.isDue('g:' + id, mem[id]);
       const tags = book === 'nw' ? where.slice(0, 3).map(([l, c]) => `<span class="rv-ch">${l} K${c}</span>`).join('') : n ? `<span class="rv-ch">GA ${n}</span>` : '';
       return `<section class="card rvrow${open ? ' open' : ''}">
         <button class="rv-head" data-act="rvopen" data-id="${id}" aria-expanded="${open ? 'true' : 'false'}">
           <span class="rv-title"><b>${DW.esc(t.t)}</b> <span class="small muted">${DW.esc(t.de)}</span></span>
-          <span class="rv-tags">${lvTag(t.lv)}${tags}<span class="rv-arrow">${open ? '▴' : '▾'}</span></span>
+          <span class="rv-tags">${due ? '<span class="rv-due">⏰ due</span>' : `<span class="small muted">${DW.srs.label('g:' + id, mem[id])}</span>`}${lvTag(t.lv)}${tags}<span class="rv-arrow">${open ? '▴' : '▾'}</span></span>
           <span class="rv-brief">${DW.esc(brief(t))}</span>
           ${t.ex && t.ex[0] ? `<span class="rv-ex">${DW.esc(t.ex[0][0])} <i>— ${DW.esc(t.ex[0][1])}</i></span>` : ''}
         </button>
-        ${open ? `<div class="rv-full">${topicCard(id, book === 'nw' ? where.map(x => x[2]) : null, null, 0)}</div>` : ''}</section>`; };
+        ${open ? `<div class="rv-full">${topicCard(id, book === 'nw' ? where.map(x => x[2]) : null, null, 0)}
+          <div class="row rv-srs"><span class="small muted">Did you still know this rule?</span><button class="btn sm primary" data-act="gsrsok" data-id="${id}">✓ I knew it</button><button class="btn sm" data-act="gsrsbad" data-id="${id}">✗ Not really</button></div></div>` : ''}</section>`; };
     const part = (title, sub, list, book, col) => `<div class="rv-part" style="--c:${col}"><h3 class="rv-ph">${title} <span class="small muted">${list.length} memorised · ${sub}</span></h3>
       ${list.length ? list.map(id => card(id, book)).join('') : `<div class="card empty small">No ${book === 'nw' ? 'Netzwerk' : 'Grammatik Aktiv'} rules memorised yet.</div>`}</div>`;
-    return `<div class="small muted">A short summary of every rule you memorised. Click one to open the full rule.</div>
+    return `<div class="small muted">A short summary of every rule you memorised. Click one to open the full rule. ${nDue ? `<b class="rv-due">⏰ ${nDue} due today</b> — they are at the top; open one and say if you still knew it.` : 'Nothing is due today — rules come back after 1, 3, 7, 14, 30 and 90 days.'}</div>
       ${part('📘 Netzwerk', 'in chapter order', nw, 'nw', 'var(--acc-2)')}
       ${part('📕 Grammatik Aktiv', 'in book order', ga, 'ga', 'var(--acc-5)')}`;
   }
@@ -410,7 +414,9 @@
           st.tab = 'ex'; st.sub = v; draw();
         },
         gmode: b => { st.mode = b.dataset.v; if (st.mode !== 'topics' && st.tab === 'ex' && st.src === 'ga') st.tab = 'learn'; draw(); },
-        gmem: b => { const id = b.dataset.id; DW.store.update('gmem', m => { if (m[id]) delete m[id]; else m[id] = Date.now(); return m; }, {}); DW.store.update('gmemsrc', m => { if (memOf()[id]) m[id] = st.lv === 'GA' || st.src === 'ga' ? 'ga' : 'nw'; else delete m[id]; return m; }, {}); if (memOf()[id]) DW.markStudy(); DW.toast(memOf()[id] ? 'Memorised · find it in Review' : 'Back to learning'); draw(); },
+        gsrsok: b => { const id = b.dataset.id, d = DW.srs.pass('g:' + id, memOf()[id]); st.open['rv-' + id] = 0; DW.toast('Next review in ' + d + ' day' + (d > 1 ? 's' : '')); DW.markStudy(); draw(); },
+        gsrsbad: b => { DW.srs.fail('g:' + b.dataset.id); DW.toast('Back tomorrow'); DW.markStudy(); draw(); },
+        gmem: b => { const id = b.dataset.id; DW.store.update('gmem', m => { if (m[id]) delete m[id]; else m[id] = Date.now(); return m; }, {}); if (!memOf()[id]) DW.srs.remove('g:' + id); DW.store.update('gmemsrc', m => { if (memOf()[id]) m[id] = st.lv === 'GA' || st.src === 'ga' ? 'ga' : 'nw'; else delete m[id]; return m; }, {}); if (memOf()[id]) DW.markStudy(); DW.toast(memOf()[id] ? 'Memorised · find it in Review' : 'Back to learning'); draw(); },
         rscope: b => { st.rscope = b.dataset.v; draw(); },
         rqnew: () => { st.rk = (st.rk || 0) + 1; draw(); },
         rvopen: b => { st.open['rv-' + b.dataset.id] = !st.open['rv-' + b.dataset.id]; draw(); },

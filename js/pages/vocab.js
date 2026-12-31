@@ -188,6 +188,18 @@
     return `<div class="vtile${done ? ' vt-done' : ''}" style="border-left:5px solid ${tcol(w.t)}"><button class="vt-main" data-act="detail" data-id="${w.id}" title="Open details"><b><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}${where ? ` <span class="vt-ch">${w.id.split('-')[0]} · ${w.ch ? 'K' + w.ch : 'Goethe'}</span>` : ''}</b><span class="vt-en">${DW.esc(w.en)}</span>${c ? `<span class="vt-cmp big" style="color:${tcol(w.t)}">→ ${DW.esc(c.k)} → ${DW.esc(c.s)}</span>` : w.v ? `<span class="vt-cmp" style="color:${tcol(w.t)}">${DW.esc(w.v[2])} · ${DW.esc(w.v[3])} · ${w.v[5] === 'sein' ? 'ist' : 'hat'} ${DW.esc(w.v[4])}</span>` : ''}</button>
       <button class="btn icon ghost sm vt-b" data-say="${DW.esc(full(w))}" aria-label="Say ${DW.esc(full(w))}">🔊</button>${kick === 'tick' ? `<button class="vt-tick${done ? ' on' : ''}" data-act="learn" data-id="${w.id}" title="${done ? 'Memorised · tap to undo' : 'Mark as memorised'}" aria-pressed="${done ? 'true' : 'false'}" aria-label="Mark ${DW.esc(full(w))} as memorised">✓</button>` : kick === 'learn' ? `<button class="btn icon ghost sm" data-act="learn" data-id="${w.id}" title="I know this word" aria-label="Mark ${DW.esc(full(w))} as known">✓</button>` : kick ? `<button class="btn icon ghost sm vt-known" data-act="unlearn" data-id="${w.id}" title="Known · send back to Memorize" aria-label="Send ${DW.esc(full(w))} back to Memorize">↩</button>` : ''}</div>`;
   }
+  /* spaced review: due words one by one — think of the meaning, show it, then say how it went */
+  function dueView(ws, st, L) {
+    if (!ws.length) return `<div class="card empty">Nothing is due today. 🎉 Words you know come back after 1, 3, 7, 14, 30 and 90 days.</div>`;
+    const list = ws.slice().sort((a, b) => DW.srs.info(a.id, L[a.id]).d - DW.srs.info(b.id, L[b.id]).d).slice(0, 20);
+    return `<div class="small muted">Say the meaning in your head, then show it. ✓ Remembered sends the word further away (1 → 3 → 7 → 14 → 30 → 90 days); ✗ Forgot brings it back tomorrow. ${ws.length > 20 ? `Showing 20 of ${ws.length}.` : ''}</div>
+      <div class="vgrid duegrid">${list.map(w => { const open = st.reveal && st.reveal[w.id];
+        return `<div class="vtile duecard" style="border-left:5px solid ${tcol(w.t)};flex-direction:column;align-items:stretch">
+          <div class="row between"><b style="font-size:17px"><span class="${artClass(w.a)}">${DW.esc(w.a)}</span> ${DW.esc(clean(w.w))}</b><button class="btn icon ghost sm vt-b" data-say="${DW.esc(full(w))}" aria-label="Listen">🔊</button></div>
+          ${open ? `<div class="small" style="margin:4px 0"><b>${DW.esc(w.en)}</b>${w.ex && w.ex[0] ? `<br><span class="muted">${DW.esc(w.ex[0][0])}</span>` : ''}</div>
+            <div class="row" style="gap:6px"><button class="btn sm primary" data-act="srsok" data-id="${w.id}">✓ Remembered</button><button class="btn sm" data-act="srsbad" data-id="${w.id}">✗ Forgot</button></div>`
+          : `<button class="btn sm ghost" data-act="srsshow" data-id="${w.id}" style="align-self:flex-start;margin-top:4px">Show meaning</button>`}</div>`; }).join('')}</div>`;
+  }
   function reviewList(ws, learned) {
     return byLvCh(ws).map(([lv, ch, list]) => `<section class="card" style="padding:14px 16px"><div class="kicker" style="color:var(--wine);margin-bottom:8px">${lv} · ${ch ? 'K' + ch + ' · ' + DW.esc(DW.chapterTitle(lv, ch)) : 'Goethe extra'} · ${list.length}</div>
       <div class="vgrid">${list.map(w => tile(w, learned[w.id] ? 'kick' : 'learn')).join('')}</div></section>`).join('');
@@ -395,7 +407,7 @@
         const chCounts = {}; lvWords.forEach(w => { chCounts[w.ch] = chCounts[w.ch] || [0, 0]; chCounts[w.ch][0]++; if (st.learned[w.id]) chCounts[w.ch][1]++; });
         const secs = st.ch === 'all' ? [] : [...new Set(lvWords.filter(w => String(w.ch) === st.ch && w.sec).map(w => w.sec))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
         const nLearned = Object.keys(st.learned).filter(k => k.startsWith(st.lv)).length, nStill = Object.keys(st.still).filter(k => k.startsWith(st.lv)).length;
-        const tabs = [['list', 'Word lists', 'all words by type'], ['mem', 'Memorize', 'new words'], ['rev', 'Review', nLearned + ' known'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
+        const tabs = [['list', 'Word lists', 'all words by type'], ['mem', 'Memorize', 'new words'], ['rev', 'Review', (n => n ? '⏰ ' + n + ' due · ' : '')(Object.keys(st.learned).filter(id => DW.srs.isDue(id, st.learned[id])).length) + nLearned + ' known'], ['prac', 'Practice', 'drag, match, build'], ['write', 'Write', 'type the word']];
         let body = '';
         st._vctl = ''; let typeRow = '';
         if (st.view === 'list') { body = wordLists(st); if (body.startsWith('<div class="card vfbar">') && body.includes('vf-row2')) { const e = body.indexOf('</div></div>') + 12; typeRow = body.slice(0, e); body = body.slice(e); } st._vctl = `${true ? `<div class="seg" title="Group the words"><button class="${(st.wby || 'kind') === 'kind' ? 'on' : ''}" data-act="wby" data-v="kind">by kind</button><button class="${st.wby === 'chapter' ? 'on' : ''}" data-act="wby" data-v="chapter">by chapter</button></div>` : ''}`; }
@@ -410,10 +422,10 @@
             (st.src === 'all' || w.src.includes(st.src)) && (st.type === 'All' || w.t === st.type) && (!st.onlyStill || S[w.id]) &&
             (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase())));
           typeRow = typeChips([].concat(...(rlv === 'all' ? DW.LEVELS : [rlv]).map(l => DW.data.vocab[l] || [])).filter(w => (rch === 'all' || String(w.ch) === rch) && (st.src === 'all' || w.src.includes(st.src)) && (!st.onlyStill || S[w.id]) && (!st.q || (w.w + ' ' + w.en).toLowerCase().includes(st.q.toLowerCase()))), st.type);
-          const nKnown = ws.filter(w => L[w.id]).length, nAllR = ws.length;
+          const nKnown = ws.filter(w => L[w.id]).length, nAllR = ws.length, dueWs = ws.filter(w => L[w.id] && DW.srs.isDue(w.id, L[w.id]));
           if (rshow === 'known') ws = ws.filter(w => L[w.id]);
-                    st._vctl = `<div class="seg"><button class="${rshow === 'known' ? 'on' : ''}" data-act="rshow" data-v="known">✓ Known · ${nKnown}</button><button class="${rshow === 'all' ? 'on' : ''}" data-act="rshow" data-v="all">All words · ${nAllR}</button></div><div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div>`;
-          body = "" +
+                    st._vctl = `<div class="seg"><button class="${rshow === 'due' ? 'on' : ''}" data-act="rshow" data-v="due" title="Known words that are due for review today">⏰ Due today · ${dueWs.length}</button><button class="${rshow === 'known' ? 'on' : ''}" data-act="rshow" data-v="known">✓ Known · ${nKnown}</button><button class="${rshow === 'all' ? 'on' : ''}" data-act="rshow" data-v="all">All words · ${nAllR}</button></div><div class="seg"><button class="${st.rview === 'list' ? 'on' : ''}" data-act="rview" data-v="list">☰ List</button><button class="${st.rview === 'map' ? 'on' : ''}" data-act="rview" data-v="map">◉ Map</button><button class="${st.rview === 'cards' ? 'on' : ''}" data-act="rview" data-v="cards">▤ Cards</button></div>`;
+          if (rshow === 'due') body = dueView(dueWs, st, L); else body = "" +
             (ws.length ? (st.rview === 'map' ? reviewMap(ws) : st.rview === 'list' ? reviewList(ws, L) : `<div class="vcards">${ws.slice(0, st.shown).map((w, i) => wordCard(w, i + 1, false, st, true)).join('')}</div>` + (ws.length > st.shown ? `<button class="btn ghost" data-act="more">Show more (${ws.length - st.shown} left)</button>` : ''))
               : rshow === 'known' && nAllR ? `<div class="card empty">No known words in this selection yet. <button class="btn sm primary" data-act="rshow" data-v="all">Show all words</button></div>`
               : '<div class="card empty">No words match the filters. <button class="btn sm primary" data-act="clearf">Clear filters</button></div>');
@@ -497,7 +509,7 @@
         compact: b => set({ compact: b.dataset.v === '1' }),
         detail: b => { st.modal = b.dataset.id; draw(); },
         mclose: (b, e) => { if (e.target.closest('[data-stop]') && !e.target.closest('button[data-act="mclose"]')) return; st.modal = null; draw(); },
-        unlearn: b => { DW.store.update('learned', l => { delete l[b.dataset.id]; return l; }, {}); const w = DW.wordById(b.dataset.id); DW.toast('Back in Memorize: ' + (w ? full(w) : '')); draw(); },
+        unlearn: b => { DW.store.update('learned', l => { delete l[b.dataset.id]; return l; }, {}); DW.srs.remove(b.dataset.id); const w = DW.wordById(b.dataset.id); DW.toast('Back in Memorize: ' + (w ? full(w) : '')); draw(); },
         wlv: s => set({ wlv: s.value, wch: 'all' }),
         wch: s => set({ wch: s.value }),
         wby: b => set({ wby: b.dataset.v }),
@@ -518,7 +530,10 @@
         fillcheck: () => { st.fillChecked = true; draw(); },
         more: () => set({ shown: st.shown + PAGE }),
         open: b => { if (st.view !== 'mem' || st.compact) { st.modal = b.dataset.id; draw(); } },
-        learn: b => { DW.store.update('learned', l => { if (l[b.dataset.id]) delete l[b.dataset.id]; else l[b.dataset.id] = Date.now(); return l; }, {}); DW.store.update('still', s => { delete s[b.dataset.id]; return s; }, {}); DW.markStudy(); if (b.classList.contains('vt-tick')) { const z = document.querySelector('.scrollzone'), y = z ? z.scrollTop : window.scrollY; draw(); requestAnimationFrame(() => { const z2 = document.querySelector('.scrollzone'); if (z2) z2.scrollTop = y; else window.scrollTo(0, y); }); } else draw(); },
+        srsshow: b => { st.reveal = st.reveal || {}; st.reveal[b.dataset.id] = 1; draw(); },
+        srsok: b => { const id = b.dataset.id, d = DW.srs.pass(id, (st.learned || {})[id]); DW.toast('Next review in ' + d + ' day' + (d > 1 ? 's' : '')); DW.markStudy(); draw(); },
+        srsbad: b => { DW.srs.fail(b.dataset.id); DW.toast('Back tomorrow'); DW.markStudy(); draw(); },
+        learn: b => { DW.store.update('learned', l => { if (l[b.dataset.id]) { delete l[b.dataset.id]; DW.srs.remove(b.dataset.id); } else l[b.dataset.id] = Date.now(); return l; }, {}); DW.store.update('still', s => { delete s[b.dataset.id]; return s; }, {}); DW.markStudy(); if (b.classList.contains('vt-tick')) { const z = document.querySelector('.scrollzone'), y = z ? z.scrollTop : window.scrollY; draw(); requestAnimationFrame(() => { const z2 = document.querySelector('.scrollzone'); if (z2) z2.scrollTop = y; else window.scrollTo(0, y); }); } else draw(); },
         still: b => { DW.store.update('still', s => { if (s[b.dataset.id]) delete s[b.dataset.id]; else s[b.dataset.id] = 1; return s; }, {}); draw(); },
         copy: b => { (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.v) : Promise.reject()).then(() => DW.toast('Copied: ' + b.dataset.v), () => { const t = document.createElement('textarea'); t.value = b.dataset.v; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); DW.toast('Copied: ' + b.dataset.v); }); },
         rules: b => { const w = DW.wordById(b.dataset.id); const r = DW.rules.forWord(w); DW.master.open(r.hi, r.why.map(DW.esc), full(w)); },

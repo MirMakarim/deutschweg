@@ -59,14 +59,39 @@ DW.cloud = (() => {
   }
 
   /* ---------- progress sync ---------- */
+  // merge two copies of the progress: ticks from both devices are kept, untick (tombstone) wins over an older tick,
+  // settings come from whichever copy was saved more recently
+  function merge(srv, loc, srvNewer) {
+    const isMap = v => v && typeof v === 'object' && !Array.isArray(v), out = {}, now = Date.now(), DAY = 864e5;
+    const del = {}; [srv._del || {}, loc._del || {}].forEach(D => Object.keys(D).forEach(p => { del[p] = del[p] || {}; Object.keys(D[p]).forEach(k => { const t = D[p][k]; if (now - t < 60 * DAY) del[p][k] = Math.max(del[p][k] || 0, t); }); }));
+    new Set([...Object.keys(srv), ...Object.keys(loc)]).forEach(p => {
+      if (p === '_del') return;
+      const a = srv[p], b = loc[p];
+      if (isMap(a) && isMap(b) && !/UI$/.test(p)) {
+        const m = {}, d = del[p] || {};
+        new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => {
+          const va = a[k], vb = b[k], v = va === undefined ? vb : vb === undefined ? va : typeof va === 'number' && typeof vb === 'number' ? Math.max(va, vb) : (srvNewer ? va : vb);
+          const when = typeof v === 'number' && v > 1e12 ? v : 0;   // ticks that store a time can beat an older untick
+          if (d[k] && (!when || d[k] >= when) && !(va !== undefined && vb !== undefined)) return;
+          m[k] = v;
+        });
+        out[p] = m;
+      } else out[p] = a === undefined ? b : b === undefined ? a : srvNewer ? a : b;
+    });
+    out._del = del;
+    return out;
+  }
   async function pull() {
     const { data } = await sb.from('progress').select('data,updated_at').eq('user_id', user.id).maybeSingle();
     const local = DW.store.load(), lastSync = localStorage.getItem('dw.syncAt.' + user.id);
-    if (data && data.data && (!lastSync || new Date(data.updated_at) > new Date(lastSync) || !Object.keys(local).length)) {
-      localStorage.setItem(DW.store.KEY, JSON.stringify(data.data));
-      localStorage.setItem('dw.syncAt.' + user.id, data.updated_at);
-    } else if (!data) push();
+    if (!data || !data.data) return push();
+    const srvNewer = !lastSync || new Date(data.updated_at) > new Date(lastSync);
+    const merged = Object.keys(local).length ? merge(data.data, local, srvNewer) : data.data;
+    localStorage.setItem(DW.store.KEY, JSON.stringify(merged));
+    localStorage.setItem('dw.syncAt.' + user.id, data.updated_at);
+    if (JSON.stringify(merged) !== JSON.stringify(data.data)) push();   // send the combined copy back
   }
+  DW.cloudMerge = merge;   // for tests
   async function push() {
     pending = false; const at = new Date().toISOString();
     const { error } = await sb.from('progress').upsert({ user_id: user.id, data: DW.store.load(), updated_at: at });
