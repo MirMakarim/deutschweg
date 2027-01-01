@@ -57,7 +57,7 @@ DW.rules = {
       else if (/et$/.test(erV) && !vowel && !modal && !special) why.push('Stem ends in consonant + m/n, so an extra -e- comes in: ' + (only ? 'es ' : 'er ') + erV + '.');
       if (/(s|ß|z|x)$/.test(stem) && !modal && !special && !only) { hi.push('r-sz'); why.push('Stem ends in -s/-ß/-z, so du only adds -t: du ' + rows[1].pres + '.'); }
       if (vowel) { hi.push('r-vowel'); why.push(`Strong verb: the vowel changes in du and er (er ${erV}).`); }
-      if (sep && !sep.includes(' ')) { hi.push('r-sep', 'r-pp-sep'); why.push(`Separable: “${sep}” goes to the end (er ${er}); the Partizip is ${pp}.`); }
+      if (sep && !sep.includes(' ')) { hi.push('r-sep', 'r-pp-sep'); why.push(`Separable: “${sep}” goes to the end (er ${w.v[6] && !/ sich /.test(er) ? er.replace(' ', ' sich ') : er}); the Partizip is ${pp}.`); }
       if (modal) { hi.push('r-modal', 'modal', 'r-prt-modal'); why.push(base === 'möchten' ? 'Modal verb: the second verb goes to the end. For the past use wollte.' : 'Modal verb: the second verb goes to the end; the Präteritum has no umlaut: ' + prt + '.'); }
       if (/ieren$/.test(base)) { hi.push('r-noge'); why.push('Ends in -ieren, so the Partizip has no ge-: ' + pp + '.'); }
       else if (noge) { hi.push('r-noge'); why.push('The prefix is not separable (be-, ver-, er-, über- …), so the Partizip has no extra ge-: ' + pp + '.'); }

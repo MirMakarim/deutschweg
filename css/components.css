@@ -53,6 +53,12 @@
 .ans { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .ans summary { cursor: pointer; padding: 12px 16px; font-weight: 700; list-style: none; display: flex; gap: 10px; align-items: center; }
 .ans summary::-webkit-details-marker { display: none; }
+.anst { overflow-x: auto; margin: 6px 0; max-width: 100%; }
+.ans { min-width: 0; max-width: 100%; }
+.anst table { border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.anst th, .anst td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; white-space: normal; }
+.anst th { background: var(--soft); }
+.anst.grid td { text-align: center; padding: 2px 6px; }
 .ans pre { margin: 0; padding: 0 16px 14px 54px; white-space: pre-wrap; font-family: var(--font); font-size: 15px; line-height: 1.6; }
 
 /* cheat sheet */

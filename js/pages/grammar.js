@@ -96,7 +96,7 @@
   function bookList(lv, ch, book, st, skill) {
     const ex = (((DW.data.ex[lv] || {})[ch] || {})[book] || []).filter(x => !skill || x[2] === skill || (skill === 'listen' && x[2] === 'video'));
     const ansKey = book === 'UB' ? 'ÜB' : 'KB';
-    const A = {}; (((DW.data.answers[lv] || {})[ch] || {})[ansKey] || []).forEach(a => { A[a[0]] = a[1]; });
+    const A = {}; (((DW.data.answers[lv] || {})[ch] || {})[ansKey] || []).forEach(a => DW.ansLabels(a[0]).forEach(k => { if (!A[k]) A[k] = a[1]; }));
     const done = DW.store.get('exdone', {}), over = DW.store.get('expage', {});
     const trP = ((DW.data.transcripts[lv] || {})[book] || {})[ch];
     const tr = DW.books.nw(lv, book + 'tr', trP);
@@ -114,7 +114,7 @@
             ${lv === 'A1' && book === 'KB' && pg ? `<a class="btn sm ghost" href="${DW.books.allango(pg - 1)}" target="_blank" title="Digital book on allango">allango</a>` : ''}
             ${A[x[0]] ? `<button class="btn sm ${open ? 'soft' : 'ghost'}" data-act="exans" data-k="${k}">${open ? 'Hide answer' : 'Answer'}</button>` : `<span class="small muted" title="The book's answer key has nothing for this one — it is an open task (speaking, writing or your own answer)">open task · no key</span>`}
             ${x[2] === 'listen' && tr ? `<a class="btn sm ghost" href="${tr}" target="_blank">Transcript</a>` : ''}</div>
-          ${open && A[x[0]] ? `<pre class="ans" style="white-space:pre-wrap;margin:8px 0 0;font-family:inherit;background:var(--soft);border-radius:10px;padding:10px 12px">${DW.esc(A[x[0]])}</pre>` : ''}</div>`; }).join('')}</div>`;
+          ${open && A[x[0]] ? `<pre class="ans" style="white-space:pre-wrap;margin:8px 0 0;font-family:inherit;background:var(--soft);border-radius:10px;padding:10px 12px">${DW.ansHtml(A[x[0]])}</pre>` : ''}</div>`; }).join('')}</div>`;
   }
 
   DW.bookList = bookList;

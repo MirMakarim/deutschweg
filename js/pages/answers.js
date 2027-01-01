@@ -9,7 +9,7 @@ DW.page('answers', {
     const st = { lv: params.lv || cur.lv, ch: params.ch || String(cur.ch), book: 'KB', open: false, q: '' };
     function draw() {
       const items = ((DW.data.answers[st.lv] || {})[st.ch] || {})[st.book] || [];
-      const shown = st.q ? items.filter(x => x[0].startsWith(st.q)) : items;
+      const shown = st.q ? items.filter(x => DW.ansLabels(x[0]).concat(x[0]).some(k => k.toLowerCase().split('· ').pop().startsWith(st.q.toLowerCase()))) : items;
       el.innerHTML = DW.html`<div class="page">
         ${DW.shell.back()}
         <section class="band"><div class="kicker">Netzwerk neu · Lösungen</div><h1>${st.lv} · Kapitel ${st.ch} · ${DW.esc(DW.chapterTitle(st.lv, +st.ch))}</h1></section>
@@ -21,8 +21,8 @@ DW.page('answers', {
           <button class="chip ${st.open ? 'on' : ''}" data-act="all">${st.open ? 'Hide all answers' : 'Show all answers'}</button>
           <span data-trslot class="trslot"></span>
         </div></div>
-        <div style="display:flex;flex-direction:column;gap:8px">${shown.length ? shown.map(x => `<details class="ans" ${st.open ? 'open' : ''}><summary><span class="tag" style="background:var(--lilac);color:var(--wine);min-width:36px;text-align:center">${DW.esc(x[0])}</span> Exercise ${DW.esc(x[0])} <span class="small muted" style="margin-left:auto">tap to reveal</span></summary><pre>${DW.esc(x[1])}</pre></details>`).join('') : '<div class="card empty">No answers found for this selection.</div>'}</div>
-        <p class="small muted">Answers come from your Netzwerk neu Lösungen PDFs. Line breaks follow the PDF, so long answers can wrap oddly.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">${shown.length ? shown.map(x => `<details class="ans" ${st.open ? 'open' : ''}><summary><span class="tag" style="background:var(--lilac);color:var(--wine);min-width:36px;text-align:center">${DW.esc(x[0])}</span> ${/^\d/.test(x[0]) ? 'Exercise ' + DW.esc(x[0]) : /^R\d/.test(x[0]) ? 'Das kann ich · ' + DW.esc(x[0]) : /^Platt/.test(x[0]) ? 'Plattform' : 'Words'} <span class="small muted" style="margin-left:auto">tap to reveal</span></summary><pre>${DW.ansHtml(x[1])}</pre></details>`).join('') : '<div class="card empty">No answers found for this selection.</div>'}</div>
+        <p class="small muted">Answers come from your Netzwerk neu Lösungen PDFs. R1–R3 are the “Das kann ich” page at the end of a chapter.</p>
       </div>`;
     }
     let t;

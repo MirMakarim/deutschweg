@@ -16,6 +16,8 @@
   const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100000, 7);
   const norm = s => (s || '').toLowerCase().replace(/[.,!?;:„“"–-]/g, ' ').replace(/\s+/g, ' ').trim();
 
+  const sameWords = (a, b) => norm(a).split(' ').sort().join(' ') === norm(b).split(' ').sort().join(' ');
+
   function pool(lv, ch) {
     let ws = DW.data.vocab[lv] || [];
     if (ch !== 'all') ws = ws.filter(w => String(w.ch) === ch);
@@ -27,7 +29,8 @@
     const r = rnd(hash(skill + lv + ch + b) + 1), P = pool(lv, ch), all = pool(lv, 'all');
     const items = [];
     if (skill === 'read') {
-      shuffle(P.withEn.length >= 4 ? P.withEn : all.withEn, r).slice(b * 10 % Math.max(1, P.withEn.length), b * 10 % Math.max(1, P.withEn.length) + 10).forEach(s => {
+      const L = shuffle(P.withEn.length >= 4 ? P.withEn : all.withEn, rnd(hash(skill + lv + ch) + 1));
+      [...Array(Math.min(10, L.length))].map((_, k) => L[(b * 10 + k) % L.length]).forEach(s => {
         const wrong = shuffle(all.withEn.filter(x => x.en !== s.en), r).slice(0, 2).map(x => x.en);
         items.push({ type: 'mc', q: s.de, opts: shuffle([s.en, ...wrong], r), a: s.en });
       });
@@ -91,7 +94,7 @@
         if (it.type === 'mc' || it.type === 'hear') return wrap(`${it.type === 'hear' ? `<div class="row"><button class="btn sm primary" data-say="${DW.esc(it.q)}">🔊 Listen</button><span class="small muted">What does the word mean?</span>${shown ? ' <b>' + DW.esc(it.q) + '</b>' : ''}</div>` : `<div class="row"><b style="font-weight:600">${DW.esc(it.q)}</b><button class="btn icon ghost sm" data-say="${DW.esc(it.q)}" aria-label="Listen">🔊</button></div>`}
           <div class="row" style="gap:6px">${it.opts.map(o => `<button class="chip ${a === o ? 'on' : ''}" data-act="pick" data-i="${i}" data-v="${DW.esc(o)}" style="${shown && o === it.a ? 'border-color:var(--ok);color:var(--ok)' : ''}">${DW.esc(o)}</button>`).join('')} ${res(a === it.a)}</div>`);
         if (it.type === 'dict') return wrap(`<div class="row"><button class="btn sm primary" data-say="${DW.esc(it.q)}">🔊 Play sentence</button><span class="small muted">Write what you hear</span></div><div class="row"><input class="in" style="flex:1" data-oninput="ans" data-i="${i}" value="${DW.esc(a)}" autocomplete="off">${res(norm(a) === norm(it.a))}</div>${shown && norm(a) !== norm(it.a) ? `<div class="small">✓ ${DW.esc(it.a)}</div>` : ''}`);
-        if (it.type === 'order') return wrap(`<div class="small muted">Put the words in order:</div><div class="row" style="gap:6px">${it.q.map(t => `<span class="tag" style="background:var(--lilac);color:var(--wine);font-size:14px">${DW.esc(t)}</span>`).join('')}</div><div class="row"><input class="in" style="flex:1" data-oninput="ans" data-i="${i}" value="${DW.esc(a)}" autocomplete="off">${res(norm(a) === norm(it.a))}</div>${shown && norm(a) !== norm(it.a) ? `<div class="small">✓ ${DW.esc(it.a + it.end)}</div>` : ''}`);
+        if (it.type === 'order') return wrap(`<div class="small muted">Put the words in order:</div><div class="row" style="gap:6px">${it.q.map(t => `<span class="tag" style="background:var(--lilac);color:var(--wine);font-size:14px">${DW.esc(t)}</span>`).join('')}</div><div class="row"><input class="in" style="flex:1" data-oninput="ans" data-i="${i}" value="${DW.esc(a)}" autocomplete="off">${sameWords(a, it.a) && norm(a) !== norm(it.a) ? (shown ? '<b style="color:var(--warn)" title="All the words are there, but in another order">≈</b>' : '') : res(norm(a) === norm(it.a))}</div>${shown && norm(a) !== norm(it.a) ? `<div class="small">${sameWords(a, it.a) ? 'All words are there, in another order. It can still be right if the verb is in position 2. Model: ' : '✓ '}${DW.esc(it.a + it.end)}</div>` : ''}`);
         if (it.type === 'trans') return wrap(`<div><span class="small muted">Write in German:</span> <b style="font-weight:600">${DW.esc(it.q)}</b></div><div class="row"><input class="in" style="flex:1" data-oninput="ans" data-i="${i}" value="${DW.esc(a)}" autocomplete="off"></div>${shown ? `<div class="small">Model answer: <b>${DW.esc(it.a)}</b> <button class="btn icon ghost sm" data-say="${DW.esc(it.a)}">🔊</button> — similar meaning is fine. ${selfBtns(i)}</div>` : ''}`);
         if (it.type === 'shadow') return wrap(`<div class="row"><button class="btn sm primary" data-say="${DW.esc(it.q)}">🔊 Listen</button><b style="font-weight:600">${DW.esc(it.q)}</b></div><div class="row small">${SR ? `<button class="btn sm" data-act="rec" data-i="${i}">🎙️ Say it</button>` : '<span class="muted">Say it out loud 3 times.</span>'} ${st.heard && st.heard[i] ? `<span>I heard: “${DW.esc(st.heard[i][0])}” — <b style="color:${st.heard[i][1] > .7 ? 'var(--ok)' : 'var(--warn)'}">${Math.round(st.heard[i][1] * 100)}% match</b></span>` : ''} ${selfBtns(i)}</div>`);
         return wrap(`<div><span class="tag" style="background:var(--warn-soft);color:#78350F">Speak 1–2 minutes</span> <b style="font-weight:600">${DW.esc(it.q)}</b></div><div class="row small">${SR ? `<button class="btn sm" data-act="rec" data-i="${i}">🎙️ Record</button>` : ''}${st.heard && st.heard[i] ? `<span>“${DW.esc(st.heard[i][0])}”</span>` : ''}<textarea class="in" rows="2" placeholder="Optional: write notes or your answer" style="flex:1 1 100%" data-oninput="ans" data-i="${i}">${DW.esc(a)}</textarea>${selfBtns(i)}</div>`);

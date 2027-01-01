@@ -375,29 +375,72 @@
     return tabs + `<div class="grid g3">${L.items.map(x => `<div class="card" style="border-top:4px solid ${L.c};padding:14px 16px"><div class="row between"><b style="font-size:18px">${DW.esc(x[0])}</b><button class="btn icon ghost sm" data-say="${DW.esc((x[4] || x[0]).replace('?', ''))}" aria-label="Listen">🔊</button></div><div>${DW.esc(x[1])}</div><div class="small" style="color:${L.c};font-weight:600">${DW.esc(x[2])}</div>${x[4] ? `<div class="small muted">${DW.esc(x[4])}${x[5] ? ' — ' + DW.esc(x[5]) : ''}</div>` : ''}</div>`).join('')}</div>`;
   }
 
+  /* Finds a word, in whatever form, inside its own example sentence → { s: sentence with the blank(s), t: the missing form, de, en } or null.
+     Separable verbs get two blanks: "Ich _____ um sechs Uhr _____." (stehe … auf) */
+  const GAPX = { mögen: ['möchte', 'möchtest', 'möchten', 'möchtet'], können: ['könnte', 'könntest', 'könnten', 'könntet'], haben: ['hätte', 'hättest', 'hätten', 'hättet'], sein: ['bin', 'bist', 'sind', 'seid', 'sei', 'wäre', 'wären', 'wärst'], werden: ['würde', 'würdest', 'würden', 'würdet'], dürfen: ['dürfte', 'dürften'], müssen: ['müsste', 'müssten'], tun: ['tu', 'tue'], wissen: ['weiß', 'weißt'] };
+  function gapIn(w, sent) {
+    const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), R = '(?![\\wÄÖÜäöüß])';
+    const any = f => '(' + [...new Set(f.filter(Boolean))].sort((a, b) => b.length - a.length).map(rx).join('|') + ')';
+    // finds one of the forms; a capital letter is only allowed for nouns and at the start of a sentence
+    const find = (forms, from) => {
+      const re = new RegExp(any(forms) + R, 'gi'); re.lastIndex = from || 0; let m;
+      while ((m = re.exec(sent))) {
+        if (m.index && /[\wÄÖÜäöüß]/.test(sent[m.index - 1])) { re.lastIndex = m.index + 1; continue; }   // inside a longer word (no lookbehind: older iPads)
+        const same = forms.includes(m[0]), start = /(^|[.!?–:„“"]\s*)$/.test(sent.slice(0, m.index));
+        if (same || (start && forms.some(f => f.toLowerCase() === m[0].toLowerCase())) || (w.t === 'Phrase' && m[0].toLowerCase() === m[1].toLowerCase())) return [m.index, m[0]];
+      }
+      return null;
+    };
+    const make = hits => { let out = '', at = 0; hits.forEach(h => { out += sent.slice(at, h[0]) + '_____'; at = h[0] + h[1].length; }); return { s: out + sent.slice(at), t: hits.map(h => h[1]).join(' … ') }; };
+    const base = clean(w.w).replace(/\s*\(.*?\)/g, '').trim();
+    if (w.v) {
+      const pre = (w.v[1] || '').trim(), inf = w.v[0].replace(/^sich /, ''), cut = x => { x = (x || '').replace(/ sich\b/, '').trim(); return pre && x.endsWith(' ' + pre) ? x.slice(0, -pre.length - 1).trim() : x; };
+      const core = pre ? (inf.startsWith(pre) ? inf.slice(pre.length).trim() : inf) : inf, er = cut(w.v[2]), pt = cut(w.v[3]), st0 = core.replace(/e?n$/, ''), e0 = er.replace(/e?t$/, '');
+      const fin = [core, er, pt, st0, e0, ...['e', 'st', 'est', 't', 'et', 'en', 'n'].map(x => st0 + x), e0 + 'st', e0 + 'e', e0 + 't', ...['st', 'est', 't', 'et', 'en', 'n', 'e'].map(x => pt + x), ...(/[lr]n$/.test(core) ? [core.replace(/e([lr])n$/, '$1e')] : []), ...(GAPX[core] || [])].filter(x => x.length > 1);
+      const pp = (w.v[4] || '').trim(), j = pre && inf.startsWith(pre + ' ') ? ' ' : '';
+      if (!pre) { const h = find([...fin, pp, inf]); return h ? make([h]) : null; }
+      const one = find([inf, pp, pre + j + 'zu' + j + core, ...fin.map(f => pre + j + f), ...['e', 'en', 'er', 'es', 'em'].map(x => pp + x)]); if (one) return make([one]);
+      for (let a = find(fin); a; a = find(fin, a[0] + a[1].length)) { const b = find([pre], a[0] + a[1].length); if (b) return make([a, b]); }
+      return null;
+    }
+    if (/\.\.\.|…/.test(base)) {
+      const hits = []; let at = 0;
+      for (const part of base.split(/\s*(?:\.\.\.|…)\s*/).filter(Boolean)) { const h = find([part], at); if (!h) return null; hits.push(h); at = h[0] + h[1].length; }
+      return make(hits);
+    }
+    const words = base.includes('/') && !/-\//.test(base) ? base.split('/') : [base], f = [];
+    words.forEach(b => {
+      f.push(b);
+      if (w.t === 'Noun') { const pl = (w.pl || '').replace(/^die /, '').split(/[ ,(]/)[0]; f.push(b + 's', b + 'es', b + 'n', b + 'en'); if (pl && !/^(no|only)$/.test(pl)) f.push(pl, pl + 'n'); if (/e$/.test(b)) f.push(b + 'r', b + 'n'); }
+      else if (!/\s/.test(b)) {
+        const c = (w.cmp || '').split(/[·,]/).map(x => x.replace(/\bam\b/, '').trim()).filter(Boolean), roots = [b, b.replace(/e([lr])$/, '$1'), b.replace(/e$/, ''), b === 'hoch' ? 'hoh' : b, ...c, ...c.map(x => x.replace(/en$/, ''))];
+        roots.forEach(r => ['', 'e', 'en', 'er', 'es', 'em'].forEach(x => f.push(r + x)));
+      }
+    });
+    const h = find(f.filter(x => x.length > 1 || x === base)); return h ? make([h]) : null;
+  }
+  const gapOf = w => { for (const e of w.ex || []) { const r = e[2] ? null : gapIn(w, e[0]); if (r) return Object.assign(r, { de: e[0], en: e[1] }); } return null; };
+  DW.gapOf = gapOf;
+
   /* ---------- Write test ---------- */
   function writeView(st, pool) {
     if (!pool.length) return '<div class="card empty">No words in this selection.</div>';
     const w = pool[st.wi % pool.length];
-    const gap = st.wmode === 'gap';
-    const ex = (w.ex || []).find(e => !e[2] && new RegExp(clean(w.w).split(' ')[0].slice(0, 4), 'i').test(e[0])) || (w.ex || [])[0];
-    let prompt, target;
-    if (gap && ex) {
-      const tok = ex[0].split(/\s+/).find(t => t.toLowerCase().replace(/[^a-zäöüß]/g, '').startsWith(clean(w.w).toLowerCase().slice(0, 4))) || w.w;
-      const c = tok.replace(/[.,!?;:„“"]/g, '');
-      prompt = ex[0].replace(c, '_____'); target = c;
-    } else { prompt = w.en; target = full(w); }
-    const norm = x => (x || '').trim().replace(/\s+/g, ' ').replace(/[.!?]$/, '').toLowerCase();
-    const ok = norm(st.ans) === norm(target);
+    const g = st.wmode === 'gap' ? gapOf(w) : null, gap = !!g;   // no form of the word in its sentence → ask for the word itself
+    const prompt = gap ? g.s : w.en, target = gap ? g.t : full(w);
+    const norm = x => (x || '').replace(/…|\.\.\./g, ' ').trim().replace(/\s+/g, ' ').replace(/[.!?]$/, '').toLowerCase();
+    // another word with exactly the same meaning is right too (anfangen / beginnen)
+    const twin = gap ? null : DW.allWords().find(x => x !== w && x.en === w.en && x.t === w.t && norm(full(x)) === norm(st.ans));
+    const ok = norm(st.ans) === norm(target) || !!twin;
     st._ok = ok;   // read by check() to count the score
     return DW.html`<div class="card" style="max-width:900px;display:flex;flex-direction:column;gap:14px">
-      <div class="row between"><div class="seg"><button class="${!gap ? 'on' : ''}" data-act="wmode" data-v="word">English → German</button><button class="${gap ? 'on' : ''}" data-act="wmode" data-v="gap">Fill the sentence</button></div>
+      <div class="row between"><div class="seg"><button class="${st.wmode !== 'gap' ? 'on' : ''}" data-act="wmode" data-v="word">English → German</button><button class="${st.wmode === 'gap' ? 'on' : ''}" data-act="wmode" data-v="gap">Fill the sentence</button></div>
         <span class="small muted">Word ${st.wi % pool.length + 1} of ${pool.length} · score ${st.score}</span></div>
-      <div style="background:var(--lilac);border-radius:14px;padding:18px 20px"><div class="kicker" style="color:var(--wine)">${gap ? 'Write the missing word' : 'Write in German' + (w.a ? ' with the article' : '') + ' · ' + w.t}</div>
-        <div style="font-size:26px;font-weight:500;margin-top:4px">${DW.esc(prompt)}</div>${gap ? `<div class="small" style="margin-top:4px">Hint: ${DW.esc(w.en)}</div>` : ''}</div>
+      <div style="background:var(--lilac);border-radius:14px;padding:18px 20px"><div class="kicker" style="color:var(--wine)">${gap ? (/…/.test(target) ? 'Write the two missing parts, e.g. “stehe … auf”' : 'Write the missing word') : 'Write in German' + (w.a ? ' with the article' : '') + ' · ' + w.t}</div>
+        <div style="font-size:26px;font-weight:500;margin-top:4px">${DW.esc(prompt)}</div>${gap ? `<div class="small" style="margin-top:4px">Hint: ${DW.esc(w.en)}${w.v ? ' · ' + DW.esc(clean(w.w)) : ''}</div>` : ''}</div>
       <div class="row"><input class="in" id="wans" data-oninput="ans" data-onkeydown="key" value="${DW.esc(st.ans)}" placeholder="Type in German…" aria-label="Your answer" style="flex:1 1 280px;font-size:20px" autocomplete="off"><button class="btn primary" data-act="check">Check</button></div>
       <div class="row" style="gap:6px">${['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(c => `<button class="btn icon ghost" data-act="uml" data-v="${c}">${c}</button>`)}</div>
-      ${st.checked ? `<div class="row" style="border-radius:12px;padding:12px 16px;background:${ok ? 'var(--ok-soft)' : 'var(--bad-soft)'};color:${ok ? 'var(--ok)' : 'var(--bad)'}"><b>${ok ? '✓ Richtig!' : '✗ Answer:'}</b><span style="font-size:18px">${DW.esc(target)}</span><button class="btn icon ghost" data-say="${DW.esc(gap && ex ? ex[0] : target)}" aria-label="Listen">🔊</button><button class="btn primary sm" data-act="next" style="margin-left:auto">Next →</button></div>` : ''}
+      ${st.checked ? `<div class="row" style="border-radius:12px;padding:12px 16px;background:${ok ? 'var(--ok-soft)' : 'var(--bad-soft)'};color:${ok ? 'var(--ok)' : 'var(--bad)'}"><b>${ok ? '✓ Richtig!' : '✗ Answer:'}</b><span style="font-size:18px">${DW.esc(target)}</span><button class="btn icon ghost" data-say="${DW.esc(gap ? g.de : target)}" aria-label="Listen">🔊</button><button class="btn primary sm" data-act="next" style="margin-left:auto">Next →</button></div>` : ''}
     </div>`;
   }
 

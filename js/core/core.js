@@ -11,6 +11,23 @@ DW.LEVELS = ['A1', 'A2', 'B1'];
 
 /* ---------- html helpers ---------- */
 DW.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* book answers: lines with " | " are tables, ~~word~~ is a struck-out word; "8a-b" and "12b+c" count for both exercises */
+DW.ansHtml = t => {
+  const out = []; let tb = [];
+  const esc = x => DW.esc(x).replace(/~~(.+?)~~/g, '<s>$1</s>');
+  const flush = () => {
+    if (!tb.length) return;
+    const n = tb[0].length, grid = n > 6 && tb.every(r => r.every(c => c.length < 2));
+    if (tb.length > 1 && tb.every(r => r.length === n)) {
+      const head = !grid && (!tb[0][0] || tb[0].every(c => c && !/^\d|[.?]$/.test(c)) || /\?$/.test(tb[0][0]));
+      out.push(`<div class="anst${grid ? ' grid' : ''}"><table>${tb.map((r, i) => `<tr>${r.map(c => i || !head ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`);
+    } else out.push(tb.map(r => esc(r.join(' | '))).join('\n') + '\n');
+    tb = [];
+  };
+  String(t || '').split('\n').forEach(l => { const c = l.split(' | '); if (c.length > 1) { if (tb.length && tb[0].length !== c.length) flush(); tb.push(c.map(x => x.trim())); } else { flush(); out.push(esc(l) + '\n'); } });
+  flush(); return out.join('').replace(/\n$/, '');
+};
+DW.ansLabels = k => { const m = k.match(/^(Plattform \d · )?(\d+)([a-h])[-+/](?:\d+)?([a-h])$/); if (!m) return [k]; const r = []; for (let c = m[3].charCodeAt(0); c <= m[4].charCodeAt(0); c++) r.push((m[1] || '') + m[2] + String.fromCharCode(c)); return r; };
 DW.html = (strings, ...vals) => strings.reduce((out, s, i) => out + s + (i < vals.length ? (Array.isArray(vals[i]) ? vals[i].join('') : (vals[i] == null ? '' : vals[i])) : ''), '');
 /* click delegation: elements with data-act="name" call handlers[name](el, event) */
 DW.bind = (root, handlers) => {
