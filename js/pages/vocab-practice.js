@@ -50,7 +50,7 @@ DW.vpractice = (() => {
       r.placed = {};
     }
     if (m === 'match') {
-      const items = pick(ws.filter(w => w.en && w.en.length < 40), 6);
+      const items = pick(ws.filter(w => w.en && w.en.split(/[,;]/)[0].length < 40), 6);
       r.items = items.map(w => ({ id: w.id, de: full(w), en: w.en.split(/[,;]/)[0].replace(/^(hier|here):\s*/, '') }));
       r.right = shuffle(r.items.map(x => x.id)); r.ok = {}; r.bad = null; r.tries = 0;
     }
@@ -60,8 +60,8 @@ DW.vpractice = (() => {
     }
     if (m === 'verb') {
       r.qs = pick(ws.filter(w => w.v && w.v[3] && w.v[4]), 10).map(w => {
-        const rows = DW.conj.table(w.v), pi = Math.floor(Math.random() * 6), tense = ['pres', 'past', 'perf'][Math.floor(Math.random() * 3)];
-        const right = rows[pi][tense], pers = rows[pi].p.split('/')[0];
+        const rows = DW.conj.table(w.v), pi = Math.floor(Math.random() * rows.length), tense = ['pres', 'past', 'perf'][Math.floor(Math.random() * 3)];
+        const right = rows[pi][tense], pers = /^sie/.test(rows[pi].p) ? 'sie (they)' : rows[pi].p.split(/[ /]/)[0];
         const wrong = new Set(); rows.forEach((x, i) => ['pres', 'past', 'perf'].forEach(t => { if (x[t] !== right && x[t] !== '–') wrong.add(x[t]); }));
         return { id: w.id, inf: clean(w), en: w.en, pers, tense, right, opts: shuffle([right].concat(pick([...wrong], 3))) };
       });
@@ -123,8 +123,8 @@ DW.vpractice = (() => {
       <div class="row between"><span class="kicker" style="color:var(--wine)">Verb ${r.i + 1} of ${r.qs.length}</span><span class="small muted">score ${r.score}</span></div>
       <div style="font-size:24px"><b>${DW.esc(q.inf)}</b> <span class="small muted">${DW.esc(q.en)}</span></div>
       <div class="row" style="gap:8px"><span class="tag" style="background:var(--lilac);color:var(--ink);font-size:15px">${DW.esc(q.pers)}</span><span class="tag" style="background:var(--t-verb-bg);color:var(--t-verb);font-size:15px">${TN[q.tense]}</span></div>
-      <div class="popts">${q.opts.map(o => `<button class="pchip big${r.ans ? (o === q.right ? ' ok' : o === r.ans ? ' bad' : '') : ''}" data-act="pvans" data-v="${DW.esc(o)}" ${r.ans ? 'disabled' : ''}>${DW.esc(q.pers)} ${DW.esc(o)}</button>`).join('')}</div>
-      ${r.ans ? `<div class="row"><button class="btn icon ghost" data-say="${DW.esc(q.pers + ' ' + q.right)}" aria-label="Listen">🔊</button><button class="btn primary" data-act="pvnext" style="margin-left:auto">Next →</button></div>` : ''}</div>`;
+      <div class="popts">${q.opts.map(o => `<button class="pchip big${r.ans ? (o === q.right ? ' ok' : o === r.ans ? ' bad' : '') : ''}" data-act="pvans" data-v="${DW.esc(o)}" ${r.ans ? 'disabled' : ''}>${DW.esc(q.pers.split(' ')[0])} ${DW.esc(o)}</button>`).join('')}</div>
+      ${r.ans ? `<div class="row"><button class="btn icon ghost" data-say="${DW.esc(q.pers.split(' ')[0] + ' ' + q.right)}" aria-label="Listen">🔊</button><button class="btn primary" data-act="pvnext" style="margin-left:auto">Next →</button></div>` : ''}</div>`;
   }
   function speedView(r) {
     const best = DW.store.get('speedBest', 0);

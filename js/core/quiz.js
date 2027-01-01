@@ -44,5 +44,5 @@ DW.gen = {
   presens(ws) { return ws.filter(w => w.v && w.v[2] && !w.v[6]).map(w => [`${w.v[0].replace('|', '')} → er ___`, w.v[2], w.en]); },
   perfekt(ws) { return ws.filter(w => w.v && w.v[4]).map(w => [`${w.v[0].replace('|', '')} → er ___ (Perfekt)`, (w.v[5] === 'sein' ? 'ist ' : 'hat ') + w.v[4], w.en]); },
   prateritum(ws) { return ws.filter(w => w.v && w.v[3]).map(w => [`${w.v[0].replace('|', '')} → er ___ (Präteritum)`, w.v[3], w.en]); },
-  meaning(ws) { return ws.filter(w => w.en && w.t !== 'Phrase' && w.en.length < 30).map(w => [`“${w.en.split(/[;,]/)[0]}” in German: ___`, (w.a ? w.a + ' ' : '') + w.w.replace('|', ''), w.t]); }
+  meaning(ws) { return ws.filter(w => w.en && w.t !== 'Phrase' && w.en.split(/[;,]/)[0].length < 30).map(w => [`“${w.en.split(/[;,]/)[0]}” in German: ___`, (w.a ? w.a + ' ' : '') + w.w.replace('|', ''), w.t]); }
 };

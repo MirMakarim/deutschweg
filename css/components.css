@@ -713,6 +713,16 @@ details.ntk:not([open]) .ntk-caret { transform: rotate(-90deg); }
 }
 html.tab .tz-sel { max-width: 150px; font-size: 13.5px; }
 
+/* phone: header tools (Cheat sheets, Flashcards) go to their own line and never leave the screen */
+@media (max-width: 760px) {
+  .band.vband:has(.vb-tools) { flex-wrap: wrap !important; }
+  .band.vband:has(.vb-tools) h1 { flex: 1 1 60%; }
+  .band.vband .vb-right:has(.vb-tools) { flex: 1 1 100% !important; flex-wrap: wrap !important; margin-left: 0; min-width: 0; max-width: 100%; }
+  .band.vband .vb-tools { min-width: 0; max-width: 100%; }
+  .band.vband .vb-tools.seg { overflow-x: auto; flex-wrap: nowrap !important; }
+  .band.vband .vb-tools select { max-width: 100%; min-width: 0; }
+}
+
 /* web: sign-in gate */
 body.locked .shell { display: none; }
 .gate:empty { display: none; }

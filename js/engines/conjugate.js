@@ -7,6 +7,10 @@
 DW.conj = (() => {
   const P = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie'];
   const REFL = ['mich', 'dich', 'sich', 'uns', 'euch', 'sich'];
+  const REFLD = ['mir', 'dir', 'sich', 'uns', 'euch', 'sich'];   // reflexive = 2: sich etwas leisten → ich leiste mir etwas
+  /* weather verbs exist only with es; some verbs only with er/sie/es and sie (plural) */
+  const ONLY_ES = /^(regnen|schneien|hageln|nieseln|donnern|blitzen|stürmen)$/;
+  const ONLY_3 = /^(passieren|geschehen|gelingen|stattfinden|ereignen|lohnen|klappen|dauern|betragen|lauten|anfallen|schiefgehen|vorkommen|entstehen|entfallen|genügen|betreffen|blühen|fließen|einfallen|enthalten sein|erhalten sein|vorbei sein|her sein|los sein|an sein|zu sein|vorgeschrieben sein|untersagt sein)$/;
   const SPECIAL = {
     sein: { pr: ['bin', 'bist', 'ist', 'sind', 'seid', 'sind'], pt: ['war', 'warst', 'war', 'waren', 'wart', 'waren'] },
     haben: { pr: ['habe', 'hast', 'hat', 'haben', 'habt', 'haben'], pt: ['hatte', 'hattest', 'hatte', 'hatten', 'hattet', 'hatten'] },
@@ -56,7 +60,7 @@ DW.conj = (() => {
       return [p1, p1 + (sibilant(p1) ? 'est' : (e2 ? 'est' : 'st')), p1, p1 + 'en', p1 + (e2 ? 'et' : 't'), p1 + 'en'];
     })();
     const sepTail = sep ? ' ' + sep.trim() : '';
-    const r = i => refl ? ' ' + REFL[i] : '';
+    const r = i => refl ? ' ' + (refl === 2 ? REFLD : REFL)[i] : '';
     const rows = P.map((p, i) => {
       const pre = (sp.pr || !sep) ? pr[i] : pr[i];
       return {
@@ -69,8 +73,12 @@ DW.conj = (() => {
         fut2: FUT[i] + r(i) + ' ' + pp + ' ' + (aux === 'sein' ? 'sein' : 'haben')
       };
     });
+    const inf1 = inf.replace('|', '');
+    if (ONLY_ES.test(inf1)) return [Object.assign(rows[2], { p: 'es' })];
+    if (ONLY_3.test(inf1)) return [Object.assign(rows[2], { p: 'es (er/sie)' }), Object.assign(rows[5], { p: 'sie' })];
     return rows;
   }
+  const only = inf => ONLY_ES.test(inf) ? 'es' : ONLY_3.test(inf) ? '3' : '';
   /* English forms of the meaning ("to make" → make / made / made) for the tense headings */
   const EN_IRR = {be:['was','been'],have:['had','had'],do:['did','done'],go:['went','gone'],make:['made','made'],take:['took','taken'],give:['gave','given'],come:['came','come'],see:['saw','seen'],
     know:['knew','known'],get:['got','got'],find:['found','found'],think:['thought','thought'],tell:['told','told'],become:['became','become'],leave:['left','left'],feel:['felt','felt'],bring:['brought','brought'],
@@ -86,13 +94,16 @@ DW.conj = (() => {
     shake:['shook','shaken'],tear:['tore','torn'],bear:['bore','borne'],beat:['beat','beaten'],bet:['bet','bet'],blow:['blew','blown'],burn:['burnt','burnt'],learn:['learnt','learnt'],
     spread:['spread','spread'],split:['split','split'],quit:['quit','quit'],overtake:['overtook','overtaken'],undertake:['undertook','undertaken'],withdraw:['withdrew','withdrawn'],
     overcome:['overcame','overcome'],upset:['upset','upset'],seek:['sought','sought'],sweep:['swept','swept'],weep:['wept','wept'],stink:['stank','stunk'],sink:['sank','sunk'],ring:['rang','rung'],
-    spin:['spun','spun'],slide:['slid','slid'],stride:['strode','stridden'],shrink:['shrank','shrunk'],forbid:['forbade','forbidden'],lay:['laid','laid']};
+    spin:['spun','spun'],slide:['slid','slid'],stride:['strode','stridden'],shrink:['shrank','shrunk'],forbid:['forbade','forbidden'],lay:['laid','laid'],hurt:['hurt','hurt'],swing:['swung','swung'],bleed:['bled','bled'],oversleep:['overslept','overslept'],
+    flee:['fled','fled'],overdraw:['overdrew','overdrawn'],transfer:['transferred','transferred'],infer:['inferred','inferred'],refer:['referred','referred'],prefer:['preferred','preferred'],submit:['submitted','submitted'],
+    admit:['admitted','admitted'],regret:['regretted','regretted'],control:['controlled','controlled'],signal:['signalled','signalled'],cancel:['cancelled','cancelled'],travel:['travelled','travelled'],incur:['incurred','incurred'],
+    stick:['stuck','stuck'],mislay:['mislaid','mislaid'],retell:['retold','retold'],show:['showed','shown'],plug:['plugged','plugged'],fit:['fitted','fitted'],jog:['jogged','jogged'],prove:['proved','proved'],sew:['sewed','sewn'],rebuild:['rebuilt','rebuilt'],speed:['sped','sped'],occur:['occurred','occurred'],equip:['equipped','equipped'],email:['emailed','emailed']};
   function english(en) {
     if (/^would like/.test(en || '')) {   // möchten: present "would like", past and future borrowed from wollen
       const w = english('to want');
       return Object.assign(w, { base: 'would like', pres: 'I would like' });
     }
-    let e = (en || '').replace(/^(hier|here):\s*/i, '').split(/[,;(]/)[0].trim();
+    let e = (en || '').replace(/^(hier|here):\s*/i, '').split(/[,;(/]/)[0].trim();
     if (!/^to /.test(e)) return null;
     e = e.slice(3).trim();
     const words = e.split(' '), v = words[0], rest = words.slice(1).join(' ');
@@ -103,13 +114,19 @@ DW.conj = (() => {
         : /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v) && v.length <= 4 ? v + v.slice(-1) + 'ed' : v + 'ed';
       past = pp = ed;
     }
-    const t = x => (x + (rest ? ' ' + rest : '')).replace(/ sth\b/g, ' sth').trim();
+    const t = x => (x + (rest ? ' ' + rest : '')).trim();
     const modal = /^(can|must|may|should)$/.test(v);
-    return {
+    // things and events ("to be valid", "to bloom"): an English "I …" line would be nonsense, so only the base forms are given
+    if (/^be (open|closed|on|off|over|going on|long ago|valid|cancelled|worth it|stormy|mandatory|preserved|forbidden|included|of use|suitable for|made for|based on)$|^(suffice|arise|flow|bloom|occur|happen|cost|last|amount|falter)\b/.test(e))
+      return { base: t(v), past: t(past), pp: t(pp), pres: '', pastS: '', fut: '', perf: '', plus: '', fut2: '' };
+    const me = x => x.replace(/\bone's\b/g, 'my').replace(/\boneself\b/g, 'myself');
+    const out = {
       base: t(v), past: t(past), pp: t(pp),
-      pres: 'I ' + t(v), pastS: 'I ' + t(past), fut: modal ? 'I will be able to …' : 'I will ' + t(v),
+      pres: v === 'be' ? 'I am' + (rest ? ' ' + rest : '') : 'I ' + t(v), pastS: 'I ' + t(past), fut: modal ? 'I will be able to …' : 'I will ' + t(v),
       perf: 'I have ' + t(pp), plus: 'I had ' + t(pp), fut2: 'I will have ' + t(pp)
     };
+    ['pres', 'pastS', 'fut', 'perf', 'plus', 'fut2'].forEach(k => { out[k] = me(out[k]); });
+    return out;
   }
-  return { table, english, persons: P };
+  return { table, english, only, persons: P };
 })();

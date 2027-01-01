@@ -82,7 +82,14 @@ DW.trailLabel = (h) => {
   return (DW.pages[name] || {}).title || 'dashboard';
 };
 DW.goBack = () => { DW._back = true; DW.trail.pop(); const prev = DW.trail.pop(); DW.saveTrail(); location.hash = '#/' + (prev ? prev.h : 'home'); DW._restoreY = prev ? prev.y : 0; };
+/* double entries were merged into one word: ticks made on the old entry move to the word that stayed */
+DW.MOVED = {'B1-1964':'A1-473','B1-2131':'A1-898','B1-2163':'A1-1224','A2-1408':'A1-1264','B1-2006':'A1-1412','B1-2168':'A1-1760','A1-1888':'A1-1768','A1-1879':'A1-1774','B1-1950':'A2-352','B1-1961':'A2-461','B1-2056':'A2-1063','B1-1916':'A2-1126','B1-2034':'A2-1369','B1-1936':'B1-129','B1-1934':'B1-161','B1-1975':'B1-539','B1-1960':'B1-787','B1-1951':'B1-877','B1-1930':'B1-1037','B1-1937':'B1-1117','B1-1941':'B1-1147','B1-2167':'B1-1309','B1-1924':'B1-1692'};
+DW.moveTicks = () => ['learned', 'still', 'srs'].forEach(k => {
+  const m = DW.store.get(k); if (!m || !Object.keys(DW.MOVED).some(o => o in m)) return;
+  DW.store.update(k, x => { const n = Object.assign({}, x); Object.keys(DW.MOVED).forEach(o => { if (o in n) { if (!(DW.MOVED[o] in n)) n[DW.MOVED[o]] = n[o]; delete n[o]; } }); return n; }, {});
+});
 DW.route = () => {
+  DW.moveTicks();
   const h = location.hash.replace(/^#\/?/, '') || 'home';
   const [name, q] = h.split('?');
   const params = Object.fromEntries(new URLSearchParams(q || ''));

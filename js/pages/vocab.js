@@ -12,14 +12,16 @@
   const PAGE = 40;
 
   /* adjective comparison: gut → besser → am besten. Book list first, then known irregular / umlaut words, then the rule */
-  const IRR = { gut: ['besser', 'am besten'], viel: ['mehr', 'am meisten'], gern: ['lieber', 'am liebsten'], gerne: ['lieber', 'am liebsten'], hoch: ['höher', 'am höchsten'], nah: ['näher', 'am nächsten'], groß: ['größer', 'am größten'], wenig: ['weniger', 'am wenigsten'], bald: ['eher', 'am ehesten'] };
-  const UML = new Set('alt arm dumm gesund grob hart jung kalt klug krank kurz lang scharf schwach stark warm nass schmal rot oft schwarz'.split(' '));
-  const NOCMP = /^(tot|schwanger|leer|voll|international|deutsch|englisch|ganz|halb|einzig|rosa|lila|orange|violett|beige|-.*|.*(isch|lich)ig)$/;
+  const IRR = { gut: ['besser', 'am besten'], viel: ['mehr', 'am meisten'], gern: ['lieber', 'am liebsten'], gerne: ['lieber', 'am liebsten'], hoch: ['höher', 'am höchsten'], nah: ['näher', 'am nächsten'], groß: ['größer', 'am größten'], wenig: ['weniger', 'am wenigsten'], lange: ['länger', 'am längsten'], bald: ['eher', 'am ehesten'], fit: ['fitter', 'am fittesten'], parallel: ['paralleler', 'am parallelsten'], clever: ['cleverer', 'am cleversten'] };
+  const UML = new Set('alt arm dumm gesund ungesund grob hart jung kalt klug krank kurz lang scharf schwach stark warm nass rot oft barrierearm schwarz'.split(' '));
+  const NOCMP_W = new Set(('andere feminin maskulin neutrum weitere gegenseitig eigene eigen männlich weiblich unbestimmt doppelt deutschsprachig thematisch abwechselnd offiziell inoffiziell ledig verheiratet nächste verboten getrennt trennbar geöffnet besondere anders supernett offline online geehrt egal erkältet perfekt ideal renoviert top super fehlend letzte arbeitslos besetzt besser betont kaputt geschlossen topaktuell dritte gültig geboren geschieden folgend konjugiert gemeinsam weiter real reflexiv kostenlos weltweit verspätet befristet lebenslang telefonisch versichert komplett indirekt virtuell ewig gebraucht pensioniert prima einzeln erforderlich mündlich schriftlich ausländisch freiberuflich gehörlos einverstanden quer möbliert einmalig blitzschnell mehrmalig ständig meistabonniert unendlich netto live gelaunt befreundet offenbar stumm gleichzeitig ausgezeichnet automatisiert medizinisch minimal maximal produziert vegan vegetarisch zweimonatig gelähmt unverändert literarisch jetzig relativ anwesend abwesend theoretisch irreal frühere selbstverständlich zukünftig gesucht gesamt inhaltlich digital gedruckt recycelbar sogenannt elektronisch elektrisch dauernd eventuell heutig zwischenmenschlich berufstätig eiskalt beschildert diätisch obere zuständig zweiteilig visuell interaktiv original scheinbar durcheinander nominal vergeblich blind vollständig ehrenamtlich qualitativ übrig bundesweit elternfrei endgültig national abschließend entsprechend städtisch gesetzlich jeweilig rechtlich halbformell fällig fristgerecht umgehend global pauschal damalig katholisch symbolisch zusätzlich befreit gleichberechtigt illegal parallel passiv recht sämtliche senkrecht waagerecht untersagt verabredet verpflichtet vorläufig wert beruflich finanziell erhältlich beschädigt klasse tierisch gewohnt täglich jährlich monatlich nächtlich freiwillig biologisch autonom verletzt schwindelig/schwindlig geregelt hierarchisch sozial privat einzig wohltätig allein wunderschön erwachsen rechtzeitig ausreichend automatisch historisch verkehrt verschieden möglich unmöglich interkulturell kulturell fertig').split(' '));
+  const NOCMP_R = /^(tot|schwanger|international|ganz|halb|rosa|lila|orange|violett|beige|-.*|.*-|deutsch|englisch|französisch|argentinisch|asiatisch|chinesisch|tschechisch|italienisch|europäisch|amerikanisch|brasilianisch|schweizerdeutsch)$/;
+  const NOCMP = { test: a => NOCMP_W.has(a) || NOCMP_R.test(a) };   // no sensible comparative
   DW.compare = w => {
     const a = clean(w.w).replace(/^sich /, '');
     const L = DW.data.lists.Adjectives.items.find(x => x[0] === a);
     if (L && L[2]) { const p = L[2].split('·').map(x => x.trim()); return { k: p[0], s: p[1], kind: IRR[a] ? 'irregular' : /[äöü]/.test(p[0]) && !/[äöü]/.test(a) ? 'umlaut' : 'regular' }; }
-    if (IRR[a]) return { k: IRR[a][0], s: IRR[a][1], kind: 'irregular' };
+    if (IRR[a]) return { k: IRR[a][0], s: IRR[a][1], kind: /^(fit|parallel|clever)$/.test(a) ? 'regular' : 'irregular' };
     if (w.cmp && !/drmer/.test(w.cmp)) { const p = w.cmp.split(/,\s*/); return { k: p[0], s: p[1], kind: /[äöü]/.test(p[0]) && !/[äöü]/.test(a) ? 'umlaut' : 'regular' }; }
     if (a.includes(' ') || NOCMP.test(a)) return null;
     const um = UML.has(a), base = um ? a.replace(/au/, 'äu').replace(/[aou](?!.*[aou])/, c => ({ a: 'ä', o: 'ö', u: 'ü' })[c]) : a;
@@ -53,7 +55,7 @@
         <div><span class="vf-l">Superlativ</span><b>${DW.esc(c.s)}</b>${e[2] ? `<span class="vf-e">${DW.esc(e[2])}</span>` : ''}</div>
         <button class="btn sm ghost" data-say="${DW.esc(base + ', ' + c.k + ', ' + c.s)}" style="align-self:center">🔊 Say them</button>
       </div>
-      <div class="small muted" style="margin-top:6px">Example: Mein Auto ist ${DW.esc(base)}. Dein Auto ist ${DW.esc(c.k)}. Sein Auto ist ${DW.esc(c.s)}.</div></div>`;
+      <div class="small muted" style="margin-top:6px">Use it: ${DW.esc(c.k)} <b>als</b> … · genauso ${DW.esc(base)} <b>wie</b> … · ${DW.esc(c.s)}</div></div>`;
   }
   function formsLine(w) {
     if (w.t === 'Noun') return `<b>Plural:</b> ${DW.esc(w.pl || '–')}`;
@@ -61,18 +63,25 @@
     if (w.t === 'Adjective' || w.cmp) { const c = DW.compare(w); return c ? `<b>Comparison:</b> ${DW.esc(clean(w.w))} → ${DW.esc(c.k)} → ${DW.esc(c.s)}` : ''; }
     return '';
   }
+  const MIXED = /(kennen|nennen|rennen|brennen|denken|bringen|wissen|senden|haben)$/;   // kannte, dachte, wusste …: not regular
   function tip(w) {
     if (w.t === 'Noun') return DW.rules.gender(w).text;
     if (w.v) {
       const t = [];
       if (w.v[1] && !w.v[1].includes(' ')) t.push(`Separable: “${w.v[1]}” goes to the end — er ${w.v[2]}.`);
       if (w.v[5] === 'sein') t.push('Perfekt with sein (movement / change).');
-      if (w.v[6]) t.push('Reflexive: sich + verb (ich … mich).');
+      if (w.v[6]) t.push(w.v[6] === 2 ? 'Reflexive with the dative: ich … mir, du … dir.' : 'Reflexive: sich + verb (ich … mich).');
       if (/ieren$/.test(w.v[0])) t.push('-ieren verb: Partizip without ge-.');
       const inf0 = w.v[0].replace('|', '');
       if (inf0 === 'möchten') t.push('Modal verb: the second verb goes to the end. möchten is the polite form of mögen and has no past or future of its own — use wollte, hat gewollt, werde … wollen.');
       else if (/^(können|müssen|wollen|dürfen|sollen|mögen)$/.test(inf0)) t.push('Modal verb: the second verb goes to the end (Ich kann gut schwimmen). Past without umlaut: ' + w.v[3] + '.');
-      if (!t.length) t.push(/te( |$)/.test(w.v[3]) ? 'Regular verb.' : 'Irregular verb — learn its past forms.');
+      const only = DW.conj.only(inf0); if (only) t.push(only === 'es' ? 'Weather verb: only used with es.' : 'Normally only used with es / er / sie (things and events).');
+      if (!/^(können|müssen|wollen|dürfen|sollen|mögen|möchten)$/.test(inf0)) {
+        const mixed = MIXED.test(inf0), reg = /te( |$)/.test(w.v[3]) && /t$/.test(w.v[4]);
+        if (mixed) t.push(`Irregular: vowel change + -te (${w.v[3]}, ${w.v[4]}).`);
+        else if (!reg) t.push('Irregular verb — learn its past forms.');
+        else if (!t.length) t.push('Regular verb.');
+      }
       return t.join(' ');
     }
     if (w.t === 'Preposition') { const L = DW.data.lists.Prepositions.items.find(x => x[0] === clean(w.w)); return L ? 'Takes ' + L[2] + '.' : ''; }
@@ -152,13 +161,14 @@
       ${wordCard(w, 0, true, st)}</div></div>`;
   }
   function conjTable(w) {
-    const rows = DW.conj.table(w.v), en = DW.conj.english(w.en) || {}, aux = w.v[5] === 'sein' ? 'ist' : 'hat';
+    const rows = DW.conj.table(w.v), only = DW.conj.only(w.v[0].replace('|', '')), en = Object.assign({}, DW.conj.english(w.en) || {}), aux = w.v[5] === 'sein' ? 'ist' : 'hat';
+    if (only) ['pres', 'pastS', 'fut', 'perf', 'plus', 'fut2'].forEach(k => { en[k] = ''; });
     const G = [
       { name: 'Simple tenses', note: 'one verb form (plus werden for the future)', cols: [
         ['pres', 'Präsens', 'present', en.pres, 'now, regularly'], ['past', 'Präteritum', 'simple past', en.pastS, 'mostly in writing; sein, haben, modal verbs also in speech'], ['fut', 'Futur I', 'future', en.fut, 'werden + infinitive']] },
       { name: 'Perfect tenses', note: 'haben / sein + Partizip II', cols: [
         ['perf', 'Perfekt', 'present perfect', en.perf, 'the normal spoken past — often just “I ' + (en.past || 'made') + '”'], ['plus', 'Plusquamperfekt', 'past perfect', en.plus, 'one step further back in the past (B1)'], ['fut2', 'Futur II', 'future perfect', en.fut2, 'rare — “will have done”']] }];
-    const say = (r, cols) => DW.esc(cols.map(c => r.p.split('/')[0] + ' ' + r[c[0]]).join('. '));
+    const say = (r, cols) => DW.esc(cols.map(c => r.p.split(/[ /]/)[0] + ' ' + r[c[0]]).join('. '));
     return DW.html`<div class="conj">
       <div class="vforms"><div class="kicker" style="color:var(--t-verb)">The three main forms</div>
         <div class="vf-row">
@@ -216,19 +226,19 @@
     const base = w.v[0].replace(/^sich /, '');
     if (/^(können|müssen|dürfen|sollen|wollen|mögen|möchten)$/.test(base)) return 'Modal verbs';
     const prt = (w.v[3] || '').split(' ')[0], pp = w.v[4] || '';
-    return /te$/.test(prt) && /t$/.test(pp) ? 'Regular verbs' : 'Irregular verbs';
+    return /te$/.test(prt) && /t$/.test(pp) && !MIXED.test(base.replace('|', '')) ? 'Regular verbs' : 'Irregular verbs';
   }
   function groupOf(w, scope) {
     if (w.t === 'Noun' && scope !== 'art' && DW.store.get('nounGrp', 'topic') === 'topic' && w.cat) return w.cat;
-    if (w.t === 'Noun') return w.a === 'der' ? 'der · masculine' : w.a === 'die' ? 'die · feminine' : w.a === 'das' ? 'das · neuter' : 'No article (names, countries, languages)';
+    if (w.t === 'Noun') return w.pl === 'only plural' ? 'Only plural (die)' : (w.a || '').includes('/') ? 'Two articles (der/die, der/das)' : w.a === 'der' ? 'der · masculine' : w.a === 'die' ? 'die · feminine' : w.a === 'das' ? 'das · neuter' : 'No article (names, countries, languages)';
     if (w.t === 'Verb') return verbKind(w);
     if (w.t === 'Preposition') return PREP[clean(w.w)] || 'Other prepositions';
-    if (w.t === 'Adjective') { const c = DW.compare(w); return !c ? 'No comparison (ganz, tot, colours …)' : c.kind === 'irregular' ? 'Irregular comparison (gut → besser)' : c.kind === 'umlaut' ? 'With umlaut (alt → älter)' : 'Regular (schnell → schneller)'; }
+    if (w.t === 'Adjective') { const c = DW.compare(w); return !c ? 'No comparison (tot, ledig, lila …)' : c.kind === 'irregular' ? 'Irregular comparison (gut → besser)' : c.kind === 'umlaut' ? 'With umlaut (alt → älter)' : 'Regular (schnell → schneller)'; }
     if (w.t === 'Conjunction') return CONJ[clean(w.w)] ? 'Conjunctions · ' + CONJ[clean(w.w)] : 'Other conjunctions';
     return scope === 'level' ? (w.ch ? 'Kapitel ' + w.ch : 'Goethe extra') : (w.sec ? 'Section ' + w.sec : 'Chapter words');
   }
   const NCATS = ['People & family', 'Body & health', 'Food & drink', 'Home & living', 'Clothes, shopping & money', 'Town & places', 'Travel & transport', 'Work & jobs', 'School & language', 'Free time & culture', 'Media & technology', 'Time & calendar', 'Nature, weather & animals', 'Feelings, society & ideas', 'Countries & languages'];
-  const GORDER = [...NCATS, 'der · masculine', 'die · feminine', 'das · neuter', 'Regular verbs', 'Irregular verbs', 'Modal verbs', 'Regular (schnell → schneller)', 'With umlaut (alt → älter)', 'Irregular comparison (gut → besser)', 'Akkusativ', 'Dativ', 'Two-way (Wechselpräpositionen)', 'Genitiv'];
+  const GORDER = [...NCATS, 'der · masculine', 'die · feminine', 'das · neuter', 'Two articles (der/die, der/das)', 'Only plural (die)', 'Regular verbs', 'Irregular verbs', 'Modal verbs', 'Regular (schnell → schneller)', 'With umlaut (alt → älter)', 'Irregular comparison (gut → besser)', 'Akkusativ', 'Dativ', 'Two-way (Wechselpräpositionen)', 'Genitiv'];
   function allWords(st) {
     const wlv = st.allLv ? 'all' : st.lv, wch = st.allLv ? 'all' : (st.ch || 'all'), by = st.wby || 'kind';
     const lvs = wlv === 'all' ? DW.LEVELS : [wlv];
