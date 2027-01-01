@@ -43,7 +43,7 @@ DW.shell = {
       <div class="brand"><span class="bn">Deutsch<b>Weg</b></span>${DW.fs.ok ? `<button class="tg fstg" data-act="fullscreen" title="Full screen — hides the browser bars (Esc to leave)" aria-label="Full screen"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}<button class="tg coltg" data-act="toggle" title="Collapse or expand menu" aria-label="Collapse or expand menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       ${this.MENU.map(m => `<a href="#/${m[0]}" data-route="${m[0]}" title="${m[1]}">${DW.ICONS[m[0]] ? `<span class="ic svg" aria-hidden="true" style="--ic:${DW.ICONS[m[0]][0]}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DW.ICONS[m[0]][1]}</svg></span>` : `<span class="ic" aria-hidden="true">${m[2]}</span>`}<span class="lb">${m[1]}</span></a>`)}
       <div class="foot">${this.foot()}</div>`;
-    if (DW.store.get('mini', false)) document.body.classList.add('mini');
+    if (DW.isTablet && DW.isTablet() ? DW.store.get('miniT', true) : DW.store.get('mini', false)) document.body.classList.add('mini');   // tablet: menu folded by default
     if (DW.translate) DW.translate.render();
     if (!document.getElementById('mtop')) {
       const top = document.createElement('header'); top.id = 'mtop'; top.className = 'mtop';
@@ -54,7 +54,7 @@ DW.shell = {
       top.querySelector('#mnav').onclick = () => document.body.classList.toggle('navopen');
       scrim.onclick = close; window.addEventListener('hashchange', close);
     }
-    DW.bind(side, { fullscreen: () => DW.fs.toggle(), logout: async () => { if (DW.cloud && DW.cloud.logout) DW.cloud.logout(); }, toggle: () => { if (DW.isMobile()) return document.body.classList.remove('navopen'); document.body.classList.toggle('mini'); DW.store.set('mini', document.body.classList.contains('mini')); } });
+    DW.bind(side, { fullscreen: () => DW.fs.toggle(), logout: async () => { if (DW.cloud && DW.cloud.logout) DW.cloud.logout(); }, toggle: () => { if (DW.isMobile()) return document.body.classList.remove('navopen'); document.body.classList.toggle('mini'); DW.store.set(DW.isTablet() ? 'miniT' : 'mini', document.body.classList.contains('mini')); } });
   },
   highlight(name) {
     const map = { flash: 'skills', write: 'vocab' };

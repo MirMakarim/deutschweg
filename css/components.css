@@ -691,6 +691,28 @@ body.locked .shell { display: none; }
 .rv-srs { gap: 8px; padding: 10px 4px 0; align-items: center; }
 .duegrid .duecard { padding: 10px 12px; gap: 2px; }
 
+/* tablet: filters as dropdowns in one row (laptop and phone unchanged) */
+html.tab .tz-hide { display: none !important; }
+html.tab .sticky-bar.vbar > .row { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px; align-items: center; }
+html.tab .sticky-bar.vbar > .row::-webkit-scrollbar { display: none; }
+html.tab .sticky-bar.vbar > .row > * { flex: 0 0 auto; }
+html.tab .tz-sel { min-width: 0; max-width: 190px; width: auto; padding-right: 26px; text-overflow: ellipsis; font-size: 14px; }
+html.tab .sticky-bar.vbar > .row > select.in:not(.tz-sel) { max-width: 170px; }
+html.tab .sticky-bar.vbar > .row > input.in { min-width: 120px; max-width: 200px; flex: 1 1 140px !important; }
+
+/* Need to know: folding */
+details.ntk > summary.ntk-sum { list-style: none; cursor: pointer; margin-bottom: 0 !important; gap: 10px; }
+details.ntk > summary.ntk-sum::-webkit-details-marker { display: none; }
+details.ntk[open] > summary.ntk-sum { margin-bottom: 10px !important; }
+.ntk-caret { margin-left: auto; font-size: 16px; color: var(--muted); transition: transform .15s; }
+details.ntk:not([open]) .ntk-caret { transform: rotate(-90deg); }
+@media (max-width: 760px) {   /* phone: word card buttons go under the word, not beside it */
+  .whead { flex-wrap: wrap; }
+  .whead > div:last-child { flex-basis: 100%; }
+  .whead > div:last-child .row { flex-wrap: wrap !important; }
+}
+html.tab .tz-sel { max-width: 150px; font-size: 13.5px; }
+
 /* web: sign-in gate */
 body.locked .shell { display: none; }
 .gate:empty { display: none; }

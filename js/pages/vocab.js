@@ -301,7 +301,17 @@
       ['years', 'neunzehnhundertneunzig', '1990 = 19 hundred 90; 2026 = zweitausendsechsundzwanzig', '', 'Ich bin 1990 geboren.'], ['clock', 'halb drei = 2:30', 'halb = half TO the next hour', '', 'Es ist halb drei.']] }
   };
   const NTK_LIST = { Verb: 'Irregular verbs', Adjective: 'Adjectives', Preposition: 'Prepositions', 'Question word': 'W-words', Conjunction: 'Conjunctions', Adverb: 'Time words' };
+  // every Need-to-know block folds: closed by default, the app remembers which ones you opened
   function needToKnow(t, words) {
+    const h = needToKnowRaw(t, words); if (!h) return '';
+    const i = h.indexOf('<div class="row between"'), j = h.indexOf('</div>', i);
+    if (!h.startsWith('<section') || i < 0 || j < 0) return h;
+    const open = DW.store.get('ntkOpen', {})[t];
+    const head = h.slice(i, j + 6).replace('<div class="row between"', '<summary class="row between ntk-sum"').replace(/<\/div>$/, '<span class="ntk-caret" aria-hidden="true">▾</span></summary>');
+    const attrs = h.slice('<section'.length, h.indexOf('>'));
+    return `<details${attrs} data-ntk="${t}"${open ? ' open' : ''}>${head}${h.slice(j + 6, h.lastIndexOf('</section>'))}</details>`;
+  }
+  function needToKnowRaw(t, words) {
     if (t === 'Preposition') return DW.prepVisual ? DW.prepVisual((words || []).map(w => w.w)) : '';   // pictures for the prepositions on screen
     const L = NTK_EXTRA[t] || (NTK_LIST[t] && Object.assign({ name: NTK_LIST[t] }, DW.data.lists[NTK_LIST[t]]));
     if (L && L.groups) {
