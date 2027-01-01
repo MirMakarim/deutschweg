@@ -96,3 +96,4 @@ table.t td { padding: 9px 12px; border-top: 1px solid var(--line); }
 .side a.on .ic.svg { background: var(--ic); color: #fff; }
 .side a:hover .ic.svg { background: color-mix(in srgb, var(--ic) 22%, transparent); }
 .side a.on:hover .ic.svg { background: var(--ic); }
+html.isfs, html.isfs body { overscroll-behavior: none; }   /* full screen: no pull-to-refresh / pull-to-exit */

@@ -12,12 +12,46 @@ DW.ICONS = {
 };
 /* full screen: hides the browser's address bar, tabs and bookmarks (Esc or the same button to leave) */
 DW.fs = (() => {
+  /* Full screen that stays on until YOU press the button again.
+     Tablets drop full screen on their own when you pull the page down at the top.
+     We (1) stop that pull, and (2) if it still drops, turn it back on at your next tap. */
   const d = document, el = d.documentElement;
   const ok = !!(el.requestFullscreen || el.webkitRequestFullscreen);
   const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
-  const toggle = () => on() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
-  const mark = () => d.body && d.body.classList.toggle('isfs', on());
+  const enter = () => { try { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+  const want = v => { try { v === undefined ? 0 : sessionStorage.setItem('dw.fs', v ? '1' : ''); return sessionStorage.getItem('dw.fs') === '1'; } catch (e) { return false; } };
+  const toggle = () => { if (on()) { want(false); (d.exitFullscreen || d.webkitExitFullscreen).call(d); } else { want(true); enter(); } };
+  const mark = () => { d.documentElement.classList.toggle('isfs', on()); d.body && d.body.classList.toggle('isfs', on()); };
   d.addEventListener('fullscreenchange', mark); d.addEventListener('webkitfullscreenchange', mark);
+  /* dropped by the browser, not by you → back on at the next tap (browsers only allow it on a tap) */
+  const back = () => { if (ok && want() && !on()) enter(); };
+  d.addEventListener('pointerup', back, true); d.addEventListener('touchend', back, true); d.addEventListener('keydown', e => { if (e.key !== 'Escape') back(); }, true);
+  /* Esc on a keyboard = you chose to leave */
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && on()) want(false); }, true);
+  /* stop the "pull down at the top" gesture that makes tablets leave full screen */
+  let y0 = 0;
+  d.addEventListener('touchstart', e => {
+    y0 = e.touches[0].clientY;
+    if (!on()) return;
+    const z = e.target.closest && e.target.closest('.scrollzone, .modal, .mbody, [data-scroll]');
+    if (z && z.scrollHeight > z.clientHeight) {           // keep the box 1px away from its ends so the pull never reaches the page
+      if (z.scrollTop <= 0) z.scrollTop = 1;
+      else if (z.scrollTop + z.clientHeight >= z.scrollHeight) z.scrollTop = z.scrollHeight - z.clientHeight - 1;
+    }
+  }, { passive: true, capture: true });
+  d.addEventListener('touchmove', e => {
+    if (!on() || e.touches.length > 1) return;
+    let n = e.target;                                     // is there anything under the finger that can still scroll that way?
+    const dy = e.touches[0].clientY - y0;
+    while (n && n !== d.body && n !== el) {
+      if (n.scrollHeight > n.clientHeight + 1) { const st = getComputedStyle(n).overflowY; if (st === 'auto' || st === 'scroll') { if (dy > 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1) return; } }
+      if (n.scrollWidth > n.clientWidth + 1 && Math.abs(dy) < 6) return;   // sideways rows still slide
+      n = n.parentElement;
+    }
+    const py = window.scrollY || el.scrollTop, pmax = el.scrollHeight - innerHeight;
+    if (dy > 0 ? py > 0 : py < pmax - 1) return;                          // the page itself can still scroll that way
+    if (e.cancelable) e.preventDefault();                                 // nothing left to scroll → block the pull
+  }, { passive: false, capture: true });
   return { ok, on, toggle };
 })();
 /* ============================================================
