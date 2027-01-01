@@ -69,6 +69,9 @@
       if (w.v[5] === 'sein') t.push('Perfekt with sein (movement / change).');
       if (w.v[6]) t.push('Reflexive: sich + verb (ich … mich).');
       if (/ieren$/.test(w.v[0])) t.push('-ieren verb: Partizip without ge-.');
+      const inf0 = w.v[0].replace('|', '');
+      if (inf0 === 'möchten') t.push('Modal verb: the second verb goes to the end. möchten is the polite form of mögen and has no past or future of its own — use wollte, hat gewollt, werde … wollen.');
+      else if (/^(können|müssen|wollen|dürfen|sollen|mögen)$/.test(inf0)) t.push('Modal verb: the second verb goes to the end (Ich kann gut schwimmen). Past without umlaut: ' + w.v[3] + '.');
       if (!t.length) t.push(/te( |$)/.test(w.v[3]) ? 'Regular verb.' : 'Irregular verb — learn its past forms.');
       return t.join(' ');
     }

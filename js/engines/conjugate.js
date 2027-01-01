@@ -62,7 +62,7 @@ DW.conj = (() => {
         past: pt[i] + r(i) + (pt[i] === '–' ? '' : sepTail),
         perf: AUX[aux === 'sein' ? 'sein' : 'haben'][i] + r(i) + ' ' + pp,
         plus: AUXPAST[aux === 'sein' ? 'sein' : 'haben'][i] + r(i) + ' ' + pp,
-        fut: FUT[i] + r(i) + ' ' + inf.replace('|', ''),
+        fut: FUT[i] + r(i) + ' ' + (base === 'möchten' ? 'wollen' : inf.replace('|', '')),   // möchten has no future of its own → wollen
         fut2: FUT[i] + r(i) + ' ' + pp + ' ' + (aux === 'sein' ? 'sein' : 'haben')
       };
     });
@@ -85,6 +85,10 @@ DW.conj = (() => {
     overcome:['overcame','overcome'],upset:['upset','upset'],seek:['sought','sought'],sweep:['swept','swept'],weep:['wept','wept'],stink:['stank','stunk'],sink:['sank','sunk'],ring:['rang','rung'],
     spin:['spun','spun'],slide:['slid','slid'],stride:['strode','stridden'],shrink:['shrank','shrunk'],forbid:['forbade','forbidden'],lay:['laid','laid']};
   function english(en) {
+    if (/^would like/.test(en || '')) {   // möchten: present "would like", past and future borrowed from wollen
+      const w = english('to want');
+      return Object.assign(w, { base: 'would like', pres: 'I would like' });
+    }
     let e = (en || '').replace(/^(hier|here):\s*/i, '').split(/[,;(]/)[0].trim();
     if (!/^to /.test(e)) return null;
     e = e.slice(3).trim();
