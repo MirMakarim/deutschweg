@@ -162,7 +162,7 @@
     return DW.html`<div class="conj">
       <div class="vforms"><div class="kicker" style="color:var(--t-verb)">The three main forms</div>
         <div class="vf-row">
-          <div><span class="vf-l">Infinitive</span><b>${DW.esc(w.v[0])}</b>${en.base ? `<span class="vf-e">to ${DW.esc(en.base)}</span>` : ''}</div>
+          <div><span class="vf-l">Infinitive</span><b>${DW.esc(w.v[0])}</b>${en.base ? `<span class="vf-e">${/^would/.test(en.base) ? "" : "to "}${DW.esc(en.base)}</span>` : ''}</div>
           <div><span class="vf-l">Präteritum</span><b>${DW.esc(w.v[3])}</b>${en.past ? `<span class="vf-e">${DW.esc(en.past)}</span>` : ''}</div>
           <div><span class="vf-l">Partizip II</span><b>${aux} ${DW.esc(w.v[4])}</b>${en.pp ? `<span class="vf-e">has ${DW.esc(en.pp)}</span>` : ''}</div>
           <button class="btn sm ghost" data-say="${DW.esc(w.v[0] + ', ' + w.v[3] + ', ' + aux + ' ' + w.v[4])}" style="align-self:center">🔊 Say them</button>

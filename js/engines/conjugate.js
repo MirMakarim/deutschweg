@@ -25,7 +25,7 @@ DW.conj = (() => {
   const AUXPAST = { haben: ['hatte', 'hattest', 'hatte', 'hatten', 'hattet', 'hatten'], sein: ['war', 'warst', 'war', 'waren', 'wart', 'waren'] };
   const FUT = ['werde', 'wirst', 'wird', 'werden', 'werdet', 'werden'];
   const stemOf = inf => inf.replace(/(eln|ern)$/, m => m.slice(0, -1)).replace(/e?n$/, '');
-  const needsE = st => /[dt]$/.test(st) || /[^aeioulrh][mn]$/.test(st);
+  const needsE = st => /[dt]$/.test(st) || /([^aeioulrhmn]|ch)[mn]$/.test(st);   // rechnen, atmen, öffnen — but not kommen, kennen, wohnen, lernen
   const sibilant = st => /(s|ß|x|z)$/.test(st);
 
   function table(v) {
@@ -40,9 +40,12 @@ DW.conj = (() => {
     let pr = sp.pr ? sp.pr.slice() : (() => {
       const e = needsE(st) ? 'e' : '';
       const du = erVerb && erVerb !== st + e + 't' && erVerb !== st + 't'
-        ? (sibilant(erVerb.replace(/t$/, '')) ? erVerb : erVerb.replace(/t$/, '') + 'st')
+        ? (/dt$/.test(erVerb) ? erVerb.slice(0, -1) + 'st'                       // lädt → lädst
+          : /[td]$/.test(st) && !/et$/.test(erVerb) ? erVerb + 'st'                // hält → hältst, rät → rätst, tritt → trittst
+          : sibilant(erVerb.replace(/t$/, '')) ? erVerb : erVerb.replace(/t$/, '') + 'st')
         : st + e + (sibilant(st) ? 't' : 'st');
-      return [st + 'e', du, erVerb || st + e + 't', base.endsWith('ern') || base.endsWith('eln') ? base : st + 'en', st + e + 't', base.endsWith('ern') || base.endsWith('eln') ? base : st + 'en'];
+      const ich = base.endsWith('eln') ? base.slice(0, -3) + 'le' : st + 'e';      // ich sammle, lächle
+      return [ich, du, erVerb || st + e + 't', base.endsWith('ern') || base.endsWith('eln') ? base : st + 'en', st + e + 't', base.endsWith('ern') || base.endsWith('eln') ? base : st + 'en'];
     })();
     // Präteritum
     const p1 = (prt || '').split(' ')[0];
