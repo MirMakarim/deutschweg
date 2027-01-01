@@ -44,7 +44,7 @@ DW.cloud = (() => {
       boot();
     };
   }
-  function showWait(text) { document.body.classList.add('locked'); gate().innerHTML = `<div class="gbox"><div class="brand"><span class="bn">Deutsch<b>Weg</b></span></div><p class="muted">${text}</p></div>`; }
+  function showWait(text) { if (!gate().classList.contains('over')) document.body.classList.add('locked'); gate().innerHTML = `<div class="gbox"><div class="brand"><span class="bn">Deutsch<b>Weg</b></span></div><p class="muted">${text}</p></div>`; }
 
   /* ---------- private data ---------- */
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -108,19 +108,40 @@ DW.cloud = (() => {
   DW.books.url = (path, page) => `${location.pathname}#/pdf?f=${encodeURIComponent(path)}${page ? '&p=' + page : ''}`;
   const signed = async path => { const { data, error } = await sb.storage.from('books').createSignedUrl(path, 3 * 3600); if (error) throw error; return data.signedUrl; };
   DW.audio.setResolver(signed);
+  async function findAudio() {                                 // which recordings are uploaded?
+    await Promise.all(['A1', 'A2', 'B1'].map(async lv => { const dir = `Netzwerk/${lv}/Audio`;
+      for (let o = 0; o < 3000; o += 1000) { const { data } = await sb.storage.from('books').list(dir, { limit: 1000, offset: o }); DW.audio.addFiles(lv, (data || []).map(x => x.name), dir); if (!data || data.length < 1000) break; } }));
+    const { data } = await sb.storage.from('books').list('Netzwerk/A2', { limit: 200 }), f = (data || []).find(x => /^A2_Ub2\.pdf$/i.test(x.name)); DW.books.extra = f ? { A2UB2: 'Netzwerk/A2/' + f.name } : {};
+  }
   /* PDF viewer (pdf.js) — opens exactly at the page, in every browser */
   const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+  /* Opened from the Home Screen, or on a tablet in full screen: the book opens inside the app (a new tab would end full screen) */
+  let pdfStop = null;
+  function closePdf() { if (!pdfStop) return; const { y, title, ab } = pdfStop; pdfStop = null; ab.abort(); gate().innerHTML = ''; gate().classList.remove('over'); document.title = title; if (Math.abs(scrollY - y) > 2) scrollTo(0, y); }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href*="#/pdf?"]');
+    if (!a || !(DW.fs.app || (DW.fs.touch && DW.fs.on()))) return;
+    e.preventDefault(); e.stopPropagation();
+    pdfStop = { y: window.scrollY, title: document.title, ab: new AbortController() };
+    gate().classList.add('over'); history.pushState({ pdf: 1 }, ''); openPdf(a.getAttribute('href').split('#/pdf?')[1]);
+  }, true);
+  window.addEventListener('popstate', closePdf);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-pdfback]')) { e.preventDefault(); history.back(); } });
   async function openPdf(q) {
+    const inApp = pdfStop, sig = inApp ? { signal: inApp.ab.signal } : {}, gone = () => inApp && inApp !== pdfStop;
+    const backBtn = inApp ? '<button class="btn sm primary" data-pdfback>← Back</button>' : '';
     const p = new URLSearchParams(q), f = p.get('f'); let start = +p.get('p') || 1;
     showWait('Opening ' + esc(f.split('/').pop()) + '…');
     let url; try { url = await signed(f); }
-    catch (e) { return showWait('This file is not uploaded yet: <b>' + esc(f) + '</b><br><br>The owner can upload it on the <a href="' + location.pathname + '#/account">Account &amp; upload</a> page.'); }
+    catch (e) { return showWait('This file is not uploaded yet: <b>' + esc(f) + '</b><br><br>The owner can upload it on the <a href="' + location.pathname + '#/account">Account &amp; upload</a> page.' + (inApp ? '<br><br>' + backBtn : '')); }
+    if (gone()) return;
     let lib; try { lib = await import(PDFJS + 'pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
     catch (e) { return location.replace(url + '#page=' + start); }
+    if (gone()) return;
     const name = f.split('/').pop().replace(/\.pdf$/i, '');
     document.title = name + ' · DeutschWeg';
-    document.body.classList.add('locked');
-    gate().innerHTML = `<div class="pv"><div class="pvbar"><b class="pvname">${esc(name)}</b>
+    if (!inApp) document.body.classList.add('locked');
+    gate().innerHTML = `<div class="pv"><div class="pvbar">${backBtn}<b class="pvname">${esc(name)}</b>
       <button class="btn sm ghost" data-v="prev" aria-label="Previous page">◀</button>
       <label class="row small" style="gap:6px">Page <input class="in sm pvpg" type="number" min="1" value="${start}" style="width:76px"> <span class="pvn"></span></label>
       <button class="btn sm ghost" data-v="next" aria-label="Next page">▶</button>
@@ -132,9 +153,10 @@ DW.cloud = (() => {
     const body = gate().querySelector('.pvbody'), pagesEl = gate().querySelector('.pvpages'), pg = gate().querySelector('.pvpg');
     let doc; try { doc = await lib.getDocument({ url, disableAutoFetch: true, rangeChunkSize: 524288 }).promise; }
     catch (e) { return location.replace(url + '#page=' + start); }
+    if (gone()) return;
     gate().querySelector('.pvload').remove();
     gate().querySelector('.pvn').textContent = 'of ' + doc.numPages; start = Math.min(Math.max(1, start), doc.numPages);
-    const first = await doc.getPage(start), vp1 = first.getViewport({ scale: 1 });
+    const first = await doc.getPage(start); if (gone()) return; const vp1 = first.getViewport({ scale: 1 });
     const fitScale = () => Math.min(2.5, (Math.min(body.clientWidth - 32, 1100)) / vp1.width);
     let scale = +DW.store.get('pdfZoom', 0) || fitScale();
     const ratio = vp1.height / vp1.width, slots = [], drawn = new Map();
@@ -159,7 +181,7 @@ DW.cloud = (() => {
       if (b.dataset.v === 'in') rezoom(scale * 1.2); if (b.dataset.v === 'out') rezoom(scale / 1.2);
       if (b.dataset.v === 'fit') { DW.store.set('pdfZoom', 0); rezoom(fitScale()); DW.store.set('pdfZoom', 0); } });
     pg.addEventListener('change', () => go(+pg.value));
-    document.addEventListener('keydown', e => { if (e.target === pg) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go((+pg.value || 1) + 1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go((+pg.value || 1) - 1); } });
+    document.addEventListener('keydown', e => { if (e.target === pg) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go((+pg.value || 1) + 1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go((+pg.value || 1) - 1); } }, sig);
     size(); go(start);
   }
 
@@ -178,11 +200,19 @@ DW.cloud = (() => {
     const h = location.hash.replace(/^#\/?/, '');
     if (h.startsWith('pdf?')) return openPdf(h.slice(4));
     try { await unlock(); } catch (e) { return showWait('Could not unlock the course data. Reload the page; if it keeps happening, sign out and in again.'); }
-    await pull();
+    await Promise.all([pull(), Promise.race([findAudio().catch(() => { }), new Promise(r => setTimeout(r, 2500))])]);
     document.body.classList.remove('locked'); gate().innerHTML = '';
     if (!started) { started = true; DW.setTheme(DW.store.get('theme', 'warm')); DW.shell.render(); DW.master.init(); DW.route(); }
   }
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') location.reload(); if (ev === 'PASSWORD_RECOVERY') setTimeout(() => DW.go('account', { reset: 1 }), 300); });
+
+  /* ---------- install as an app (phones and tablets) ---------- */
+  let ask = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+  DW.installCard = () => !DW.fs.touch || DW.fs.app ? '' : `<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Install as an app</h2>
+    <p class="muted" style="margin:0">From the Home Screen DeutschWeg opens without any browser bars and stays full screen until you close it.</p>
+    ${DW.fs.ios ? '<ol style="margin:0;padding-left:20px;line-height:1.7"><li>Open this page in <b>Safari</b> and tap <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>. Leave “Open as Web App” switched on.</li><li>Tap <b>Add</b>, open the new icon and sign in once.</li></ol>'
+      : '<div><button class="btn primary" data-install>Install DeutschWeg</button></div><div class="small muted">No window appears? Open the browser menu (⋮) and tap “Add to Home screen” or “Install app”.</div>'}</section>`;
+  document.addEventListener('click', async e => { if (!(e.target.closest && e.target.closest('[data-install]'))) return; if (ask) { ask.prompt(); ask = null; } else DW.toast('Open the browser menu (⋮) and tap “Add to Home screen” or “Install app”'); });
 
   /* ---------- account + upload page ---------- */
   DW.shell.MENU.push(['account', 'Account & upload', '☁']);

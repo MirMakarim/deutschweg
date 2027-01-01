@@ -13,14 +13,20 @@ DW.ICONS = {
 /* full screen: hides the browser's address bar, tabs and bookmarks (Esc or the same button to leave) */
 DW.fs = (() => {
   /* Full screen that stays on until YOU press the button again.
-     Tablets drop full screen on their own when you pull the page down at the top.
-     We (1) stop that pull, and (2) if it still drops, turn it back on at your next tap. */
+     iPads treat every swipe down (= scrolling up) as "leave full screen". So there, in full screen only,
+     the app scrolls the page itself on a swipe down and the iPad never sees the gesture.
+     Other tablets only react at the very top of the page: that pull is blocked. If full screen still drops, it comes back at your next tap.
+     Opened from the Home Screen (installed app) there are no browser bars at all, so nothing can drop. */
   const d = document, el = d.documentElement;
-  const ok = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  const touch = navigator.maxTouchPoints > 0;
+  const ios = window.__ios || /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const app = !!navigator.standalone || (touch && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);   // opened from the Home Screen
+  const ok = !app && !!(el.requestFullscreen || el.webkitRequestFullscreen);
   const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
   const enter = () => { try { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
   const want = v => { try { v === undefined ? 0 : sessionStorage.setItem('dw.fs', v ? '1' : ''); return sessionStorage.getItem('dw.fs') === '1'; } catch (e) { return false; } };
-  const toggle = () => { if (on()) { want(false); (d.exitFullscreen || d.webkitExitFullscreen).call(d); } else { want(true); enter(); } };
+  const toggle = () => { if (on()) { want(false); (d.exitFullscreen || d.webkitExitFullscreen).call(d); } else { want(true); enter();
+    if (touch && !DW.store.get('appTip', 0)) { DW.store.set('appTip', 1); setTimeout(() => DW.toast('Tip: add DeutschWeg to your Home Screen (Settings → Install as an app) — then it is always full screen'), 900); } } };
   const mark = () => { d.documentElement.classList.toggle('isfs', on()); d.body && d.body.classList.toggle('isfs', on()); };
   d.addEventListener('fullscreenchange', mark); d.addEventListener('webkitfullscreenchange', mark);
   /* dropped by the browser, not by you → back on at the next tap (browsers only allow it on a tap) */
@@ -28,11 +34,13 @@ DW.fs = (() => {
   d.addEventListener('pointerup', back, true); d.addEventListener('touchend', back, true); d.addEventListener('keydown', e => { if (e.key !== 'Escape') back(); }, true);
   /* Esc on a keyboard = you chose to leave */
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && on()) want(false); }, true);
-  /* stop the "pull down at the top" gesture that makes tablets leave full screen */
-  let y0 = 0;
+  const scrolls = n => { const st = getComputedStyle(n).overflowY; return (st === 'auto' || st === 'scroll') && n.scrollHeight > n.clientHeight + 1; };
+  const page = () => d.scrollingElement || el;
+  let x0 = 0, y0 = 0, own = null, decided = false, raf = 0;
   d.addEventListener('touchstart', e => {
-    y0 = e.touches[0].clientY;
-    if (!on()) return;
+    cancelAnimationFrame(raf); own = null; decided = false;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    if (!on() || ios) return;
     const z = e.target.closest && e.target.closest('.scrollzone, .modal, .mbody, [data-scroll]');
     if (z && z.scrollHeight > z.clientHeight) {           // keep the box 1px away from its ends so the pull never reaches the page
       if (z.scrollTop <= 0) z.scrollTop = 1;
@@ -41,8 +49,23 @@ DW.fs = (() => {
   }, { passive: true, capture: true });
   d.addEventListener('touchmove', e => {
     if (!on() || e.touches.length > 1) return;
+    const X = e.touches[0].clientX, Y = e.touches[0].clientY, dy = Y - y0;
+    if (ios) {
+      if (!decided) {                                       // the first movement decides who scrolls: finger going down → we do
+        decided = true;
+        if (dy > 0 && dy >= Math.abs(X - x0) && !(e.target.closest && e.target.closest('select, input[type=range], audio, video'))) {
+          let n = e.target; while (n && n !== d.body && n !== el && !(n.nodeType === 1 && scrolls(n) && n.scrollTop > 0)) n = n.parentNode;
+          own = { n: !n || n === d.body || n === el || n === d ? page() : n, y: y0, t: e.timeStamp, v: 0, t0: e.timeStamp };
+        }
+      }
+      if (!own) return;
+      if (e.cancelable) e.preventDefault();
+      const step = Y - own.y, dt = Math.max(1, e.timeStamp - own.t);
+      if (own.n !== page() && step > 0 && own.n.scrollTop <= 0) own.n = page();
+      own.n.scrollTop -= step; own.v = .7 * (step / dt) + .3 * own.v; own.y = Y; own.t = e.timeStamp;
+      return;
+    }
     let n = e.target;                                     // is there anything under the finger that can still scroll that way?
-    const dy = e.touches[0].clientY - y0;
     while (n && n !== d.body && n !== el) {
       if (n.scrollHeight > n.clientHeight + 1) { const st = getComputedStyle(n).overflowY; if (st === 'auto' || st === 'scroll') { if (dy > 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1) return; } }
       if (n.scrollWidth > n.clientWidth + 1 && Math.abs(dy) < 6) return;   // sideways rows still slide
@@ -52,7 +75,15 @@ DW.fs = (() => {
     if (dy > 0 ? py > 0 : py < pmax - 1) return;                          // the page itself can still scroll that way
     if (e.cancelable) e.preventDefault();                                 // nothing left to scroll → block the pull
   }, { passive: false, capture: true });
-  return { ok, on, toggle };
+  d.addEventListener('touchend', e => {
+    if (!own) return; const o = own; own = null;
+    if (Math.abs(o.y - y0) < 8 && e.timeStamp - o.t0 < 400) { if (e.cancelable) e.preventDefault(); const t = e.target.closest && e.target.closest('a, button, [data-act], label, input, summary, [data-say]') || e.target; if (t.focus && /INPUT|TEXTAREA/.test(t.tagName)) t.focus(); if (t.click) t.click(); return; }   // a shaky tap is still a tap
+    if (e.timeStamp - o.t > 90 || Math.abs(o.v) < .05) return;
+    let v = Math.max(-4, Math.min(4, o.v)), last = performance.now();     // glide on, like a normal swipe
+    const glide = now => { const dt = Math.min(40, now - last); last = now; const before = o.n.scrollTop; o.n.scrollTop -= v * dt; v *= Math.exp(-dt / 325); if (Math.abs(v) > .03 && (o.n.scrollTop !== before || dt < 2)) raf = requestAnimationFrame(glide); };
+    raf = requestAnimationFrame(glide);
+  }, { passive: false, capture: true });
+  return { ok, on, toggle, app, touch, ios };
 })();
 /* ============================================================
    SHELL — left menu (collapsible) + back button helper.

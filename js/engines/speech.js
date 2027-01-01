@@ -25,6 +25,7 @@ DW.speech = (() => {
   // say one text; sentences separated by ". " become parts with a pause between them
   function say(text, lang = 'de', opts = {}) {
     if (!synth) { DW.toast('This browser cannot speak'); return; }
+    document.dispatchEvent(new Event('dw-say'));
     const s = Object.assign(cfg(), opts);
     if (!voices(lang).length) DW.toast('No ' + NAMES[lang] + ' voice on this device — Microsoft Edge has free online voices');
     synth.cancel();

@@ -82,7 +82,7 @@
   /* floating things */
   .mt-fab { right: 12px; bottom: 12px; min-height: 44px; padding: 0 14px; font-size: 14px; }
   .mt-panel { width: 100vw; }
-  .abar { left: 8px; right: 8px; transform: none; bottom: 8px; padding: 8px; gap: 6px; max-width: none; }
+  .abar { width: auto; left: 8px; right: 8px; transform: none; bottom: 8px; padding: 8px; gap: 6px; max-width: none; }
   .abar audio { width: 100%; order: 5; }
   .abar-t { flex: 1; font-size: 13px; }
   body:has(.abar) .mt-fab { bottom: 170px; }

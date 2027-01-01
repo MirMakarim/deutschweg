@@ -14,6 +14,7 @@ DW.page('settings', {
             <div style="display:flex;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--line)">${t.sw.map((c, i) => `<span style="flex:${i === 0 ? 2 : 1};background:${c}"></span>`).join('')}</div>
             <b style="font-size:18px">${t.name}${on ? ' ✓' : ''}</b><span class="small muted">${t.note}</span></button>`; }).join('')}</div>
         </section>
+        ${DW.installCard ? DW.installCard() : ''}
         <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>You</h2>
           <label class="field">Your name (for the greeting)<input class="in" value="${DW.esc(DW.store.get('name', ''))}" data-onchange="name"></label>
           <div class="row"><label class="field">Current level<select class="in" data-onchange="lv">${DW.LEVELS.map(l => `<option ${l === c.lv ? 'selected' : ''}>${l}</option>`)}</select></label>
